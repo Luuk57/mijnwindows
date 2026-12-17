@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vervoer — Overzicht</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      background-color: #c0c0c0;
+      color: #000000;
+    }
+
+    .werkbalk {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      background-color: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 1px 1px 0px #000000;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0px #000000;
+      background-color: #dfdfdf;
+    }
+
+    .btn-groen {
+      background-color: #008000;
+      color: #ffffff;
+    }
+
+    .btn-mini {
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    .btn-del {
+      background-color: #ffcccc;
+      color: #800000;
+    }
+
+    .btn-pdf {
+      background-color: #e0f0ff;
+      color: #000080;
+    }
+
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: bold;
+      background: #008000;
+      color: #ffffff;
+      border: 1px solid #004000;
+    }
+
+    .badge-warn {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: bold;
+      background: #cc6600;
+      color: #ffffff;
+      border: 1px solid #663300;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0px #000000;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      background-color: #c0c0c0;
+      border-top: 1px solid #ffffff;
+      border-left: 1px solid #ffffff;
+      border-right: 1px solid #808080;
+      border-bottom: 1px solid #808080;
+      padding: 6px;
+      text-align: left;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 6px;
+      border-bottom: 1px solid #dfdfdf;
+      border-right: 1px solid #dfdfdf;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .actie-cel {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+    }
+
+    .status-badge {
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      display: inline-block;
+      border: 1px solid #404040;
+      margin-right: 2px;
+    }
+    .st-Open { background: #000080; color: #fff; }
+    .st-Onderweg { background: #00a2e8; color: #000; }
+    .st-Gereed { background: #008000; color: #fff; }
+    .st-Loos { background: #ff0000; color: #fff; }
+
+    .status-strip {
+      margin-top: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      background: #dfdfdf;
+      border-top: 1px solid #808080;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #ffffff;
+      border-bottom: 1px solid #ffffff;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 600;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: block;
+    }
+
+    .modal-venster {
+      max-width: 780px;
+      margin: 12px auto;
+      background: #c0c0c0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 2px 2px 0px #000000;
+      padding: 2px;
+    }
+
+    .modal-titel {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #ffffff;
+      padding: 5px 7px;
+      font-weight: bold;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 7px 8px;
+      font-size: 13px;
+      background-color: #ffffff;
+      color: #000000;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0px #000000;
+      border-radius: 0;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="werkbalk">
+    <button type="button" class="btn btn-groen" onclick="nieuweRegelToevoegen()">+ Nieuwe regel</button>
+    <button type="button" class="btn" onclick="laadRittenUitFirebase()">↻ Ophalen</button>
+    <span style="font-size:12px;">Firebase: <span id="firebaseBadge" class="badge-warn">Verbinden...</span></span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>Afspraak datum/tijd</th>
+          <th>Start datum/tijd.</th>
+          <th>Stop datum/tijd</th>
+          <th>Tussen adres GPS</th>
+          <th>Tussen adres tijd</th>
+          <th>Van</th>
+          <th>Naar</th>
+          <th>Chauffeur</th>
+          <th>Bedrijf</th>
+          <th>Duur rit</th>
+          <th>Hoe vaak rit te lang</th>
+          <th>Hoeveel te laat</th>
+          <th>Hoeveel te vroeg</th>
+          <th>Hoeveel op tijd</th>
+        </tr>
+      </thead>
+      <tbody id="overzichtBody">
+        <tr><td colspan="15">Overzicht laden...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="status-strip" id="statusMelding">Gereed.</div>
+
+  <!-- Bewerken-venster -->
+  <div id="bewerkModal" class="modal-backdrop">
+    <div class="modal-venster">
+      <div class="modal-titel">
+        <div>Regel bewerken</div>
+        <button type="button" class="btn btn-mini" onclick="sluitBewerkModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bewerkId">
+        <div class="grid">
+          <div>
+            <label for="bStatus">Status</label>
+            <select id="bStatus">
+              <option value="Open">Open</option>
+              <option value="Onderweg">Onderweg</option>
+              <option value="Gereed">Gereed</option>
+              <option value="Loos">Loos</option>
+            </select>
+          </div>
+          <div>
+            <label for="bAfspraak">Afspraak datum/tijd</label>
+            <input type="text" id="bAfspraak" placeholder="dd-mm-jjjj uu:mm">
+          </div>
+          <div>
+            <label for="bStart">Start datum/tijd.</label>
+            <input type="text" id="bStart" placeholder="dd-mm-jjjj uu:mm">
+          </div>
+          <div>
+            <label for="bStop">Stop datum/tijd</label>
+            <input type="text" id="bStop" placeholder="dd-mm-jjjj uu:mm">
+          </div>
+          <div>
+            <label for="bTussenGps">Tussen adres GPS</label>
+            <input type="text" id="bTussenGps">
+          </div>
+          <div>
+            <label for="bTussenTijd">Tussen adres tijd</label>
+            <input type="text" id="bTussenTijd" placeholder="dd-mm-jjjj uu:mm">
+          </div>
+          <div>
+            <label for="bVan">Van</label>
+            <input type="text" id="bVan">
+          </div>
+          <div>
+            <label for="bNaar">Naar</label>
+            <input type="text" id="bNaar">
+          </div>
+          <div>
+            <label for="bChauffeur">Chauffeur</label>
+            <input type="text" id="bChauffeur">
+          </div>
+          <div>
+            <label for="bBedrijf">Bedrijf</label>
+            <input type="text" id="bBedrijf">
+          </div>
+          <div>
+            <label for="bDuurRit">Duur rit</label>
+            <input type="text" id="bDuurRit">
+          </div>
+          <div>
+            <label for="bTeLang">Hoe vaak rit te lang</label>
+            <input type="text" id="bTeLang">
+          </div>
+          <div>
+            <label for="bTeLaat">Hoeveel te laat</label>
+            <input type="text" id="bTeLaat">
+          </div>
+          <div>
+            <label for="bTeVroeg">Hoeveel te vroeg</label>
+            <input type="text" id="bTeVroeg">
+          </div>
+          <div class="full">
+            <label for="bOpTijd">Hoeveel op tijd</label>
+            <input type="text" id="bOpTijd">
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-groen" onclick="slaBewerkingOp()">💾 Opslaan</button>
+          <button type="button" class="btn" onclick="sluitBewerkModal()">Annuleren</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    var STANDAARD_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+      authDomain: "mijnwindows.firebaseapp.com",
+      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mijnwindows",
+      storageBucket: "mijnwindows.firebasestorage.app",
+      messagingSenderId: "252947278224",
+      appId: "1:252947278224:web:94931928686134337bab15"
+    };
+
+    var CFG_STORAGE_KEY = "lwagt_firebase_cfg_mijnwindows_eu_v1";
+    var RITTEN_STORAGE_KEY = "lwagt_vervoer_ritten_mijnwindows_eu_v1";
+
+    var rittenRef = null;
+    var rittenLijst = [];
+
+    function zetMelding(tekst) {
+      var el = document.getElementById('statusMelding');
+      if (el) el.textContent = tekst;
+    }
+
+    function zetBadge(verbonden, tekst) {
+      var badge = document.getElementById('firebaseBadge');
+      if (!badge) return;
+      badge.className = verbonden ? 'badge-ok' : 'badge-warn';
+      badge.textContent = tekst;
+    }
+
+    function getActieveConfig() {
+      var opgeslagen = null;
+      try {
+        var raw = localStorage.getItem(CFG_STORAGE_KEY);
+        if (raw) opgeslagen = JSON.parse(raw);
+      } catch (e) {}
+
+      var bron = (opgeslagen && opgeslagen.apiKey) ? opgeslagen : STANDAARD_FIREBASE_CONFIG;
+      return {
+        apiKey: (bron.apiKey || STANDAARD_FIREBASE_CONFIG.apiKey).trim(),
+        authDomain: (bron.authDomain || STANDAARD_FIREBASE_CONFIG.authDomain).trim(),
+        databaseURL: (bron.databaseURL || STANDAARD_FIREBASE_CONFIG.databaseURL).trim(),
+        projectId: (bron.projectId || STANDAARD_FIREBASE_CONFIG.projectId).trim(),
+        storageBucket: (bron.storageBucket || STANDAARD_FIREBASE_CONFIG.storageBucket).trim(),
+        messagingSenderId: (bron.messagingSenderId || STANDAARD_FIREBASE_CONFIG.messagingSenderId).trim(),
+        appId: (bron.appId || STANDAARD_FIREBASE_CONFIG.appId).trim()
+      };
+    }
+
+    function laadLokaleRitten() {
+      try {
+        var raw = localStorage.getItem(RITTEN_STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function slaLokaleRittenOp(lijst) {
+      try {
+        localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(lijst || []));
+      } catch (e) {}
+    }
+
+    function verbindDatabase() {
+      rittenLijst = laadLokaleRitten();
+      renderOverzicht();
+
+      var cfg = getActieveConfig();
+      if (!cfg || typeof firebase === 'undefined') {
+        zetBadge(false, 'Geen SDK');
+        return;
+      }
+
+      try {
+        if (rittenRef) rittenRef.off();
+        var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
+        var db = firebase.database(app, cfg.databaseURL || undefined);
+        rittenRef = db.ref('lwagt_os/vervoer/ritten');
+
+        zetBadge(true, 'Verbonden');
+
+        rittenRef.on('value', function(snap) {
+          var val = snap.val();
+          var lijst = [];
+          if (val && typeof val === 'object') {
+            Object.keys(val).forEach(function(key) {
+              var item = val[key] || {};
+              item.id = item.id || key;
+              lijst.push(item);
+            });
+          }
+          lijst.sort(function(a, b) {
+            return (Number(b.volgorde || 0) - Number(a.volgorde || 0));
+          });
+          rittenLijst = lijst;
+          slaLokaleRittenOp(rittenLijst);
+          renderOverzicht();
+        }, function(err) {
+          zetBadge(false, 'Leesfout');
+          zetMelding('Firebase leesfout: ' + err.message);
+        });
+      } catch (err) {
+        zetBadge(false, 'Fout');
+        zetMelding('Fout bij verbinden: ' + err.message);
+      }
+    }
+
+    function laadRittenUitFirebase() {
+      if (!rittenRef) {
+        rittenLijst = laadLokaleRitten();
+        renderOverzicht();
+        zetMelding('Lokale data geladen.');
+        return;
+      }
+      zetMelding('Ophalen uit Firebase...');
+      rittenRef.once('value').then(function(snap) {
+        var val = snap.val();
+        var lijst = [];
+        if (val && typeof val === 'object') {
+          Object.keys(val).forEach(function(key) {
+            var item = val[key] || {};
+            item.id = item.id || key;
+            lijst.push(item);
+          });
+        }
+        lijst.sort(function(a, b) {
+          return (Number(b.volgorde || 0) - Number(a.volgorde || 0));
+        });
+        rittenLijst = lijst;
+        slaLokaleRittenOp(rittenLijst);
+        renderOverzicht();
+        zetMelding('Bijgewerkt om ' + formatTijdNu() + '.');
+      }).catch(function(err) {
+        zetMelding('Fout bij ophalen: ' + err.message);
+      });
+    }
+
+    function nieuweRegelToevoegen() {
+      var id = 'rit_' + Date.now();
+      var nieuweRit = {
+        id: id,
+        volgorde: Date.now(),
+        status: 'Open',
+        afspraak: formatDatumTijdNu(),
+        start: '',
+        stop: '',
+        tussenGps: '',
+        tussenTijd: '',
+        van: '',
+        naar: '',
+        chauffeur: '',
+        bedrijf: '',
+        duurRit: '',
+        teLang: '',
+        teLaat: '',
+        teVroeg: '',
+        opTijd: ''
+      };
+
+      rittenLijst.unshift(nieuweRit);
+      slaLokaleRittenOp(rittenLijst);
+      renderOverzicht();
+
+      if (rittenRef) {
+        rittenRef.child(id).set(nieuweRit).then(function() {
+          zetMelding('Nieuwe regel opgeslagen in Firebase.');
+        }).catch(function(err) {
+          zetMelding('Fout bij opslaan: ' + err.message);
+        });
+      }
+
+      openBewerk(0);
+    }
+
+    function renderOverzicht() {
+      var tbody = document.getElementById('overzichtBody');
+      if (!tbody) return;
+
+      if (!rittenLijst.length) {
+        tbody.innerHTML = '<tr><td colspan="15">Nog geen regels in Overzicht. Klik op "+ Nieuwe regel".</td></tr>';
+        return;
+      }
+
+      var html = '';
+      rittenLijst.forEach(function(r, idx) {
+        var st = r.status || 'Open';
+        html += '<tr>'
+          + '<td><div class="actie-cel">'
+            + '<span class="status-badge st-' + escapeHtml(st) + '">' + escapeHtml(st) + '</span>'
+            + '<button type="button" class="btn btn-mini" onclick="openBewerk(' + idx + ')">Bewerk</button>'
+            + '<button type="button" class="btn btn-mini btn-del" onclick="verwijderRegel(' + idx + ')">Delete</button>'
+            + '<button type="button" class="btn btn-mini btn-pdf" onclick="maakRegelPdf(' + idx + ')">PDF</button>'
+          + '</div></td>'
+          + '<td>' + escapeHtml(r.afspraak || '') + '</td>'
+          + '<td>' + escapeHtml(r.start || '') + '</td>'
+          + '<td>' + escapeHtml(r.stop || '') + '</td>'
+          + '<td>' + escapeHtml(r.tussenGps || '') + '</td>'
+          + '<td>' + escapeHtml(r.tussenTijd || '') + '</td>'
+          + '<td>' + escapeHtml(r.van || '') + '</td>'
+          + '<td>' + escapeHtml(r.naar || '') + '</td>'
+          + '<td>' + escapeHtml(r.chauffeur || '') + '</td>'
+          + '<td>' + escapeHtml(r.bedrijf || '') + '</td>'
+          + '<td>' + escapeHtml(r.duurRit || '') + '</td>'
+          + '<td>' + escapeHtml(r.teLang || '') + '</td>'
+          + '<td>' + escapeHtml(r.teLaat || '') + '</td>'
+          + '<td>' + escapeHtml(r.teVroeg || '') + '</td>'
+          + '<td>' + escapeHtml(r.opTijd || '') + '</td>'
+          + '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function openBewerk(idx) {
+      var r = rittenLijst[idx];
+      if (!r) return;
+
+      document.getElementById('bewerkId').value = r.id;
+      document.getElementById('bStatus').value = r.status || 'Open';
+      document.getElementById('bAfspraak').value = r.afspraak || '';
+      document.getElementById('bStart').value = r.start || '';
+      document.getElementById('bStop').value = r.stop || '';
+      document.getElementById('bTussenGps').value = r.tussenGps || '';
+      document.getElementById('bTussenTijd').value = r.tussenTijd || '';
+      document.getElementById('bVan').value = r.van || '';
+      document.getElementById('bNaar').value = r.naar || '';
+      document.getElementById('bChauffeur').value = r.chauffeur || '';
+      document.getElementById('bBedrijf').value = r.bedrijf || '';
+      document.getElementById('bDuurRit').value = r.duurRit || '';
+      document.getElementById('bTeLang').value = r.teLang || '';
+      document.getElementById('bTeLaat').value = r.teLaat || '';
+      document.getElementById('bTeVroeg').value = r.teVroeg || '';
+      document.getElementById('bOpTijd').value = r.opTijd || '';
+
+      document.getElementById('bewerkModal').classList.add('open');
+    }
+
+    function sluitBewerkModal() {
+      document.getElementById('bewerkModal').classList.remove('open');
+    }
+
+    function slaBewerkingOp() {
+      var id = document.getElementById('bewerkId').value;
+      if (!id) return;
+
+      var bestaande = null;
+      for (var i = 0; i < rittenLijst.length; i++) {
+        if (rittenLijst[i].id === id) {
+          bestaande = rittenLijst[i];
+          break;
+        }
+      }
+
+      var bijgewerkt = {
+        id: id,
+        volgorde: (bestaande && bestaande.volgorde) ? bestaande.volgorde : Date.now(),
+        status: document.getElementById('bStatus').value,
+        afspraak: document.getElementById('bAfspraak').value,
+        start: document.getElementById('bStart').value,
+        stop: document.getElementById('bStop').value,
+        tussenGps: document.getElementById('bTussenGps').value,
+        tussenTijd: document.getElementById('bTussenTijd').value,
+        van: document.getElementById('bVan').value,
+        naar: document.getElementById('bNaar').value,
+        chauffeur: document.getElementById('bChauffeur').value,
+        bedrijf: document.getElementById('bBedrijf').value,
+        duurRit: document.getElementById('bDuurRit').value,
+        teLang: document.getElementById('bTeLang').value,
+        teLaat: document.getElementById('bTeLaat').value,
+        teVroeg: document.getElementById('bTeVroeg').value,
+        opTijd: document.getElementById('bOpTijd').value
+      };
+
+      rittenLijst = rittenLijst.map(function(item) {
+        return item.id === id ? bijgewerkt : item;
+      });
+      slaLokaleRittenOp(rittenLijst);
+      renderOverzicht();
+      sluitBewerkModal();
+
+      if (rittenRef) {
+        rittenRef.child(id).set(bijgewerkt).then(function() {
+          zetMelding('Opgeslagen in Firebase om ' + formatTijdNu() + '.');
+        }).catch(function(err) {
+          zetMelding('Fout bij opslaan: ' + err.message);
+        });
+      }
+    }
+
+    function verwijderRegel(idx) {
+      var r = rittenLijst[idx];
+      if (!r) return;
+      if (!confirm('Regel verwijderen?')) return;
+
+      var id = r.id;
+      rittenLijst = rittenLijst.filter(function(item) {
+        return item.id !== id;
+      });
+      slaLokaleRittenOp(rittenLijst);
+      renderOverzicht();
+
+      if (rittenRef && id) {
+        rittenRef.child(id).remove().then(function() {
+          zetMelding('Verwijderd uit Firebase.');
+        }).catch(function(err) {
+          zetMelding('Fout bij verwijderen: ' + err.message);
+        });
+      }
+    }
+
+    function maakRegelPdf(idx) {
+      var r = rittenLijst[idx];
+      if (!r) return;
+
+      var html = '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Rit PDF</title>'
+        + '<style>body{font-family:Arial,sans-serif;padding:24px;color:#111;}'
+        + '.bon{max-width:560px;margin:0 auto;border:2px solid #222;padding:20px;}'
+        + 'h1{margin:0 0 6px 0;font-size:20px;} .sub{color:#555;font-size:12px;margin-bottom:16px;}'
+        + 'table{width:100%;border-collapse:collapse;} td{padding:6px 4px;border-bottom:1px solid #ddd;font-size:13px;}'
+        + '.lbl{font-weight:bold;width:185px;} .voet{margin-top:18px;font-size:12px;color:#555;}</style></head><body>'
+        + '<div class="bon"><h1>RITOVERZICHT / BON</h1><div class="sub">L. Wagt • Vervoer</div>'
+        + '<table>'
+        + '<tr><td class="lbl">Status</td><td>' + escapeHtml(r.status || '') + '</td></tr>'
+        + '<tr><td class="lbl">Afspraak datum/tijd</td><td>' + escapeHtml(r.afspraak || '') + '</td></tr>'
+        + '<tr><td class="lbl">Start datum/tijd.</td><td>' + escapeHtml(r.start || '') + '</td></tr>'
+        + '<tr><td class="lbl">Stop datum/tijd</td><td>' + escapeHtml(r.stop || '') + '</td></tr>'
+        + '<tr><td class="lbl">Tussen adres GPS</td><td>' + escapeHtml(r.tussenGps || '') + '</td></tr>'
+        + '<tr><td class="lbl">Tussen adres tijd</td><td>' + escapeHtml(r.tussenTijd || '') + '</td></tr>'
+        + '<tr><td class="lbl">Van</td><td>' + escapeHtml(r.van || '') + '</td></tr>'
+        + '<tr><td class="lbl">Naar</td><td>' + escapeHtml(r.naar || '') + '</td></tr>'
+        + '<tr><td class="lbl">Chauffeur</td><td>' + escapeHtml(r.chauffeur || '') + '</td></tr>'
+        + '<tr><td class="lbl">Bedrijf</td><td>' + escapeHtml(r.bedrijf || '') + '</td></tr>'
+        + '<tr><td class="lbl">Duur rit</td><td>' + escapeHtml(r.duurRit || '') + '</td></tr>'
+        + '<tr><td class="lbl">Hoe vaak rit te lang</td><td>' + escapeHtml(r.teLang || '') + '</td></tr>'
+        + '<tr><td class="lbl">Hoeveel te laat</td><td>' + escapeHtml(r.teLaat || '') + '</td></tr>'
+        + '<tr><td class="lbl">Hoeveel te vroeg</td><td>' + escapeHtml(r.teVroeg || '') + '</td></tr>'
+        + '<tr><td class="lbl">Hoeveel op tijd</td><td>' + escapeHtml(r.opTijd || '') + '</td></tr>'
+        + '</table><div class="voet">Kies "Opslaan als PDF" in het printvenster.</div></div>'
+        + '<script>window.onload=function(){window.print();};<\/script></body></html>';
+
+      var w = window.open('', '_blank');
+      if (!w) {
+        alert('Sta pop-ups toe om het PDF-venster te openen.');
+        return;
+      }
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+    }
+
+    function formatTijdNu() {
+      var nu = new Date();
+      return String(nu.getHours()).padStart(2, '0') + ':' +
+        String(nu.getMinutes()).padStart(2, '0') + ':' +
+        String(nu.getSeconds()).padStart(2, '0');
+    }
+
+    function formatDatumTijdNu() {
+      var nu = new Date();
+      var d = String(nu.getDate()).padStart(2, '0');
+      var m = String(nu.getMonth() + 1).padStart(2, '0');
+      var j = nu.getFullYear();
+      var u = String(nu.getHours()).padStart(2, '0');
+      var min = String(nu.getMinutes()).padStart(2, '0');
+      return d + '-' + m + '-' + j + ' ' + u + ':' + min;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    verbindDatabase();
+  </script>
+</body>
+</html>
