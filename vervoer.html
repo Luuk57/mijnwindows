@@ -795,7 +795,7 @@
 
       werkHerhalingSamenvattingBij();
       document.getElementById('herhalingModal').classList.remove('open');
-      zetMelding('Herhaling opgeslagen. Vul nu de ritgegevens (zoals adres e.d.) verder in en klik op Rit opslaan.');
+      zetMelding('Herhaling opgeslagen. Vul nu de ritgegevens verder in en klik op Rit opslaan.');
     }
 
     function werkHerhalingSamenvattingBij() {
@@ -1139,7 +1139,7 @@
       dagCursor.setDate(dagCursor.getDate() + 1);
 
       while (dagCursor <= eindDt && teller < maxStappen) {
-        var dagWeek = dagCursor.getDay(); // 0=zo, 1=ma, 2=di, 3=wo, 4=do, 5=vr, 6=za
+        var dagWeek = dagCursor.getDay();
         var diffDagen = Math.round((dagCursor - startDt) / 86400000);
         var matchDag = false;
 
