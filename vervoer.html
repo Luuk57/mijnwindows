@@ -17,7 +17,6 @@
       color: #000000;
     }
 
-    /* Tabs */
     .tabs {
       display: flex;
       gap: 3px;
@@ -206,15 +205,11 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    @media (max-width: 780px) {
-      .grid { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 540px) {
+    @media (max-width: 720px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -226,10 +221,10 @@
     }
 
     input[type="text"],
-    input[type="datetime-local"],
+    input[type="date"],
+    input[type="time"],
     select {
-      width: 100%;
-      padding: 7px 8px;
+      padding: 6px 8px;
       font-size: 13px;
       background-color: #ffffff;
       color: #000000;
@@ -240,6 +235,36 @@
       box-shadow: inset 1px 1px 0px #000000;
       border-radius: 0;
       outline: none;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+    }
+
+    .dt-rij {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dt-rij input[type="date"] {
+      width: 145px;
+    }
+
+    .dt-rij input[type="time"] {
+      width: 112px;
+    }
+
+    .dropdown-rij {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dropdown-rij select {
+      flex: 1;
     }
 
     .status-strip {
@@ -297,12 +322,6 @@
 </head>
 <body>
 
-  <!-- Zelflerende datalists voor Van, Naar, Chauffeur en Bedrijf -->
-  <datalist id="lijstVan"></datalist>
-  <datalist id="lijstNaar"></datalist>
-  <datalist id="lijstChauffeur"></datalist>
-  <datalist id="lijstBedrijf"></datalist>
-
   <!-- 2 Tabs: 1. Overzicht, 2. Planning -->
   <div class="tabs">
     <button type="button" id="tabBtnOverzicht" class="tab-btn active" onclick="wisselTab('overzicht')">1. Overzicht</button>
@@ -359,58 +378,100 @@
             <option value="Loos">Loos</option>
           </select>
         </div>
+
         <div>
-          <label for="pAfspraak">Afspraak datum/tijd</label>
-          <input type="datetime-local" id="pAfspraak">
+          <label>Afspraak datum/tijd</label>
+          <div class="dt-rij">
+            <input type="date" id="pAfspraakDatum">
+            <input type="time" id="pAfspraakTijd">
+            <button type="button" class="btn btn-mini" onclick="zetNu('pAfspraakDatum', 'pAfspraakTijd')">Nu</button>
+          </div>
         </div>
+
         <div>
-          <label for="pStart">Start datum/tijd.</label>
-          <input type="datetime-local" id="pStart">
+          <label>Start datum/tijd.</label>
+          <div class="dt-rij">
+            <input type="date" id="pStartDatum">
+            <input type="time" id="pStartTijd">
+            <button type="button" class="btn btn-mini" onclick="zetNu('pStartDatum', 'pStartTijd')">Nu</button>
+          </div>
         </div>
+
         <div>
-          <label for="pStop">Stop datum/tijd</label>
-          <input type="datetime-local" id="pStop">
+          <label>Stop datum/tijd</label>
+          <div class="dt-rij">
+            <input type="date" id="pStopDatum">
+            <input type="time" id="pStopTijd">
+            <button type="button" class="btn btn-mini" onclick="zetNu('pStopDatum', 'pStopTijd')">Nu</button>
+          </div>
         </div>
+
         <div>
           <label for="pTussenGps">Tussen adres GPS</label>
           <input type="text" id="pTussenGps">
         </div>
+
         <div>
-          <label for="pTussenTijd">Tussen adres tijd (datum/tijd)</label>
-          <input type="datetime-local" id="pTussenTijd">
+          <label>Tussen adres tijd (datum/tijd)</label>
+          <div class="dt-rij">
+            <input type="date" id="pTussenDatum">
+            <input type="time" id="pTussenTijd">
+            <button type="button" class="btn btn-mini" onclick="zetNu('pTussenDatum', 'pTussenTijd')">Nu</button>
+          </div>
         </div>
+
         <div>
-          <label for="pVan">Van (zelflerende keuzelijst)</label>
-          <input type="text" id="pVan" list="lijstVan" placeholder="Typ of kies Van...">
+          <label for="pVan">Van</label>
+          <div class="dropdown-rij">
+            <select id="pVan"></select>
+            <button type="button" class="btn btn-mini" onclick="voegNieuweOptieToe('van', 'pVan')">+ Nieuw</button>
+          </div>
         </div>
+
         <div>
-          <label for="pNaar">Naar (zelflerende keuzelijst)</label>
-          <input type="text" id="pNaar" list="lijstNaar" placeholder="Typ of kies Naar...">
+          <label for="pNaar">Naar</label>
+          <div class="dropdown-rij">
+            <select id="pNaar"></select>
+            <button type="button" class="btn btn-mini" onclick="voegNieuweOptieToe('naar', 'pNaar')">+ Nieuw</button>
+          </div>
         </div>
+
         <div>
-          <label for="pChauffeur">Chauffeur (zelflerende keuzelijst)</label>
-          <input type="text" id="pChauffeur" list="lijstChauffeur" placeholder="Typ of kies Chauffeur...">
+          <label for="pChauffeur">Chauffeur</label>
+          <div class="dropdown-rij">
+            <select id="pChauffeur"></select>
+            <button type="button" class="btn btn-mini" onclick="voegNieuweOptieToe('chauffeur', 'pChauffeur')">+ Nieuw</button>
+          </div>
         </div>
+
         <div>
-          <label for="pBedrijf">Bedrijf (zelflerende keuzelijst)</label>
-          <input type="text" id="pBedrijf" list="lijstBedrijf" placeholder="Typ of kies Bedrijf...">
+          <label for="pBedrijf">Bedrijf</label>
+          <div class="dropdown-rij">
+            <select id="pBedrijf"></select>
+            <button type="button" class="btn btn-mini" onclick="voegNieuweOptieToe('bedrijf', 'pBedrijf')">+ Nieuw</button>
+          </div>
         </div>
+
         <div>
           <label for="pDuurRit">Duur rit</label>
           <input type="text" id="pDuurRit">
         </div>
+
         <div>
           <label for="pTeLang">Hoe vaak rit te lang</label>
           <input type="text" id="pTeLang">
         </div>
+
         <div>
           <label for="pTeLaat">Hoeveel te laat</label>
           <input type="text" id="pTeLaat">
         </div>
+
         <div>
           <label for="pTeVroeg">Hoeveel te vroeg</label>
           <input type="text" id="pTeVroeg">
         </div>
+
         <div>
           <label for="pOpTijd">Hoeveel op tijd</label>
           <input type="text" id="pOpTijd">
@@ -419,7 +480,6 @@
 
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
         <button type="button" class="btn btn-groen" onclick="planRitOpslaan()">💾 Rit opslaan in Overzicht</button>
-        <button type="button" class="btn" onclick="vulNuInPlanning()">🕒 Nu invullen</button>
         <button type="button" class="btn" onclick="maakPlanningLeeg()">Velden leegmaken</button>
       </div>
     </fieldset>
@@ -446,58 +506,100 @@
               <option value="Loos">Loos</option>
             </select>
           </div>
+
           <div>
-            <label for="bAfspraak">Afspraak datum/tijd</label>
-            <input type="datetime-local" id="bAfspraak">
+            <label>Afspraak datum/tijd</label>
+            <div class="dt-rij">
+              <input type="date" id="bAfspraakDatum">
+              <input type="time" id="bAfspraakTijd">
+              <button type="button" class="btn btn-mini" onclick="zetNu('bAfspraakDatum', 'bAfspraakTijd')">Nu</button>
+            </div>
           </div>
+
           <div>
-            <label for="bStart">Start datum/tijd.</label>
-            <input type="datetime-local" id="bStart">
+            <label>Start datum/tijd.</label>
+            <div class="dt-rij">
+              <input type="date" id="bStartDatum">
+              <input type="time" id="bStartTijd">
+              <button type="button" class="btn btn-mini" onclick="zetNu('bStartDatum', 'bStartTijd')">Nu</button>
+            </div>
           </div>
+
           <div>
-            <label for="bStop">Stop datum/tijd</label>
-            <input type="datetime-local" id="bStop">
+            <label>Stop datum/tijd</label>
+            <div class="dt-rij">
+              <input type="date" id="bStopDatum">
+              <input type="time" id="bStopTijd">
+              <button type="button" class="btn btn-mini" onclick="zetNu('bStopDatum', 'bStopTijd')">Nu</button>
+            </div>
           </div>
+
           <div>
             <label for="bTussenGps">Tussen adres GPS</label>
             <input type="text" id="bTussenGps">
           </div>
+
           <div>
-            <label for="bTussenTijd">Tussen adres tijd (datum/tijd)</label>
-            <input type="datetime-local" id="bTussenTijd">
+            <label>Tussen adres tijd (datum/tijd)</label>
+            <div class="dt-rij">
+              <input type="date" id="bTussenDatum">
+              <input type="time" id="bTussenTijd">
+              <button type="button" class="btn btn-mini" onclick="zetNu('bTussenDatum', 'bTussenTijd')">Nu</button>
+            </div>
           </div>
+
           <div>
-            <label for="bVan">Van (zelflerende keuzelijst)</label>
-            <input type="text" id="bVan" list="lijstVan">
+            <label for="bVan">Van</label>
+            <div class="dropdown-rij">
+              <select id="bVan"></select>
+              <button type="button" class="btn btn-mini" onclick="voegNieuweOptieToe('van', 'bVan')">+ Nieuw</button>
+            </div>
           </div>
+
           <div>
-            <label for="bNaar">Naar (zelflerende keuzelijst)</label>
-            <input type="text" id="bNaar" list="lijstNaar">
+            <label for="bNaar">Naar</label>
+            <div class="dropdown-rij">
+              <select id="bNaar"></select>
+              <button type="button" class="btn btn-mini" onclick="voegNieuweOptieToe('naar', 'bNaar')">+ Nieuw</button>
+            </div>
           </div>
+
           <div>
-            <label for="bChauffeur">Chauffeur (zelflerende keuzelijst)</label>
-            <input type="text" id="bChauffeur" list="lijstChauffeur">
+            <label for="bChauffeur">Chauffeur</label>
+            <div class="dropdown-rij">
+              <select id="bChauffeur"></select>
+              <button type="button" class="btn btn-mini" onclick="voegNieuweOptieToe('chauffeur', 'bChauffeur')">+ Nieuw</button>
+            </div>
           </div>
+
           <div>
-            <label for="bBedrijf">Bedrijf (zelflerende keuzelijst)</label>
-            <input type="text" id="bBedrijf" list="lijstBedrijf">
+            <label for="bBedrijf">Bedrijf</label>
+            <div class="dropdown-rij">
+              <select id="bBedrijf"></select>
+              <button type="button" class="btn btn-mini" onclick="voegNieuweOptieToe('bedrijf', 'bBedrijf')">+ Nieuw</button>
+            </div>
           </div>
+
           <div>
             <label for="bDuurRit">Duur rit</label>
             <input type="text" id="bDuurRit">
           </div>
+
           <div>
             <label for="bTeLang">Hoe vaak rit te lang</label>
             <input type="text" id="bTeLang">
           </div>
+
           <div>
             <label for="bTeLaat">Hoeveel te laat</label>
             <input type="text" id="bTeLaat">
           </div>
+
           <div>
             <label for="bTeVroeg">Hoeveel te vroeg</label>
             <input type="text" id="bTeVroeg">
           </div>
+
           <div>
             <label for="bOpTijd">Hoeveel op tijd</label>
             <input type="text" id="bOpTijd">
@@ -616,26 +718,6 @@
       } catch (e) {}
     }
 
-    function herbouwKeuzesUitRittenEnOpslag() {
-      var gecombineerd = {
-        van: (zelflerendeKeuzes.van || []).slice(),
-        naar: (zelflerendeKeuzes.naar || []).slice(),
-        chauffeur: (zelflerendeKeuzes.chauffeur || []).slice(),
-        bedrijf: (zelflerendeKeuzes.bedrijf || []).slice()
-      };
-
-      rittenLijst.forEach(function(r) {
-        if (r.van) voegUniekToe(gecombineerd.van, r.van);
-        if (r.naar) voegUniekToe(gecombineerd.naar, r.naar);
-        if (r.chauffeur) voegUniekToe(gecombineerd.chauffeur, r.chauffeur);
-        if (r.bedrijf) voegUniekToe(gecombineerd.bedrijf, r.bedrijf);
-      });
-
-      zelflerendeKeuzes = gecombineerd;
-      slaLokaleKeuzesOp(zelflerendeKeuzes);
-      renderDatalists();
-    }
-
     function voegUniekToe(arr, waarde) {
       var schoon = String(waarde || '').trim();
       if (!schoon) return;
@@ -650,6 +732,17 @@
       }
     }
 
+    function herbouwKeuzesUitRittenEnOpslag() {
+      rittenLijst.forEach(function(r) {
+        if (r.van) voegUniekToe(zelflerendeKeuzes.van, r.van);
+        if (r.naar) voegUniekToe(zelflerendeKeuzes.naar, r.naar);
+        if (r.chauffeur) voegUniekToe(zelflerendeKeuzes.chauffeur, r.chauffeur);
+        if (r.bedrijf) voegUniekToe(zelflerendeKeuzes.bedrijf, r.bedrijf);
+      });
+      slaLokaleKeuzesOp(zelflerendeKeuzes);
+      vulAlleDropdowns();
+    }
+
     function leerKeuzesVanRit(rit) {
       if (!rit) return;
       voegUniekToe(zelflerendeKeuzes.van, rit.van);
@@ -657,26 +750,128 @@
       voegUniekToe(zelflerendeKeuzes.chauffeur, rit.chauffeur);
       voegUniekToe(zelflerendeKeuzes.bedrijf, rit.bedrijf);
       slaLokaleKeuzesOp(zelflerendeKeuzes);
-      renderDatalists();
+      vulAlleDropdowns();
 
       if (keuzesRef) {
         keuzesRef.set(zelflerendeKeuzes).catch(function() {});
       }
     }
 
-    function vulDatalist(id, items) {
-      var dl = document.getElementById(id);
-      if (!dl) return;
-      dl.innerHTML = (items || []).map(function(waarde) {
-        return '<option value="' + escapeHtml(waarde) + '"></option>';
-      }).join('');
+    function vulEnkeleDropdown(selectId, items, geselecteerdeWaarde) {
+      var sel = document.getElementById(selectId);
+      if (!sel) return;
+      var huidige = (geselecteerdeWaarde !== undefined) ? geselecteerdeWaarde : sel.value;
+      var lijst = (items || []).slice();
+      if (huidige && !lijst.some(function(x) { return String(x).toLowerCase() === String(huidige).toLowerCase(); })) {
+        lijst.unshift(huidige);
+      }
+      var html = '<option value="">-- Kies --</option>';
+      lijst.forEach(function(item) {
+        var selected = (String(item) === String(huidige)) ? ' selected' : '';
+        html += '<option value="' + escapeHtml(item) + '"' + selected + '>' + escapeHtml(item) + '</option>';
+      });
+      sel.innerHTML = html;
+      if (huidige) sel.value = huidige;
     }
 
-    function renderDatalists() {
-      vulDatalist('lijstVan', zelflerendeKeuzes.van);
-      vulDatalist('lijstNaar', zelflerendeKeuzes.naar);
-      vulDatalist('lijstChauffeur', zelflerendeKeuzes.chauffeur);
-      vulDatalist('lijstBedrijf', zelflerendeKeuzes.bedrijf);
+    function vulAlleDropdowns(geselecteerd) {
+      var g = geselecteerd || {};
+      vulEnkeleDropdown('pVan', zelflerendeKeuzes.van, g.pVan);
+      vulEnkeleDropdown('pNaar', zelflerendeKeuzes.naar, g.pNaar);
+      vulEnkeleDropdown('pChauffeur', zelflerendeKeuzes.chauffeur, g.pChauffeur);
+      vulEnkeleDropdown('pBedrijf', zelflerendeKeuzes.bedrijf, g.pBedrijf);
+
+      vulEnkeleDropdown('bVan', zelflerendeKeuzes.van, g.bVan);
+      vulEnkeleDropdown('bNaar', zelflerendeKeuzes.naar, g.bNaar);
+      vulEnkeleDropdown('bChauffeur', zelflerendeKeuzes.chauffeur, g.bChauffeur);
+      vulEnkeleDropdown('bBedrijf', zelflerendeKeuzes.bedrijf, g.bBedrijf);
+    }
+
+    function voegNieuweOptieToe(categorie, doelSelectId) {
+      var labels = {
+        van: 'Van',
+        naar: 'Naar',
+        chauffeur: 'Chauffeur',
+        bedrijf: 'Bedrijf'
+      };
+      var invoer = prompt('Nieuwe optie voor ' + (labels[categorie] || categorie) + ':');
+      if (invoer === null) return;
+      var schoon = String(invoer).trim();
+      if (!schoon) return;
+
+      voegUniekToe(zelflerendeKeuzes[categorie], schoon);
+      slaLokaleKeuzesOp(zelflerendeKeuzes);
+      vulAlleDropdowns({ [doelSelectId]: schoon });
+
+      var sel = document.getElementById(doelSelectId);
+      if (sel) sel.value = schoon;
+
+      if (keuzesRef) {
+        keuzesRef.set(zelflerendeKeuzes).catch(function() {});
+      }
+      zetMelding('"' + schoon + '" toegevoegd aan ' + (labels[categorie] || categorie) + '.');
+    }
+
+    function zetNu(datumId, tijdId) {
+      var nu = new Date();
+      var j = nu.getFullYear();
+      var m = String(nu.getMonth() + 1).padStart(2, '0');
+      var d = String(nu.getDate()).padStart(2, '0');
+      var u = String(nu.getHours()).padStart(2, '0');
+      var min = String(nu.getMinutes()).padStart(2, '0');
+
+      var dEl = document.getElementById(datumId);
+      var tEl = document.getElementById(tijdId);
+      if (dEl) dEl.value = j + '-' + m + '-' + d;
+      if (tEl) tEl.value = u + ':' + min;
+    }
+
+    function combineerDatumTijd(datumId, tijdId) {
+      var d = (document.getElementById(datumId)?.value || '').trim();
+      var t = (document.getElementById(tijdId)?.value || '').trim();
+      if (!d && !t) return '';
+      if (d && t) return d + ' ' + t;
+      return d || t;
+    }
+
+    function splitsDatumTijd(waarde, datumId, tijdId) {
+      var dEl = document.getElementById(datumId);
+      var tEl = document.getElementById(tijdId);
+      if (!dEl || !tEl) return;
+      dEl.value = '';
+      tEl.value = '';
+
+      var s = String(waarde || '').trim();
+      if (!s) return;
+
+      // Ondersteunt jjjj-mm-dd uu:mm of jjjj-mm-ddThh:mm
+      var isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
+      if (isoMatch) {
+        dEl.value = isoMatch[1];
+        tEl.value = isoMatch[2];
+        return;
+      }
+
+      // Ondersteunt dd-mm-jjjj uu:mm
+      var nlMatch = s.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?/);
+      if (nlMatch) {
+        dEl.value = nlMatch[3] + '-' + nlMatch[2] + '-' + nlMatch[1];
+        if (nlMatch[4]) tEl.value = nlMatch[4];
+      }
+    }
+
+    function formatWeergaveDatumTijd(waarde) {
+      var s = String(waarde || '').trim();
+      if (!s) return '';
+      var isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}:\d{2})/);
+      if (isoMatch) {
+        return isoMatch[3] + '-' + isoMatch[2] + '-' + isoMatch[1] + ' ' + isoMatch[4];
+      }
+      var alleenDatum = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (alleenDatum) {
+        return alleenDatum[3] + '-' + alleenDatum[2] + '-' + alleenDatum[1];
+      }
+      return s;
     }
 
     function verbindDatabase() {
@@ -713,7 +908,7 @@
               }
             });
             slaLokaleKeuzesOp(zelflerendeKeuzes);
-            renderDatalists();
+            vulAlleDropdowns();
           }
         });
 
@@ -776,18 +971,16 @@
       });
     }
 
-    function vulNuInPlanning() {
-      var nuInput = formatDatetimeLocalNu();
-      if (!document.getElementById('pAfspraak').value) document.getElementById('pAfspraak').value = nuInput;
-      document.getElementById('pStart').value = nuInput;
-    }
-
     function maakPlanningLeeg() {
       document.getElementById('pStatus').value = 'Open';
-      document.getElementById('pAfspraak').value = '';
-      document.getElementById('pStart').value = '';
-      document.getElementById('pStop').value = '';
+      document.getElementById('pAfspraakDatum').value = '';
+      document.getElementById('pAfspraakTijd').value = '';
+      document.getElementById('pStartDatum').value = '';
+      document.getElementById('pStartTijd').value = '';
+      document.getElementById('pStopDatum').value = '';
+      document.getElementById('pStopTijd').value = '';
       document.getElementById('pTussenGps').value = '';
+      document.getElementById('pTussenDatum').value = '';
       document.getElementById('pTussenTijd').value = '';
       document.getElementById('pVan').value = '';
       document.getElementById('pNaar').value = '';
@@ -806,11 +999,11 @@
         id: id,
         volgorde: Date.now(),
         status: document.getElementById('pStatus').value,
-        afspraak: document.getElementById('pAfspraak').value.trim(),
-        start: document.getElementById('pStart').value.trim(),
-        stop: document.getElementById('pStop').value.trim(),
+        afspraak: combineerDatumTijd('pAfspraakDatum', 'pAfspraakTijd'),
+        start: combineerDatumTijd('pStartDatum', 'pStartTijd'),
+        stop: combineerDatumTijd('pStopDatum', 'pStopTijd'),
         tussenGps: document.getElementById('pTussenGps').value.trim(),
-        tussenTijd: document.getElementById('pTussenTijd').value.trim(),
+        tussenTijd: combineerDatumTijd('pTussenDatum', 'pTussenTijd'),
         van: document.getElementById('pVan').value.trim(),
         naar: document.getElementById('pNaar').value.trim(),
         chauffeur: document.getElementById('pChauffeur').value.trim(),
@@ -884,15 +1077,19 @@
 
       document.getElementById('bewerkId').value = r.id;
       document.getElementById('bStatus').value = r.status || 'Open';
-      document.getElementById('bAfspraak').value = normaliseerNaarDatetimeLocal(r.afspraak || '');
-      document.getElementById('bStart').value = normaliseerNaarDatetimeLocal(r.start || '');
-      document.getElementById('bStop').value = normaliseerNaarDatetimeLocal(r.stop || '');
+      splitsDatumTijd(r.afspraak || '', 'bAfspraakDatum', 'bAfspraakTijd');
+      splitsDatumTijd(r.start || '', 'bStartDatum', 'bStartTijd');
+      splitsDatumTijd(r.stop || '', 'bStopDatum', 'bStopTijd');
       document.getElementById('bTussenGps').value = r.tussenGps || '';
-      document.getElementById('bTussenTijd').value = normaliseerNaarDatetimeLocal(r.tussenTijd || '');
-      document.getElementById('bVan').value = r.van || '';
-      document.getElementById('bNaar').value = r.naar || '';
-      document.getElementById('bChauffeur').value = r.chauffeur || '';
-      document.getElementById('bBedrijf').value = r.bedrijf || '';
+      splitsDatumTijd(r.tussenTijd || '', 'bTussenDatum', 'bTussenTijd');
+
+      vulAlleDropdowns({
+        bVan: r.van || '',
+        bNaar: r.naar || '',
+        bChauffeur: r.chauffeur || '',
+        bBedrijf: r.bedrijf || ''
+      });
+
       document.getElementById('bDuurRit').value = r.duurRit || '';
       document.getElementById('bTeLang').value = r.teLang || '';
       document.getElementById('bTeLaat').value = r.teLaat || '';
@@ -922,11 +1119,11 @@
         id: id,
         volgorde: (bestaande && bestaande.volgorde) ? bestaande.volgorde : Date.now(),
         status: document.getElementById('bStatus').value,
-        afspraak: document.getElementById('bAfspraak').value.trim(),
-        start: document.getElementById('bStart').value.trim(),
-        stop: document.getElementById('bStop').value.trim(),
+        afspraak: combineerDatumTijd('bAfspraakDatum', 'bAfspraakTijd'),
+        start: combineerDatumTijd('bStartDatum', 'bStartTijd'),
+        stop: combineerDatumTijd('bStopDatum', 'bStopTijd'),
         tussenGps: document.getElementById('bTussenGps').value.trim(),
-        tussenTijd: document.getElementById('bTussenTijd').value.trim(),
+        tussenTijd: combineerDatumTijd('bTussenDatum', 'bTussenTijd'),
         van: document.getElementById('bVan').value.trim(),
         naar: document.getElementById('bNaar').value.trim(),
         chauffeur: document.getElementById('bChauffeur').value.trim(),
@@ -1014,35 +1211,6 @@
       w.document.open();
       w.document.write(html);
       w.document.close();
-    }
-
-    function formatDatetimeLocalNu() {
-      var nu = new Date();
-      var j = nu.getFullYear();
-      var m = String(nu.getMonth() + 1).padStart(2, '0');
-      var d = String(nu.getDate()).padStart(2, '0');
-      var u = String(nu.getHours()).padStart(2, '0');
-      var min = String(nu.getMinutes()).padStart(2, '0');
-      return j + '-' + m + '-' + d + 'T' + u + ':' + min;
-    }
-
-    function normaliseerNaarDatetimeLocal(waarde) {
-      var s = String(waarde || '').trim();
-      if (!s) return '';
-      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) {
-        return s.slice(0, 16);
-      }
-      return '';
-    }
-
-    function formatWeergaveDatumTijd(waarde) {
-      var s = String(waarde || '').trim();
-      if (!s) return '';
-      var match = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
-      if (match) {
-        return match[3] + '-' + match[2] + '-' + match[1] + ' ' + match[4] + ':' + match[5];
-      }
-      return s;
     }
 
     function formatTijdNu() {
