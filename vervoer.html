@@ -241,6 +241,7 @@
     input[readonly] {
       background-color: #e8e8e8;
       color: #000000;
+      font-weight: bold;
     }
 
     input[type="text"],
@@ -421,8 +422,8 @@
         <div>
           <label>Start datum/tijd.</label>
           <div class="dt-rij">
-            <input type="date" id="pStartDatum" onchange="bijStartStopWijziging('p')">
-            <input type="time" id="pStartTijd" onchange="bijStartStopWijziging('p')">
+            <input type="date" id="pStartDatum" oninput="bijStartStopWijziging('p')" onchange="bijStartStopWijziging('p')">
+            <input type="time" id="pStartTijd" oninput="bijStartStopWijziging('p')" onchange="bijStartStopWijziging('p')">
             <button type="button" class="btn btn-mini" onclick="zetNu('pStartDatum', 'pStartTijd', function(){ bijStartStopWijziging('p'); })">Nu</button>
           </div>
         </div>
@@ -430,8 +431,8 @@
         <div>
           <label>Stop datum/tijd</label>
           <div class="dt-rij">
-            <input type="date" id="pStopDatum" onchange="bijStartStopWijziging('p')">
-            <input type="time" id="pStopTijd" onchange="bijStartStopWijziging('p')">
+            <input type="date" id="pStopDatum" oninput="bijStartStopWijziging('p')" onchange="bijStartStopWijziging('p')">
+            <input type="time" id="pStopTijd" oninput="bijStartStopWijziging('p')" onchange="bijStartStopWijziging('p')">
             <button type="button" class="btn btn-mini" onclick="zetNu('pStopDatum', 'pStopTijd', function(){ bijStartStopWijziging('p'); })">Nu</button>
           </div>
         </div>
@@ -484,7 +485,10 @@
 
         <div>
           <label for="pDuurRit">Duur rit (Stop - Start)</label>
-          <input type="text" id="pDuurRit" readonly>
+          <div class="dropdown-rij">
+            <input type="text" id="pDuurRit" readonly>
+            <button type="button" class="btn btn-mini" onclick="bijStartStopWijziging('p')">↻ Bereken</button>
+          </div>
         </div>
 
         <div>
@@ -619,8 +623,8 @@
           <div>
             <label>Start datum/tijd.</label>
             <div class="dt-rij">
-              <input type="date" id="bStartDatum" onchange="bijStartStopWijziging('b')">
-              <input type="time" id="bStartTijd" onchange="bijStartStopWijziging('b')">
+              <input type="date" id="bStartDatum" oninput="bijStartStopWijziging('b')" onchange="bijStartStopWijziging('b')">
+              <input type="time" id="bStartTijd" oninput="bijStartStopWijziging('b')" onchange="bijStartStopWijziging('b')">
               <button type="button" class="btn btn-mini" onclick="zetNu('bStartDatum', 'bStartTijd', function(){ bijStartStopWijziging('b'); })">Nu</button>
             </div>
           </div>
@@ -628,8 +632,8 @@
           <div>
             <label>Stop datum/tijd</label>
             <div class="dt-rij">
-              <input type="date" id="bStopDatum" onchange="bijStartStopWijziging('b')">
-              <input type="time" id="bStopTijd" onchange="bijStartStopWijziging('b')">
+              <input type="date" id="bStopDatum" oninput="bijStartStopWijziging('b')" onchange="bijStartStopWijziging('b')">
+              <input type="time" id="bStopTijd" oninput="bijStartStopWijziging('b')" onchange="bijStartStopWijziging('b')">
               <button type="button" class="btn btn-mini" onclick="zetNu('bStopDatum', 'bStopTijd', function(){ bijStartStopWijziging('b'); })">Nu</button>
             </div>
           </div>
@@ -682,7 +686,10 @@
 
           <div>
             <label for="bDuurRit">Duur rit (Stop - Start)</label>
-            <input type="text" id="bDuurRit" readonly>
+            <div class="dropdown-rij">
+              <input type="text" id="bDuurRit" readonly>
+              <button type="button" class="btn btn-mini" onclick="bijStartStopWijziging('b')">↻ Bereken</button>
+            </div>
           </div>
 
           <div>
@@ -817,7 +824,8 @@
       var s = String(waarde || '').trim();
       if (!s) return null;
 
-      var isoFull = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+      // ISO formaat: jjjj-mm-dd uu:mm of jjjj-mm-ddThh:mm
+      var isoFull = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})/);
       if (isoFull) {
         var dt = new Date(
           Number(isoFull[1]),
@@ -831,12 +839,39 @@
         return Math.floor(dt.getTime() / 60000);
       }
 
-      var alleenTijd = s.match(/^(\d{2}):(\d{2})$/);
+      // NL formaat: dd-mm-jjjj uu:mm
+      var nlFull = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})[T\s]+(\d{1,2}):(\d{2})/);
+      if (nlFull) {
+        var dtNl = new Date(
+          Number(nlFull[3]),
+          Number(nlFull[2]) - 1,
+          Number(nlFull[1]),
+          Number(nlFull[4]),
+          Number(nlFull[5]),
+          0,
+          0
+        );
+        return Math.floor(dtNl.getTime() / 60000);
+      }
+
+      // Alleen tijd: uu:mm (met eventuele fallback datum)
+      var alleenTijd = s.match(/^(\d{1,2}):(\d{2})$/);
       if (alleenTijd) {
-        var dMatch = String(fallbackDatum || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        var jaar = dMatch ? Number(dMatch[1]) : 2026;
-        var maand = dMatch ? Number(dMatch[2]) - 1 : 0;
-        var dag = dMatch ? Number(dMatch[3]) : 1;
+        var fb = String(fallbackDatum || '').trim();
+        var jaar = 2026;
+        var maand = 0;
+        var dag = 1;
+        var dIso = fb.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        var dNl = fb.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+        if (dIso) {
+          jaar = Number(dIso[1]);
+          maand = Number(dIso[2]) - 1;
+          dag = Number(dIso[3]);
+        } else if (dNl) {
+          jaar = Number(dNl[3]);
+          maand = Number(dNl[2]) - 1;
+          dag = Number(dNl[1]);
+        }
         var dt2 = new Date(jaar, maand, dag, Number(alleenTijd[1]), Number(alleenTijd[2]), 0, 0);
         return Math.floor(dt2.getTime() / 60000);
       }
@@ -855,8 +890,12 @@
     }
 
     function berekenDuurEnTeLang(startVal, stopVal, fallbackStartDatum, fallbackStopDatum) {
-      var startMin = parseDatumTijdNaarMinuten(startVal, fallbackStartDatum);
-      var stopMin = parseDatumTijdNaarMinuten(stopVal, fallbackStopDatum);
+      var sVal = String(startVal || '').trim();
+      var eVal = String(stopVal || '').trim();
+      var gemeenschappelijkeDatum = fallbackStartDatum || fallbackStopDatum || '';
+
+      var startMin = parseDatumTijdNaarMinuten(sVal, gemeenschappelijkeDatum);
+      var stopMin = parseDatumTijdNaarMinuten(eVal, fallbackStopDatum || gemeenschappelijkeDatum);
 
       if (startMin === null || stopMin === null) {
         return {
@@ -866,7 +905,11 @@
       }
 
       var verschilMin = stopMin - startMin;
-      if (verschilMin < 0) {
+
+      // Als beide alleen een tijd zijn en Stop < Start (rit over middernacht)
+      if (verschilMin < 0 && !fallbackStartDatum && !fallbackStopDatum) {
+        verschilMin += 1440;
+      } else if (verschilMin < 0) {
         verschilMin = 0;
       }
 
@@ -1549,9 +1592,7 @@
         bBedrijf: r.bedrijf || ''
       });
 
-      var berekend = berekenDuurEnTeLang(r.start || '', r.stop || '');
-      document.getElementById('bDuurRit').value = berekend.duurRit || (r.duurRit || '');
-      document.getElementById('bTeLang').value = berekend.teLang || (r.teLang || '');
+      bijStartStopWijziging('b');
       document.getElementById('bTeLaat').value = r.teLaat || '';
       document.getElementById('bTeVroeg').value = r.teVroeg || '';
       document.getElementById('bOpTijd').value = r.opTijd || '';
