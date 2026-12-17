@@ -238,6 +238,11 @@
       outline: none;
     }
 
+    input[readonly] {
+      background-color: #e8e8e8;
+      color: #000000;
+    }
+
     input[type="text"],
     select {
       width: 100%;
@@ -416,18 +421,18 @@
         <div>
           <label>Start datum/tijd.</label>
           <div class="dt-rij">
-            <input type="date" id="pStartDatum" onchange="pasStatusAanOpStartStop('p')">
-            <input type="time" id="pStartTijd" onchange="pasStatusAanOpStartStop('p')">
-            <button type="button" class="btn btn-mini" onclick="zetNu('pStartDatum', 'pStartTijd', function(){ pasStatusAanOpStartStop('p'); })">Nu</button>
+            <input type="date" id="pStartDatum" onchange="bijStartStopWijziging('p')">
+            <input type="time" id="pStartTijd" onchange="bijStartStopWijziging('p')">
+            <button type="button" class="btn btn-mini" onclick="zetNu('pStartDatum', 'pStartTijd', function(){ bijStartStopWijziging('p'); })">Nu</button>
           </div>
         </div>
 
         <div>
           <label>Stop datum/tijd</label>
           <div class="dt-rij">
-            <input type="date" id="pStopDatum" onchange="pasStatusAanOpStartStop('p')">
-            <input type="time" id="pStopTijd" onchange="pasStatusAanOpStartStop('p')">
-            <button type="button" class="btn btn-mini" onclick="zetNu('pStopDatum', 'pStopTijd', function(){ pasStatusAanOpStartStop('p'); })">Nu</button>
+            <input type="date" id="pStopDatum" onchange="bijStartStopWijziging('p')">
+            <input type="time" id="pStopTijd" onchange="bijStartStopWijziging('p')">
+            <button type="button" class="btn btn-mini" onclick="zetNu('pStopDatum', 'pStopTijd', function(){ bijStartStopWijziging('p'); })">Nu</button>
           </div>
         </div>
 
@@ -478,13 +483,13 @@
         </div>
 
         <div>
-          <label for="pDuurRit">Duur rit</label>
-          <input type="text" id="pDuurRit">
+          <label for="pDuurRit">Duur rit (Stop - Start)</label>
+          <input type="text" id="pDuurRit" readonly>
         </div>
 
         <div>
-          <label for="pTeLang">Hoe vaak rit te lang</label>
-          <input type="text" id="pTeLang">
+          <label for="pTeLang">Hoe vaak rit te lang (&gt; 48 min)</label>
+          <input type="text" id="pTeLang" readonly>
         </div>
 
         <div>
@@ -614,18 +619,18 @@
           <div>
             <label>Start datum/tijd.</label>
             <div class="dt-rij">
-              <input type="date" id="bStartDatum" onchange="pasStatusAanOpStartStop('b')">
-              <input type="time" id="bStartTijd" onchange="pasStatusAanOpStartStop('b')">
-              <button type="button" class="btn btn-mini" onclick="zetNu('bStartDatum', 'bStartTijd', function(){ pasStatusAanOpStartStop('b'); })">Nu</button>
+              <input type="date" id="bStartDatum" onchange="bijStartStopWijziging('b')">
+              <input type="time" id="bStartTijd" onchange="bijStartStopWijziging('b')">
+              <button type="button" class="btn btn-mini" onclick="zetNu('bStartDatum', 'bStartTijd', function(){ bijStartStopWijziging('b'); })">Nu</button>
             </div>
           </div>
 
           <div>
             <label>Stop datum/tijd</label>
             <div class="dt-rij">
-              <input type="date" id="bStopDatum" onchange="pasStatusAanOpStartStop('b')">
-              <input type="time" id="bStopTijd" onchange="pasStatusAanOpStartStop('b')">
-              <button type="button" class="btn btn-mini" onclick="zetNu('bStopDatum', 'bStopTijd', function(){ pasStatusAanOpStartStop('b'); })">Nu</button>
+              <input type="date" id="bStopDatum" onchange="bijStartStopWijziging('b')">
+              <input type="time" id="bStopTijd" onchange="bijStartStopWijziging('b')">
+              <button type="button" class="btn btn-mini" onclick="zetNu('bStopDatum', 'bStopTijd', function(){ bijStartStopWijziging('b'); })">Nu</button>
             </div>
           </div>
 
@@ -676,13 +681,13 @@
           </div>
 
           <div>
-            <label for="bDuurRit">Duur rit</label>
-            <input type="text" id="bDuurRit">
+            <label for="bDuurRit">Duur rit (Stop - Start)</label>
+            <input type="text" id="bDuurRit" readonly>
           </div>
 
           <div>
-            <label for="bTeLang">Hoe vaak rit te lang</label>
-            <input type="text" id="bTeLang">
+            <label for="bTeLang">Hoe vaak rit te lang (&gt; 48 min)</label>
+            <input type="text" id="bTeLang" readonly>
           </div>
 
           <div>
@@ -806,6 +811,91 @@
       } else {
         el.textContent = 'Herhaling: ' + planningHerhaling.type + ' t/m ' + formatDatumNl(planningHerhaling.eindDatum);
       }
+    }
+
+    function parseDatumTijdNaarMinuten(waarde, fallbackDatum) {
+      var s = String(waarde || '').trim();
+      if (!s) return null;
+
+      var isoFull = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+      if (isoFull) {
+        var dt = new Date(
+          Number(isoFull[1]),
+          Number(isoFull[2]) - 1,
+          Number(isoFull[3]),
+          Number(isoFull[4]),
+          Number(isoFull[5]),
+          0,
+          0
+        );
+        return Math.floor(dt.getTime() / 60000);
+      }
+
+      var alleenTijd = s.match(/^(\d{2}):(\d{2})$/);
+      if (alleenTijd) {
+        var dMatch = String(fallbackDatum || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        var jaar = dMatch ? Number(dMatch[1]) : 2026;
+        var maand = dMatch ? Number(dMatch[2]) - 1 : 0;
+        var dag = dMatch ? Number(dMatch[3]) : 1;
+        var dt2 = new Date(jaar, maand, dag, Number(alleenTijd[1]), Number(alleenTijd[2]), 0, 0);
+        return Math.floor(dt2.getTime() / 60000);
+      }
+
+      return null;
+    }
+
+    function formatMinutenDuur(totaalMinuten) {
+      var min = Math.max(0, Math.round(totaalMinuten));
+      if (min < 60) {
+        return min + ' min';
+      }
+      var uren = Math.floor(min / 60);
+      var rest = min % 60;
+      return uren + 'u ' + rest + 'm';
+    }
+
+    function berekenDuurEnTeLang(startVal, stopVal, fallbackStartDatum, fallbackStopDatum) {
+      var startMin = parseDatumTijdNaarMinuten(startVal, fallbackStartDatum);
+      var stopMin = parseDatumTijdNaarMinuten(stopVal, fallbackStopDatum);
+
+      if (startMin === null || stopMin === null) {
+        return {
+          duurRit: '',
+          teLang: ''
+        };
+      }
+
+      var verschilMin = stopMin - startMin;
+      if (verschilMin < 0) {
+        verschilMin = 0;
+      }
+
+      return {
+        duurRit: formatMinutenDuur(verschilMin),
+        teLang: (verschilMin > 48) ? '1' : '0'
+      };
+    }
+
+    function bijStartStopWijziging(prefix) {
+      var statusEl = document.getElementById(prefix + 'Status');
+      var startDatum = document.getElementById(prefix + 'StartDatum')?.value || '';
+      var stopDatum = document.getElementById(prefix + 'StopDatum')?.value || '';
+      var startVal = combineerDatumTijd(prefix + 'StartDatum', prefix + 'StartTijd');
+      var stopVal = combineerDatumTijd(prefix + 'StopDatum', prefix + 'StopTijd');
+
+      if (statusEl) {
+        if (stopVal) {
+          statusEl.value = 'Gereed';
+        } else if (startVal) {
+          statusEl.value = 'Onderweg';
+        }
+      }
+
+      var berekend = berekenDuurEnTeLang(startVal, stopVal, startDatum, stopDatum);
+      var duurEl = document.getElementById(prefix + 'DuurRit');
+      var teLangEl = document.getElementById(prefix + 'TeLang');
+      if (duurEl) duurEl.value = berekend.duurRit;
+      if (teLangEl) teLangEl.value = berekend.teLang;
     }
 
     function zetMelding(tekst) {
@@ -1023,19 +1113,6 @@
       }
     }
 
-    function pasStatusAanOpStartStop(prefix) {
-      var statusEl = document.getElementById(prefix + 'Status');
-      var startVal = combineerDatumTijd(prefix + 'StartDatum', prefix + 'StartTijd');
-      var stopVal = combineerDatumTijd(prefix + 'StopDatum', prefix + 'StopTijd');
-
-      if (!statusEl) return;
-      if (stopVal) {
-        statusEl.value = 'Gereed';
-      } else if (startVal) {
-        statusEl.value = 'Onderweg';
-      }
-    }
-
     function bepaalStatus(statusInvoer, startVal, stopVal) {
       if (String(stopVal || '').trim()) return 'Gereed';
       if (String(startVal || '').trim()) return 'Onderweg';
@@ -1055,7 +1132,7 @@
       if (isoMatch) {
         return isoMatch[3] + '-' + isoMatch[2] + '-' + isoMatch[1] + ' ' + isoMatch[4];
       }
-      var alleenDatum = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      var alleenDatum = s.match(/^(\d{4}-\d{2}-\d{2})$/);
       if (alleenDatum) {
         return alleenDatum[3] + '-' + alleenDatum[2] + '-' + alleenDatum[1];
       }
@@ -1294,9 +1371,12 @@
 
     function planRitOpslaan() {
       var basisTijd = Date.now();
+      var startDatum = document.getElementById('pStartDatum').value;
+      var stopDatum = document.getElementById('pStopDatum').value;
       var startVal = combineerDatumTijd('pStartDatum', 'pStartTijd');
       var stopVal = combineerDatumTijd('pStopDatum', 'pStopTijd');
       var statusWaarde = bepaalStatus(document.getElementById('pStatus').value, startVal, stopVal);
+      var berekend = berekenDuurEnTeLang(startVal, stopVal, startDatum, stopDatum);
 
       var basisRit = {
         id: 'rit_' + basisTijd,
@@ -1311,8 +1391,8 @@
         naar: document.getElementById('pNaar').value.trim(),
         chauffeur: document.getElementById('pChauffeur').value.trim(),
         bedrijf: document.getElementById('pBedrijf').value.trim(),
-        duurRit: document.getElementById('pDuurRit').value.trim(),
-        teLang: document.getElementById('pTeLang').value.trim(),
+        duurRit: berekend.duurRit,
+        teLang: berekend.teLang,
         teLaat: document.getElementById('pTeLaat').value.trim(),
         teVroeg: document.getElementById('pTeVroeg').value.trim(),
         opTijd: document.getElementById('pOpTijd').value.trim()
@@ -1322,21 +1402,25 @@
       var extraStappen = genereerHerhalingsDatums(basisRit, planningHerhaling);
 
       extraStappen.forEach(function(stapObj, idx) {
+        var volgStart = verschuifDatumTijd(basisRit.start, stapObj.deltaDagen, planningHerhaling.type);
+        var volgStop = verschuifDatumTijd(basisRit.stop, stapObj.deltaDagen, planningHerhaling.type);
+        var volgBerekend = berekenDuurEnTeLang(volgStart, volgStop);
+
         var volgRit = {
           id: 'rit_' + (basisTijd + idx + 1),
           volgorde: basisTijd - (idx + 1),
           status: statusWaarde,
           afspraak: verschuifDatumTijd(basisRit.afspraak, stapObj.deltaDagen, planningHerhaling.type),
-          start: verschuifDatumTijd(basisRit.start, stapObj.deltaDagen, planningHerhaling.type),
-          stop: verschuifDatumTijd(basisRit.stop, stapObj.deltaDagen, planningHerhaling.type),
+          start: volgStart,
+          stop: volgStop,
           tussenGps: basisRit.tussenGps,
           tussenTijd: verschuifDatumTijd(basisRit.tussenTijd, stapObj.deltaDagen, planningHerhaling.type),
           van: basisRit.van,
           naar: basisRit.naar,
           chauffeur: basisRit.chauffeur,
           bedrijf: basisRit.bedrijf,
-          duurRit: basisRit.duurRit,
-          teLang: basisRit.teLang,
+          duurRit: volgBerekend.duurRit,
+          teLang: volgBerekend.teLang,
           teLaat: basisRit.teLaat,
           teVroeg: basisRit.teVroeg,
           opTijd: basisRit.opTijd
@@ -1372,6 +1456,10 @@
 
     function maakRijHtml(r) {
       var st = r.status || 'Open';
+      var berekend = berekenDuurEnTeLang(r.start || '', r.stop || '');
+      var duurWeergave = berekend.duurRit || (r.duurRit || '');
+      var teLangWeergave = berekend.teLang || (r.teLang || '');
+
       return '<tr>'
         + '<td><div class="actie-cel">'
           + '<span class="status-badge st-' + escapeHtml(st) + '">' + escapeHtml(st) + '</span>'
@@ -1388,8 +1476,8 @@
         + '<td>' + escapeHtml(r.naar || '') + '</td>'
         + '<td>' + escapeHtml(r.chauffeur || '') + '</td>'
         + '<td>' + escapeHtml(r.bedrijf || '') + '</td>'
-        + '<td>' + escapeHtml(r.duurRit || '') + '</td>'
-        + '<td>' + escapeHtml(r.teLang || '') + '</td>'
+        + '<td>' + escapeHtml(duurWeergave) + '</td>'
+        + '<td>' + escapeHtml(teLangWeergave) + '</td>'
         + '<td>' + escapeHtml(r.teLaat || '') + '</td>'
         + '<td>' + escapeHtml(r.teVroeg || '') + '</td>'
         + '<td>' + escapeHtml(r.opTijd || '') + '</td>'
@@ -1407,6 +1495,10 @@
       rittenLijst.forEach(function(r) {
         var effectieveStatus = bepaalStatus(r.status || 'Open', r.start || '', r.stop || '');
         r.status = effectieveStatus;
+        var berekend = berekenDuurEnTeLang(r.start || '', r.stop || '');
+        if (berekend.duurRit) r.duurRit = berekend.duurRit;
+        if (berekend.teLang) r.teLang = berekend.teLang;
+
         if (effectieveStatus === 'Gereed') {
           gearchiveerd.push(r);
         } else {
@@ -1457,8 +1549,9 @@
         bBedrijf: r.bedrijf || ''
       });
 
-      document.getElementById('bDuurRit').value = r.duurRit || '';
-      document.getElementById('bTeLang').value = r.teLang || '';
+      var berekend = berekenDuurEnTeLang(r.start || '', r.stop || '');
+      document.getElementById('bDuurRit').value = berekend.duurRit || (r.duurRit || '');
+      document.getElementById('bTeLang').value = berekend.teLang || (r.teLang || '');
       document.getElementById('bTeLaat').value = r.teLaat || '';
       document.getElementById('bTeVroeg').value = r.teVroeg || '';
       document.getElementById('bOpTijd').value = r.opTijd || '';
@@ -1475,10 +1568,13 @@
       if (!id) return;
 
       var bestaande = vindRitById(id);
+      var startDatum = document.getElementById('bStartDatum').value;
+      var stopDatum = document.getElementById('bStopDatum').value;
       var startVal = combineerDatumTijd('bStartDatum', 'bStartTijd');
       var stopVal = combineerDatumTijd('bStopDatum', 'bStopTijd');
       var gekozenStatus = document.getElementById('bStatus').value;
       var statusWaarde = bepaalStatus(gekozenStatus, startVal, stopVal);
+      var berekend = berekenDuurEnTeLang(startVal, stopVal, startDatum, stopDatum);
 
       var bijgewerkt = {
         id: id,
@@ -1493,8 +1589,8 @@
         naar: document.getElementById('bNaar').value.trim(),
         chauffeur: document.getElementById('bChauffeur').value.trim(),
         bedrijf: document.getElementById('bBedrijf').value.trim(),
-        duurRit: document.getElementById('bDuurRit').value.trim(),
-        teLang: document.getElementById('bTeLang').value.trim(),
+        duurRit: berekend.duurRit,
+        teLang: berekend.teLang,
         teLaat: document.getElementById('bTeLaat').value.trim(),
         teVroeg: document.getElementById('bTeVroeg').value.trim(),
         opTijd: document.getElementById('bOpTijd').value.trim()
