@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vervoer — Overzicht</title>
+  <title>Vervoer — Overzicht &amp; Planning</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,9 +12,48 @@
 
     body {
       margin: 0;
-      padding: 10px;
+      padding: 8px;
       background-color: #c0c0c0;
       color: #000000;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 3px;
+      border-bottom: 2px solid #ffffff;
+      padding-left: 4px;
+      margin-bottom: 8px;
+    }
+
+    .tab-btn {
+      background-color: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: none;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      position: relative;
+      top: 2px;
+    }
+
+    .tab-btn.active {
+      background-color: #dfdfdf;
+      padding-bottom: 8px;
+      top: 0;
+      border-bottom: 2px solid #dfdfdf;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
     }
 
     .werkbalk {
@@ -150,6 +189,58 @@
     .st-Gereed { background: #008000; color: #fff; }
     .st-Loos { background: #ff0000; color: #fff; }
 
+    fieldset {
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 10px;
+      margin: 0 0 10px 0;
+    }
+
+    legend {
+      font-size: 12px;
+      font-weight: bold;
+      padding: 0 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 7px 8px;
+      font-size: 13px;
+      background-color: #ffffff;
+      color: #000000;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0px #000000;
+      border-radius: 0;
+      outline: none;
+    }
+
     .status-strip {
       margin-top: 8px;
       padding: 6px 8px;
@@ -201,76 +292,130 @@
     .modal-body {
       padding: 12px;
     }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 640px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
-    .full { grid-column: 1 / -1; }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 4px;
-    }
-
-    input[type="text"],
-    select {
-      width: 100%;
-      padding: 7px 8px;
-      font-size: 13px;
-      background-color: #ffffff;
-      color: #000000;
-      border-top: 2px solid #808080;
-      border-left: 2px solid #808080;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      box-shadow: inset 1px 1px 0px #000000;
-      border-radius: 0;
-      outline: none;
-    }
   </style>
 </head>
 <body>
 
-  <div class="werkbalk">
-    <button type="button" class="btn btn-groen" onclick="nieuweRegelToevoegen()">+ Nieuwe regel</button>
-    <button type="button" class="btn" onclick="laadRittenUitFirebase()">↻ Ophalen</button>
-    <span style="font-size:12px;">Firebase: <span id="firebaseBadge" class="badge-warn">Verbinden...</span></span>
+  <!-- 2 Tabs: 1. Overzicht, 2. Planning -->
+  <div class="tabs">
+    <button type="button" id="tabBtnOverzicht" class="tab-btn active" onclick="wisselTab('overzicht')">1. Overzicht</button>
+    <button type="button" id="tabBtnPlanning" class="tab-btn" onclick="wisselTab('planning')">2. Planning</button>
   </div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Status</th>
-          <th>Afspraak datum/tijd</th>
-          <th>Start datum/tijd.</th>
-          <th>Stop datum/tijd</th>
-          <th>Tussen adres GPS</th>
-          <th>Tussen adres tijd</th>
-          <th>Van</th>
-          <th>Naar</th>
-          <th>Chauffeur</th>
-          <th>Bedrijf</th>
-          <th>Duur rit</th>
-          <th>Hoe vaak rit te lang</th>
-          <th>Hoeveel te laat</th>
-          <th>Hoeveel te vroeg</th>
-          <th>Hoeveel op tijd</th>
-        </tr>
-      </thead>
-      <tbody id="overzichtBody">
-        <tr><td colspan="15">Overzicht laden...</td></tr>
-      </tbody>
-    </table>
+  <!-- Tab 1: Overzicht -->
+  <div id="paneOverzicht" class="tab-pane active">
+    <div class="werkbalk">
+      <button type="button" class="btn btn-groen" onclick="wisselTab('planning')">+ Nieuwe rit in Planning</button>
+      <button type="button" class="btn" onclick="laadRittenUitFirebase()">↻ Ophalen</button>
+      <span style="font-size:12px;">Firebase: <span id="firebaseBadge" class="badge-warn">Verbinden...</span></span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Afspraak datum/tijd</th>
+            <th>Start datum/tijd.</th>
+            <th>Stop datum/tijd</th>
+            <th>Tussen adres GPS</th>
+            <th>Tussen adres tijd</th>
+            <th>Van</th>
+            <th>Naar</th>
+            <th>Chauffeur</th>
+            <th>Bedrijf</th>
+            <th>Duur rit</th>
+            <th>Hoe vaak rit te lang</th>
+            <th>Hoeveel te laat</th>
+            <th>Hoeveel te vroeg</th>
+            <th>Hoeveel op tijd</th>
+          </tr>
+        </thead>
+        <tbody id="overzichtBody">
+          <tr><td colspan="15">Overzicht laden...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tab 2: Planning -->
+  <div id="panePlanning" class="tab-pane">
+    <fieldset>
+      <legend>Nieuwe rit plannen</legend>
+      <div class="grid">
+        <div>
+          <label for="pStatus">Status</label>
+          <select id="pStatus">
+            <option value="Open">Open</option>
+            <option value="Onderweg">Onderweg</option>
+            <option value="Gereed">Gereed</option>
+            <option value="Loos">Loos</option>
+          </select>
+        </div>
+        <div>
+          <label for="pAfspraak">Afspraak datum/tijd</label>
+          <input type="text" id="pAfspraak" placeholder="dd-mm-jjjj uu:mm">
+        </div>
+        <div>
+          <label for="pStart">Start datum/tijd.</label>
+          <input type="text" id="pStart" placeholder="dd-mm-jjjj uu:mm">
+        </div>
+        <div>
+          <label for="pStop">Stop datum/tijd</label>
+          <input type="text" id="pStop" placeholder="dd-mm-jjjj uu:mm">
+        </div>
+        <div>
+          <label for="pTussenGps">Tussen adres GPS</label>
+          <input type="text" id="pTussenGps">
+        </div>
+        <div>
+          <label for="pTussenTijd">Tussen adres tijd</label>
+          <input type="text" id="pTussenTijd" placeholder="dd-mm-jjjj uu:mm">
+        </div>
+        <div>
+          <label for="pVan">Van</label>
+          <input type="text" id="pVan">
+        </div>
+        <div>
+          <label for="pNaar">Naar</label>
+          <input type="text" id="pNaar">
+        </div>
+        <div>
+          <label for="pChauffeur">Chauffeur</label>
+          <input type="text" id="pChauffeur">
+        </div>
+        <div>
+          <label for="pBedrijf">Bedrijf</label>
+          <input type="text" id="pBedrijf">
+        </div>
+        <div>
+          <label for="pDuurRit">Duur rit</label>
+          <input type="text" id="pDuurRit">
+        </div>
+        <div>
+          <label for="pTeLang">Hoe vaak rit te lang</label>
+          <input type="text" id="pTeLang">
+        </div>
+        <div>
+          <label for="pTeLaat">Hoeveel te laat</label>
+          <input type="text" id="pTeLaat">
+        </div>
+        <div>
+          <label for="pTeVroeg">Hoeveel te vroeg</label>
+          <input type="text" id="pTeVroeg">
+        </div>
+        <div>
+          <label for="pOpTijd">Hoeveel op tijd</label>
+          <input type="text" id="pOpTijd">
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-groen" onclick="planRitOpslaan()">💾 Rit opslaan in Overzicht</button>
+        <button type="button" class="btn" onclick="vulNuInPlanning()">🕒 Nu invullen</button>
+        <button type="button" class="btn" onclick="maakPlanningLeeg()">Velden leegmaken</button>
+      </div>
+    </fieldset>
   </div>
 
   <div class="status-strip" id="statusMelding">Gereed.</div>
@@ -296,15 +441,15 @@
           </div>
           <div>
             <label for="bAfspraak">Afspraak datum/tijd</label>
-            <input type="text" id="bAfspraak" placeholder="dd-mm-jjjj uu:mm">
+            <input type="text" id="bAfspraak">
           </div>
           <div>
             <label for="bStart">Start datum/tijd.</label>
-            <input type="text" id="bStart" placeholder="dd-mm-jjjj uu:mm">
+            <input type="text" id="bStart">
           </div>
           <div>
             <label for="bStop">Stop datum/tijd</label>
-            <input type="text" id="bStop" placeholder="dd-mm-jjjj uu:mm">
+            <input type="text" id="bStop">
           </div>
           <div>
             <label for="bTussenGps">Tussen adres GPS</label>
@@ -312,7 +457,7 @@
           </div>
           <div>
             <label for="bTussenTijd">Tussen adres tijd</label>
-            <input type="text" id="bTussenTijd" placeholder="dd-mm-jjjj uu:mm">
+            <input type="text" id="bTussenTijd">
           </div>
           <div>
             <label for="bVan">Van</label>
@@ -346,7 +491,7 @@
             <label for="bTeVroeg">Hoeveel te vroeg</label>
             <input type="text" id="bTeVroeg">
           </div>
-          <div class="full">
+          <div>
             <label for="bOpTijd">Hoeveel op tijd</label>
             <input type="text" id="bOpTijd">
           </div>
@@ -379,6 +524,14 @@
 
     var rittenRef = null;
     var rittenLijst = [];
+
+    function wisselTab(tabNaam) {
+      var isOverzicht = (tabNaam === 'overzicht');
+      document.getElementById('tabBtnOverzicht').classList.toggle('active', isOverzicht);
+      document.getElementById('tabBtnPlanning').classList.toggle('active', !isOverzicht);
+      document.getElementById('paneOverzicht').classList.toggle('active', isOverzicht);
+      document.getElementById('panePlanning').classList.toggle('active', !isOverzicht);
+    }
 
     function zetMelding(tekst) {
       var el = document.getElementById('statusMelding');
@@ -502,41 +655,67 @@
       });
     }
 
-    function nieuweRegelToevoegen() {
+    function vulNuInPlanning() {
+      var nuStr = formatDatumTijdNu();
+      if (!document.getElementById('pAfspraak').value) document.getElementById('pAfspraak').value = nuStr;
+      document.getElementById('pStart').value = nuStr;
+    }
+
+    function maakPlanningLeeg() {
+      document.getElementById('pStatus').value = 'Open';
+      document.getElementById('pAfspraak').value = '';
+      document.getElementById('pStart').value = '';
+      document.getElementById('pStop').value = '';
+      document.getElementById('pTussenGps').value = '';
+      document.getElementById('pTussenTijd').value = '';
+      document.getElementById('pVan').value = '';
+      document.getElementById('pNaar').value = '';
+      document.getElementById('pChauffeur').value = '';
+      document.getElementById('pBedrijf').value = '';
+      document.getElementById('pDuurRit').value = '';
+      document.getElementById('pTeLang').value = '';
+      document.getElementById('pTeLaat').value = '';
+      document.getElementById('pTeVroeg').value = '';
+      document.getElementById('pOpTijd').value = '';
+    }
+
+    function planRitOpslaan() {
       var id = 'rit_' + Date.now();
       var nieuweRit = {
         id: id,
         volgorde: Date.now(),
-        status: 'Open',
-        afspraak: formatDatumTijdNu(),
-        start: '',
-        stop: '',
-        tussenGps: '',
-        tussenTijd: '',
-        van: '',
-        naar: '',
-        chauffeur: '',
-        bedrijf: '',
-        duurRit: '',
-        teLang: '',
-        teLaat: '',
-        teVroeg: '',
-        opTijd: ''
+        status: document.getElementById('pStatus').value,
+        afspraak: document.getElementById('pAfspraak').value.trim(),
+        start: document.getElementById('pStart').value.trim(),
+        stop: document.getElementById('pStop').value.trim(),
+        tussenGps: document.getElementById('pTussenGps').value.trim(),
+        tussenTijd: document.getElementById('pTussenTijd').value.trim(),
+        van: document.getElementById('pVan').value.trim(),
+        naar: document.getElementById('pNaar').value.trim(),
+        chauffeur: document.getElementById('pChauffeur').value.trim(),
+        bedrijf: document.getElementById('pBedrijf').value.trim(),
+        duurRit: document.getElementById('pDuurRit').value.trim(),
+        teLang: document.getElementById('pTeLang').value.trim(),
+        teLaat: document.getElementById('pTeLaat').value.trim(),
+        teVroeg: document.getElementById('pTeVroeg').value.trim(),
+        opTijd: document.getElementById('pOpTijd').value.trim()
       };
 
       rittenLijst.unshift(nieuweRit);
       slaLokaleRittenOp(rittenLijst);
       renderOverzicht();
+      maakPlanningLeeg();
+      wisselTab('overzicht');
 
       if (rittenRef) {
         rittenRef.child(id).set(nieuweRit).then(function() {
-          zetMelding('Nieuwe regel opgeslagen in Firebase.');
+          zetMelding('Geplande rit opgeslagen in Firebase om ' + formatTijdNu() + '.');
         }).catch(function(err) {
           zetMelding('Fout bij opslaan: ' + err.message);
         });
+      } else {
+        zetMelding('Geplande rit opgeslagen.');
       }
-
-      openBewerk(0);
     }
 
     function renderOverzicht() {
@@ -544,7 +723,7 @@
       if (!tbody) return;
 
       if (!rittenLijst.length) {
-        tbody.innerHTML = '<tr><td colspan="15">Nog geen regels in Overzicht. Klik op "+ Nieuwe regel".</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="15">Nog geen regels in Overzicht. Ga naar tab "2. Planning" om een rit toe te voegen.</td></tr>';
         return;
       }
 
