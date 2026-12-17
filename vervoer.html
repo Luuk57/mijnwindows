@@ -268,6 +268,13 @@
       flex: 1;
     }
 
+    .herhaling-info {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #000080;
+    }
+
     .status-strip {
       margin-top: 8px;
       padding: 6px 8px;
@@ -303,6 +310,10 @@
       border-bottom: 2px solid #404040;
       box-shadow: 2px 2px 0px #000000;
       padding: 2px;
+    }
+
+    .modal-venster-smal {
+      max-width: 440px;
     }
 
     .modal-titel {
@@ -371,6 +382,18 @@
     <fieldset>
       <legend>Nieuwe rit plannen</legend>
       <div class="grid">
+        <div>
+          <label for="pHerhalingJN">Herhaling J/N</label>
+          <div class="dropdown-rij">
+            <select id="pHerhalingJN" onchange="bijHerhalingJnWijziging()">
+              <option value="N">N</option>
+              <option value="J">J</option>
+            </select>
+            <button type="button" class="btn btn-mini" onclick="openHerhalingPopup()">Instellen</button>
+          </div>
+          <div class="herhaling-info" id="pHerhalingSamenvatting">Herhaling: Geen</div>
+        </div>
+
         <div>
           <label for="pStatus">Status (automatisch Onderweg bij Start, Gereed bij Stop)</label>
           <select id="pStatus">
@@ -523,6 +546,41 @@
   </div>
 
   <div class="status-strip" id="statusMelding">Gereed.</div>
+
+  <!-- Popup-venster: Herhaling instellen -->
+  <div id="herhalingModal" class="modal-backdrop">
+    <div class="modal-venster modal-venster-smal">
+      <div class="modal-titel">
+        <div>Herhaling instellen</div>
+        <button type="button" class="btn btn-mini" onclick="annuleerHerhalingPopup()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:10px;">
+          <label for="hType">Herhaling</label>
+          <select id="hType">
+            <option value="Geen">Geen</option>
+            <option value="Elke dag">Elke dag</option>
+            <option value="Om de dag">Om de dag</option>
+            <option value="Ma-wo-vrij">Ma-wo-vrij</option>
+            <option value="Di-do-za">Di-do-za</option>
+            <option value="Wekelijks">Wekelijks</option>
+            <option value="Maandelijks">Maandelijks</option>
+            <option value="Jaarlijks">Jaarlijks</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="hEindDatum">Eind datum herhaling</label>
+          <input type="date" id="hEindDatum">
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-groen" onclick="slaHerhalingPopupOp()">💾 Opslaan</button>
+          <button type="button" class="btn" onclick="annuleerHerhalingPopup()">Annuleren</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Bewerken-venster -->
   <div id="bewerkModal" class="modal-backdrop">
@@ -679,6 +737,12 @@
       bedrijf: []
     };
 
+    var planningHerhaling = {
+      jn: 'N',
+      type: 'Geen',
+      eindDatum: ''
+    };
+
     function wisselTab(tabNaam) {
       document.getElementById('tabBtnOverzicht').classList.toggle('active', tabNaam === 'overzicht');
       document.getElementById('tabBtnPlanning').classList.toggle('active', tabNaam === 'planning');
@@ -687,6 +751,61 @@
       document.getElementById('paneOverzicht').classList.toggle('active', tabNaam === 'overzicht');
       document.getElementById('panePlanning').classList.toggle('active', tabNaam === 'planning');
       document.getElementById('paneArchief').classList.toggle('active', tabNaam === 'archief');
+    }
+
+    function bijHerhalingJnWijziging() {
+      var jn = document.getElementById('pHerhalingJN').value;
+      if (jn === 'J') {
+        openHerhalingPopup();
+      } else {
+        planningHerhaling = { jn: 'N', type: 'Geen', eindDatum: '' };
+        werkHerhalingSamenvattingBij();
+      }
+    }
+
+    function openHerhalingPopup() {
+      document.getElementById('pHerhalingJN').value = 'J';
+      document.getElementById('hType').value = (planningHerhaling.type && planningHerhaling.type !== 'Geen')
+        ? planningHerhaling.type
+        : 'Wekelijks';
+      document.getElementById('hEindDatum').value = planningHerhaling.eindDatum || '';
+      document.getElementById('herhalingModal').classList.add('open');
+    }
+
+    function annuleerHerhalingPopup() {
+      document.getElementById('herhalingModal').classList.remove('open');
+      if (planningHerhaling.type === 'Geen' || !planningHerhaling.eindDatum) {
+        planningHerhaling.jn = 'N';
+        document.getElementById('pHerhalingJN').value = 'N';
+        werkHerhalingSamenvattingBij();
+      }
+    }
+
+    function slaHerhalingPopupOp() {
+      var hType = document.getElementById('hType').value;
+      var eindDatum = (document.getElementById('hEindDatum').value || '').trim();
+
+      if (hType === 'Geen' || !eindDatum) {
+        planningHerhaling = { jn: 'N', type: 'Geen', eindDatum: '' };
+        document.getElementById('pHerhalingJN').value = 'N';
+      } else {
+        planningHerhaling = { jn: 'J', type: hType, eindDatum: eindDatum };
+        document.getElementById('pHerhalingJN').value = 'J';
+      }
+
+      werkHerhalingSamenvattingBij();
+      document.getElementById('herhalingModal').classList.remove('open');
+      zetMelding('Herhaling opgeslagen. Vul nu de ritgegevens (zoals adres e.d.) verder in en klik op Rit opslaan.');
+    }
+
+    function werkHerhalingSamenvattingBij() {
+      var el = document.getElementById('pHerhalingSamenvatting');
+      if (!el) return;
+      if (planningHerhaling.jn !== 'J' || planningHerhaling.type === 'Geen' || !planningHerhaling.eindDatum) {
+        el.textContent = 'Herhaling: Geen';
+      } else {
+        el.textContent = 'Herhaling: ' + planningHerhaling.type + ' t/m ' + formatDatumNl(planningHerhaling.eindDatum);
+      }
     }
 
     function zetMelding(tekst) {
@@ -923,6 +1042,12 @@
       return statusInvoer || 'Open';
     }
 
+    function formatDatumNl(isoDatum) {
+      var m = String(isoDatum || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return isoDatum || '';
+      return m[3] + '-' + m[2] + '-' + m[1];
+    }
+
     function formatWeergaveDatumTijd(waarde) {
       var s = String(waarde || '').trim();
       if (!s) return '';
@@ -935,6 +1060,113 @@
         return alleenDatum[3] + '-' + alleenDatum[2] + '-' + alleenDatum[1];
       }
       return s;
+    }
+
+    function parseIsoDatum(str) {
+      var m = String(str || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0, 0);
+    }
+
+    function toIsoDatum(dt) {
+      var j = dt.getFullYear();
+      var m = String(dt.getMonth() + 1).padStart(2, '0');
+      var d = String(dt.getDate()).padStart(2, '0');
+      return j + '-' + m + '-' + d;
+    }
+
+    function verschuifDatumTijd(waarde, deltaDagen, typeHerhaling) {
+      var s = String(waarde || '').trim();
+      if (!s) return '';
+      var match = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}:\d{2}))?/);
+      if (!match) return s;
+
+      var basisDt = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0, 0);
+      var nieuweDt = new Date(basisDt.getTime());
+
+      if (typeHerhaling === 'Maandelijks') {
+        nieuweDt.setMonth(nieuweDt.getMonth() + deltaDagen);
+      } else if (typeHerhaling === 'Jaarlijks') {
+        nieuweDt.setFullYear(nieuweDt.getFullYear() + deltaDagen);
+      } else {
+        nieuweDt.setDate(nieuweDt.getDate() + deltaDagen);
+      }
+
+      var datumStr = toIsoDatum(nieuweDt);
+      return match[4] ? (datumStr + ' ' + match[4]) : datumStr;
+    }
+
+    function genereerHerhalingsDatums(basisRit, herhaling) {
+      var datums = [];
+      if (!herhaling || herhaling.jn !== 'J' || herhaling.type === 'Geen' || !herhaling.eindDatum) {
+        return datums;
+      }
+
+      var eindDt = parseIsoDatum(herhaling.eindDatum);
+      if (!eindDt) return datums;
+
+      var bronDatumStr = '';
+      var afspraakMatch = (basisRit.afspraak || '').match(/^(\d{4}-\d{2}-\d{2})/);
+      var startMatch = (basisRit.start || '').match(/^(\d{4}-\d{2}-\d{2})/);
+      if (afspraakMatch) bronDatumStr = afspraakMatch[1];
+      else if (startMatch) bronDatumStr = startMatch[1];
+      else bronDatumStr = toIsoDatum(new Date());
+
+      var startDt = parseIsoDatum(bronDatumStr);
+      if (!startDt || startDt > eindDt) return datums;
+
+      var teller = 0;
+      var maxStappen = 500;
+
+      if (herhaling.type === 'Maandelijks' || herhaling.type === 'Jaarlijks') {
+        var stap = 1;
+        while (teller < maxStappen) {
+          var cand = new Date(startDt.getTime());
+          if (herhaling.type === 'Maandelijks') cand.setMonth(cand.getMonth() + stap);
+          else cand.setFullYear(cand.getFullYear() + stap);
+          if (cand > eindDt) break;
+          datums.push({
+            deltaDagen: stap,
+            datumStr: toIsoDatum(cand)
+          });
+          stap += 1;
+          teller += 1;
+        }
+        return datums;
+      }
+
+      var dagCursor = new Date(startDt.getTime());
+      dagCursor.setDate(dagCursor.getDate() + 1);
+
+      while (dagCursor <= eindDt && teller < maxStappen) {
+        var dagWeek = dagCursor.getDay(); // 0=zo, 1=ma, 2=di, 3=wo, 4=do, 5=vr, 6=za
+        var diffDagen = Math.round((dagCursor - startDt) / 86400000);
+        var matchDag = false;
+
+        if (herhaling.type === 'Elke dag') {
+          matchDag = true;
+        } else if (herhaling.type === 'Om de dag') {
+          matchDag = (diffDagen % 2 === 0);
+        } else if (herhaling.type === 'Ma-wo-vrij') {
+          matchDag = (dagWeek === 1 || dagWeek === 3 || dagWeek === 5);
+        } else if (herhaling.type === 'Di-do-za') {
+          matchDag = (dagWeek === 2 || dagWeek === 4 || dagWeek === 6);
+        } else if (herhaling.type === 'Wekelijks') {
+          matchDag = (diffDagen % 7 === 0);
+        }
+
+        if (matchDag) {
+          datums.push({
+            deltaDagen: diffDagen,
+            datumStr: toIsoDatum(dagCursor)
+          });
+        }
+
+        dagCursor.setDate(dagCursor.getDate() + 1);
+        teller += 1;
+      }
+
+      return datums;
     }
 
     function verbindDatabase() {
@@ -1035,6 +1267,10 @@
     }
 
     function maakPlanningLeeg() {
+      planningHerhaling = { jn: 'N', type: 'Geen', eindDatum: '' };
+      document.getElementById('pHerhalingJN').value = 'N';
+      werkHerhalingSamenvattingBij();
+
       document.getElementById('pStatus').value = 'Open';
       document.getElementById('pAfspraakDatum').value = '';
       document.getElementById('pAfspraakTijd').value = '';
@@ -1057,14 +1293,14 @@
     }
 
     function planRitOpslaan() {
-      var id = 'rit_' + Date.now();
+      var basisTijd = Date.now();
       var startVal = combineerDatumTijd('pStartDatum', 'pStartTijd');
       var stopVal = combineerDatumTijd('pStopDatum', 'pStopTijd');
       var statusWaarde = bepaalStatus(document.getElementById('pStatus').value, startVal, stopVal);
 
-      var nieuweRit = {
-        id: id,
-        volgorde: Date.now(),
+      var basisRit = {
+        id: 'rit_' + basisTijd,
+        volgorde: basisTijd,
         status: statusWaarde,
         afspraak: combineerDatumTijd('pAfspraakDatum', 'pAfspraakTijd'),
         start: startVal,
@@ -1082,25 +1318,59 @@
         opTijd: document.getElementById('pOpTijd').value.trim()
       };
 
-      leerKeuzesVanRit(nieuweRit);
-      rittenLijst.unshift(nieuweRit);
+      var teMakenRitten = [basisRit];
+      var extraStappen = genereerHerhalingsDatums(basisRit, planningHerhaling);
+
+      extraStappen.forEach(function(stapObj, idx) {
+        var volgRit = {
+          id: 'rit_' + (basisTijd + idx + 1),
+          volgorde: basisTijd - (idx + 1),
+          status: statusWaarde,
+          afspraak: verschuifDatumTijd(basisRit.afspraak, stapObj.deltaDagen, planningHerhaling.type),
+          start: verschuifDatumTijd(basisRit.start, stapObj.deltaDagen, planningHerhaling.type),
+          stop: verschuifDatumTijd(basisRit.stop, stapObj.deltaDagen, planningHerhaling.type),
+          tussenGps: basisRit.tussenGps,
+          tussenTijd: verschuifDatumTijd(basisRit.tussenTijd, stapObj.deltaDagen, planningHerhaling.type),
+          van: basisRit.van,
+          naar: basisRit.naar,
+          chauffeur: basisRit.chauffeur,
+          bedrijf: basisRit.bedrijf,
+          duurRit: basisRit.duurRit,
+          teLang: basisRit.teLang,
+          teLaat: basisRit.teLaat,
+          teVroeg: basisRit.teVroeg,
+          opTijd: basisRit.opTijd
+        };
+        teMakenRitten.push(volgRit);
+      });
+
+      leerKeuzesVanRit(basisRit);
+      rittenLijst = teMakenRitten.concat(rittenLijst);
       slaLokaleRittenOp(rittenLijst);
       renderTabellen();
       maakPlanningLeeg();
       wisselTab(statusWaarde === 'Gereed' ? 'archief' : 'overzicht');
 
       if (rittenRef) {
-        rittenRef.child(id).set(nieuweRit).then(function() {
-          zetMelding(statusWaarde === 'Gereed'
-            ? 'Rit opgeslagen en verplaatst naar Archief (Gereed).'
-            : 'Rit opgeslagen in Overzicht (' + statusWaarde + ').');
+        var updates = {};
+        teMakenRitten.forEach(function(item) {
+          updates[item.id] = item;
+        });
+        rittenRef.update(updates).then(function() {
+          zetMelding(teMakenRitten.length > 1
+            ? (teMakenRitten.length + ' ritten opgeslagen in Firebase.')
+            : 'Rit opgeslagen in Firebase.');
         }).catch(function(err) {
           zetMelding('Fout bij opslaan: ' + err.message);
         });
+      } else {
+        zetMelding(teMakenRitten.length > 1
+          ? (teMakenRitten.length + ' ritten opgeslagen.')
+          : 'Rit opgeslagen.');
       }
     }
 
-    function maakRijHtml(r, idx) {
+    function maakRijHtml(r) {
       var st = r.status || 'Open';
       return '<tr>'
         + '<td><div class="actie-cel">'
@@ -1134,29 +1404,29 @@
       var actieve = [];
       var gearchiveerd = [];
 
-      rittenLijst.forEach(function(r, idx) {
+      rittenLijst.forEach(function(r) {
         var effectieveStatus = bepaalStatus(r.status || 'Open', r.start || '', r.stop || '');
         r.status = effectieveStatus;
         if (effectieveStatus === 'Gereed') {
-          gearchiveerd.push({ rit: r, idx: idx });
+          gearchiveerd.push(r);
         } else {
-          actieve.push({ rit: r, idx: idx });
+          actieve.push(r);
         }
       });
 
       if (!actieve.length) {
         overzichtBody.innerHTML = '<tr><td colspan="15">Geen actieve ritten in Overzicht.</td></tr>';
       } else {
-        overzichtBody.innerHTML = actieve.map(function(entry) {
-          return maakRijHtml(entry.rit, entry.idx);
+        overzichtBody.innerHTML = actieve.map(function(rit) {
+          return maakRijHtml(rit);
         }).join('');
       }
 
       if (!gearchiveerd.length) {
         archiefBody.innerHTML = '<tr><td colspan="15">Geen ritten in Archief (ritten met status Gereed verschijnen hier).</td></tr>';
       } else {
-        archiefBody.innerHTML = gearchiveerd.map(function(entry) {
-          return maakRijHtml(entry.rit, entry.idx);
+        archiefBody.innerHTML = gearchiveerd.map(function(rit) {
+          return maakRijHtml(rit);
         }).join('');
       }
     }
