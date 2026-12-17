@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vervoer — Overzicht &amp; Planning</title>
+  <title>Vervoer — Overzicht, Planning &amp; Archief</title>
   <style>
     * {
       box-sizing: border-box;
@@ -23,6 +23,7 @@
       border-bottom: 2px solid #ffffff;
       padding-left: 4px;
       margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
@@ -322,13 +323,14 @@
 </head>
 <body>
 
-  <!-- 2 Tabs: 1. Overzicht, 2. Planning -->
+  <!-- 3 Tabs: 1. Overzicht, 2. Planning, 3. Archief -->
   <div class="tabs">
     <button type="button" id="tabBtnOverzicht" class="tab-btn active" onclick="wisselTab('overzicht')">1. Overzicht</button>
     <button type="button" id="tabBtnPlanning" class="tab-btn" onclick="wisselTab('planning')">2. Planning</button>
+    <button type="button" id="tabBtnArchief" class="tab-btn" onclick="wisselTab('archief')">3. Archief</button>
   </div>
 
-  <!-- Tab 1: Overzicht -->
+  <!-- Tab 1: Overzicht (zonder regels met status Gereed) -->
   <div id="paneOverzicht" class="tab-pane active">
     <div class="werkbalk">
       <button type="button" class="btn btn-groen" onclick="wisselTab('planning')">+ Nieuwe rit in Planning</button>
@@ -370,7 +372,7 @@
       <legend>Nieuwe rit plannen</legend>
       <div class="grid">
         <div>
-          <label for="pStatus">Status</label>
+          <label for="pStatus">Status (automatisch Onderweg bij Start, Gereed bij Stop)</label>
           <select id="pStatus">
             <option value="Open">Open</option>
             <option value="Onderweg">Onderweg</option>
@@ -391,18 +393,18 @@
         <div>
           <label>Start datum/tijd.</label>
           <div class="dt-rij">
-            <input type="date" id="pStartDatum">
-            <input type="time" id="pStartTijd">
-            <button type="button" class="btn btn-mini" onclick="zetNu('pStartDatum', 'pStartTijd')">Nu</button>
+            <input type="date" id="pStartDatum" onchange="pasStatusAanOpStartStop('p')">
+            <input type="time" id="pStartTijd" onchange="pasStatusAanOpStartStop('p')">
+            <button type="button" class="btn btn-mini" onclick="zetNu('pStartDatum', 'pStartTijd', function(){ pasStatusAanOpStartStop('p'); })">Nu</button>
           </div>
         </div>
 
         <div>
           <label>Stop datum/tijd</label>
           <div class="dt-rij">
-            <input type="date" id="pStopDatum">
-            <input type="time" id="pStopTijd">
-            <button type="button" class="btn btn-mini" onclick="zetNu('pStopDatum', 'pStopTijd')">Nu</button>
+            <input type="date" id="pStopDatum" onchange="pasStatusAanOpStartStop('p')">
+            <input type="time" id="pStopTijd" onchange="pasStatusAanOpStartStop('p')">
+            <button type="button" class="btn btn-mini" onclick="zetNu('pStopDatum', 'pStopTijd', function(){ pasStatusAanOpStartStop('p'); })">Nu</button>
           </div>
         </div>
 
@@ -479,10 +481,45 @@
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
-        <button type="button" class="btn btn-groen" onclick="planRitOpslaan()">💾 Rit opslaan in Overzicht</button>
+        <button type="button" class="btn btn-groen" onclick="planRitOpslaan()">💾 Rit opslaan</button>
         <button type="button" class="btn" onclick="maakPlanningLeeg()">Velden leegmaken</button>
       </div>
     </fieldset>
+  </div>
+
+  <!-- Tab 3: Archief (regels met status Gereed) -->
+  <div id="paneArchief" class="tab-pane">
+    <div class="werkbalk">
+      <button type="button" class="btn" onclick="laadRittenUitFirebase()">↻ Ophalen</button>
+      <span style="font-size:12px;">Gearchiveerde ritten (Status: Gereed)</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Afspraak datum/tijd</th>
+            <th>Start datum/tijd.</th>
+            <th>Stop datum/tijd</th>
+            <th>Tussen adres GPS</th>
+            <th>Tussen adres tijd</th>
+            <th>Van</th>
+            <th>Naar</th>
+            <th>Chauffeur</th>
+            <th>Bedrijf</th>
+            <th>Duur rit</th>
+            <th>Hoe vaak rit te lang</th>
+            <th>Hoeveel te laat</th>
+            <th>Hoeveel te vroeg</th>
+            <th>Hoeveel op tijd</th>
+          </tr>
+        </thead>
+        <tbody id="archiefBody">
+          <tr><td colspan="15">Archief laden...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <div class="status-strip" id="statusMelding">Gereed.</div>
@@ -519,18 +556,18 @@
           <div>
             <label>Start datum/tijd.</label>
             <div class="dt-rij">
-              <input type="date" id="bStartDatum">
-              <input type="time" id="bStartTijd">
-              <button type="button" class="btn btn-mini" onclick="zetNu('bStartDatum', 'bStartTijd')">Nu</button>
+              <input type="date" id="bStartDatum" onchange="pasStatusAanOpStartStop('b')">
+              <input type="time" id="bStartTijd" onchange="pasStatusAanOpStartStop('b')">
+              <button type="button" class="btn btn-mini" onclick="zetNu('bStartDatum', 'bStartTijd', function(){ pasStatusAanOpStartStop('b'); })">Nu</button>
             </div>
           </div>
 
           <div>
             <label>Stop datum/tijd</label>
             <div class="dt-rij">
-              <input type="date" id="bStopDatum">
-              <input type="time" id="bStopTijd">
-              <button type="button" class="btn btn-mini" onclick="zetNu('bStopDatum', 'bStopTijd')">Nu</button>
+              <input type="date" id="bStopDatum" onchange="pasStatusAanOpStartStop('b')">
+              <input type="time" id="bStopTijd" onchange="pasStatusAanOpStartStop('b')">
+              <button type="button" class="btn btn-mini" onclick="zetNu('bStopDatum', 'bStopTijd', function(){ pasStatusAanOpStartStop('b'); })">Nu</button>
             </div>
           </div>
 
@@ -643,11 +680,13 @@
     };
 
     function wisselTab(tabNaam) {
-      var isOverzicht = (tabNaam === 'overzicht');
-      document.getElementById('tabBtnOverzicht').classList.toggle('active', isOverzicht);
-      document.getElementById('tabBtnPlanning').classList.toggle('active', !isOverzicht);
-      document.getElementById('paneOverzicht').classList.toggle('active', isOverzicht);
-      document.getElementById('panePlanning').classList.toggle('active', !isOverzicht);
+      document.getElementById('tabBtnOverzicht').classList.toggle('active', tabNaam === 'overzicht');
+      document.getElementById('tabBtnPlanning').classList.toggle('active', tabNaam === 'planning');
+      document.getElementById('tabBtnArchief').classList.toggle('active', tabNaam === 'archief');
+
+      document.getElementById('paneOverzicht').classList.toggle('active', tabNaam === 'overzicht');
+      document.getElementById('panePlanning').classList.toggle('active', tabNaam === 'planning');
+      document.getElementById('paneArchief').classList.toggle('active', tabNaam === 'archief');
     }
 
     function zetMelding(tekst) {
@@ -812,7 +851,7 @@
       zetMelding('"' + schoon + '" toegevoegd aan ' + (labels[categorie] || categorie) + '.');
     }
 
-    function zetNu(datumId, tijdId) {
+    function zetNu(datumId, tijdId, callback) {
       var nu = new Date();
       var j = nu.getFullYear();
       var m = String(nu.getMonth() + 1).padStart(2, '0');
@@ -824,6 +863,7 @@
       var tEl = document.getElementById(tijdId);
       if (dEl) dEl.value = j + '-' + m + '-' + d;
       if (tEl) tEl.value = u + ':' + min;
+      if (typeof callback === 'function') callback();
     }
 
     function combineerDatumTijd(datumId, tijdId) {
@@ -844,7 +884,6 @@
       var s = String(waarde || '').trim();
       if (!s) return;
 
-      // Ondersteunt jjjj-mm-dd uu:mm of jjjj-mm-ddThh:mm
       var isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
       if (isoMatch) {
         dEl.value = isoMatch[1];
@@ -852,12 +891,36 @@
         return;
       }
 
-      // Ondersteunt dd-mm-jjjj uu:mm
+      var alleenDatum = s.match(/^(\d{4}-\d{2}-\d{2})$/);
+      if (alleenDatum) {
+        dEl.value = alleenDatum[1];
+        return;
+      }
+
       var nlMatch = s.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?/);
       if (nlMatch) {
         dEl.value = nlMatch[3] + '-' + nlMatch[2] + '-' + nlMatch[1];
         if (nlMatch[4]) tEl.value = nlMatch[4];
       }
+    }
+
+    function pasStatusAanOpStartStop(prefix) {
+      var statusEl = document.getElementById(prefix + 'Status');
+      var startVal = combineerDatumTijd(prefix + 'StartDatum', prefix + 'StartTijd');
+      var stopVal = combineerDatumTijd(prefix + 'StopDatum', prefix + 'StopTijd');
+
+      if (!statusEl) return;
+      if (stopVal) {
+        statusEl.value = 'Gereed';
+      } else if (startVal) {
+        statusEl.value = 'Onderweg';
+      }
+    }
+
+    function bepaalStatus(statusInvoer, startVal, stopVal) {
+      if (String(stopVal || '').trim()) return 'Gereed';
+      if (String(startVal || '').trim()) return 'Onderweg';
+      return statusInvoer || 'Open';
     }
 
     function formatWeergaveDatumTijd(waarde) {
@@ -878,7 +941,7 @@
       rittenLijst = laadLokaleRitten();
       zelflerendeKeuzes = laadLokaleKeuzes();
       herbouwKeuzesUitRittenEnOpslag();
-      renderOverzicht();
+      renderTabellen();
 
       var cfg = getActieveConfig();
       if (!cfg || typeof firebase === 'undefined') {
@@ -928,7 +991,7 @@
           rittenLijst = lijst;
           slaLokaleRittenOp(rittenLijst);
           herbouwKeuzesUitRittenEnOpslag();
-          renderOverzicht();
+          renderTabellen();
         }, function(err) {
           zetBadge(false, 'Leesfout');
           zetMelding('Firebase leesfout: ' + err.message);
@@ -943,7 +1006,7 @@
       if (!rittenRef) {
         rittenLijst = laadLokaleRitten();
         herbouwKeuzesUitRittenEnOpslag();
-        renderOverzicht();
+        renderTabellen();
         zetMelding('Lokale data geladen.');
         return;
       }
@@ -964,7 +1027,7 @@
         rittenLijst = lijst;
         slaLokaleRittenOp(rittenLijst);
         herbouwKeuzesUitRittenEnOpslag();
-        renderOverzicht();
+        renderTabellen();
         zetMelding('Bijgewerkt om ' + formatTijdNu() + '.');
       }).catch(function(err) {
         zetMelding('Fout bij ophalen: ' + err.message);
@@ -995,13 +1058,17 @@
 
     function planRitOpslaan() {
       var id = 'rit_' + Date.now();
+      var startVal = combineerDatumTijd('pStartDatum', 'pStartTijd');
+      var stopVal = combineerDatumTijd('pStopDatum', 'pStopTijd');
+      var statusWaarde = bepaalStatus(document.getElementById('pStatus').value, startVal, stopVal);
+
       var nieuweRit = {
         id: id,
         volgorde: Date.now(),
-        status: document.getElementById('pStatus').value,
+        status: statusWaarde,
         afspraak: combineerDatumTijd('pAfspraakDatum', 'pAfspraakTijd'),
-        start: combineerDatumTijd('pStartDatum', 'pStartTijd'),
-        stop: combineerDatumTijd('pStopDatum', 'pStopTijd'),
+        start: startVal,
+        stop: stopVal,
         tussenGps: document.getElementById('pTussenGps').value.trim(),
         tussenTijd: combineerDatumTijd('pTussenDatum', 'pTussenTijd'),
         van: document.getElementById('pVan').value.trim(),
@@ -1018,61 +1085,91 @@
       leerKeuzesVanRit(nieuweRit);
       rittenLijst.unshift(nieuweRit);
       slaLokaleRittenOp(rittenLijst);
-      renderOverzicht();
+      renderTabellen();
       maakPlanningLeeg();
-      wisselTab('overzicht');
+      wisselTab(statusWaarde === 'Gereed' ? 'archief' : 'overzicht');
 
       if (rittenRef) {
         rittenRef.child(id).set(nieuweRit).then(function() {
-          zetMelding('Geplande rit opgeslagen in Firebase om ' + formatTijdNu() + '.');
+          zetMelding(statusWaarde === 'Gereed'
+            ? 'Rit opgeslagen en verplaatst naar Archief (Gereed).'
+            : 'Rit opgeslagen in Overzicht (' + statusWaarde + ').');
         }).catch(function(err) {
           zetMelding('Fout bij opslaan: ' + err.message);
         });
-      } else {
-        zetMelding('Geplande rit opgeslagen.');
       }
     }
 
-    function renderOverzicht() {
-      var tbody = document.getElementById('overzichtBody');
-      if (!tbody) return;
+    function maakRijHtml(r, idx) {
+      var st = r.status || 'Open';
+      return '<tr>'
+        + '<td><div class="actie-cel">'
+          + '<span class="status-badge st-' + escapeHtml(st) + '">' + escapeHtml(st) + '</span>'
+          + '<button type="button" class="btn btn-mini" onclick="openBewerkById(\'' + escapeHtml(r.id) + '\')">Bewerk</button>'
+          + '<button type="button" class="btn btn-mini btn-del" onclick="verwijderRegelById(\'' + escapeHtml(r.id) + '\')">Delete</button>'
+          + '<button type="button" class="btn btn-mini btn-pdf" onclick="maakRegelPdfById(\'' + escapeHtml(r.id) + '\')">PDF</button>'
+        + '</div></td>'
+        + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.afspraak || '')) + '</td>'
+        + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.start || '')) + '</td>'
+        + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.stop || '')) + '</td>'
+        + '<td>' + escapeHtml(r.tussenGps || '') + '</td>'
+        + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.tussenTijd || '')) + '</td>'
+        + '<td>' + escapeHtml(r.van || '') + '</td>'
+        + '<td>' + escapeHtml(r.naar || '') + '</td>'
+        + '<td>' + escapeHtml(r.chauffeur || '') + '</td>'
+        + '<td>' + escapeHtml(r.bedrijf || '') + '</td>'
+        + '<td>' + escapeHtml(r.duurRit || '') + '</td>'
+        + '<td>' + escapeHtml(r.teLang || '') + '</td>'
+        + '<td>' + escapeHtml(r.teLaat || '') + '</td>'
+        + '<td>' + escapeHtml(r.teVroeg || '') + '</td>'
+        + '<td>' + escapeHtml(r.opTijd || '') + '</td>'
+        + '</tr>';
+    }
 
-      if (!rittenLijst.length) {
-        tbody.innerHTML = '<tr><td colspan="15">Nog geen regels in Overzicht. Ga naar tab "2. Planning" om een rit toe te voegen.</td></tr>';
-        return;
-      }
+    function renderTabellen() {
+      var overzichtBody = document.getElementById('overzichtBody');
+      var archiefBody = document.getElementById('archiefBody');
+      if (!overzichtBody || !archiefBody) return;
 
-      var html = '';
+      var actieve = [];
+      var gearchiveerd = [];
+
       rittenLijst.forEach(function(r, idx) {
-        var st = r.status || 'Open';
-        html += '<tr>'
-          + '<td><div class="actie-cel">'
-            + '<span class="status-badge st-' + escapeHtml(st) + '">' + escapeHtml(st) + '</span>'
-            + '<button type="button" class="btn btn-mini" onclick="openBewerk(' + idx + ')">Bewerk</button>'
-            + '<button type="button" class="btn btn-mini btn-del" onclick="verwijderRegel(' + idx + ')">Delete</button>'
-            + '<button type="button" class="btn btn-mini btn-pdf" onclick="maakRegelPdf(' + idx + ')">PDF</button>'
-          + '</div></td>'
-          + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.afspraak || '')) + '</td>'
-          + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.start || '')) + '</td>'
-          + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.stop || '')) + '</td>'
-          + '<td>' + escapeHtml(r.tussenGps || '') + '</td>'
-          + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.tussenTijd || '')) + '</td>'
-          + '<td>' + escapeHtml(r.van || '') + '</td>'
-          + '<td>' + escapeHtml(r.naar || '') + '</td>'
-          + '<td>' + escapeHtml(r.chauffeur || '') + '</td>'
-          + '<td>' + escapeHtml(r.bedrijf || '') + '</td>'
-          + '<td>' + escapeHtml(r.duurRit || '') + '</td>'
-          + '<td>' + escapeHtml(r.teLang || '') + '</td>'
-          + '<td>' + escapeHtml(r.teLaat || '') + '</td>'
-          + '<td>' + escapeHtml(r.teVroeg || '') + '</td>'
-          + '<td>' + escapeHtml(r.opTijd || '') + '</td>'
-          + '</tr>';
+        var effectieveStatus = bepaalStatus(r.status || 'Open', r.start || '', r.stop || '');
+        r.status = effectieveStatus;
+        if (effectieveStatus === 'Gereed') {
+          gearchiveerd.push({ rit: r, idx: idx });
+        } else {
+          actieve.push({ rit: r, idx: idx });
+        }
       });
-      tbody.innerHTML = html;
+
+      if (!actieve.length) {
+        overzichtBody.innerHTML = '<tr><td colspan="15">Geen actieve ritten in Overzicht.</td></tr>';
+      } else {
+        overzichtBody.innerHTML = actieve.map(function(entry) {
+          return maakRijHtml(entry.rit, entry.idx);
+        }).join('');
+      }
+
+      if (!gearchiveerd.length) {
+        archiefBody.innerHTML = '<tr><td colspan="15">Geen ritten in Archief (ritten met status Gereed verschijnen hier).</td></tr>';
+      } else {
+        archiefBody.innerHTML = gearchiveerd.map(function(entry) {
+          return maakRijHtml(entry.rit, entry.idx);
+        }).join('');
+      }
     }
 
-    function openBewerk(idx) {
-      var r = rittenLijst[idx];
+    function vindRitById(id) {
+      for (var i = 0; i < rittenLijst.length; i++) {
+        if (rittenLijst[i].id === id) return rittenLijst[i];
+      }
+      return null;
+    }
+
+    function openBewerkById(id) {
+      var r = vindRitById(id);
       if (!r) return;
 
       document.getElementById('bewerkId').value = r.id;
@@ -1107,21 +1204,19 @@
       var id = document.getElementById('bewerkId').value;
       if (!id) return;
 
-      var bestaande = null;
-      for (var i = 0; i < rittenLijst.length; i++) {
-        if (rittenLijst[i].id === id) {
-          bestaande = rittenLijst[i];
-          break;
-        }
-      }
+      var bestaande = vindRitById(id);
+      var startVal = combineerDatumTijd('bStartDatum', 'bStartTijd');
+      var stopVal = combineerDatumTijd('bStopDatum', 'bStopTijd');
+      var gekozenStatus = document.getElementById('bStatus').value;
+      var statusWaarde = bepaalStatus(gekozenStatus, startVal, stopVal);
 
       var bijgewerkt = {
         id: id,
         volgorde: (bestaande && bestaande.volgorde) ? bestaande.volgorde : Date.now(),
-        status: document.getElementById('bStatus').value,
+        status: statusWaarde,
         afspraak: combineerDatumTijd('bAfspraakDatum', 'bAfspraakTijd'),
-        start: combineerDatumTijd('bStartDatum', 'bStartTijd'),
-        stop: combineerDatumTijd('bStopDatum', 'bStopTijd'),
+        start: startVal,
+        stop: stopVal,
         tussenGps: document.getElementById('bTussenGps').value.trim(),
         tussenTijd: combineerDatumTijd('bTussenDatum', 'bTussenTijd'),
         van: document.getElementById('bVan').value.trim(),
@@ -1140,31 +1235,31 @@
         return item.id === id ? bijgewerkt : item;
       });
       slaLokaleRittenOp(rittenLijst);
-      renderOverzicht();
+      renderTabellen();
       sluitBewerkModal();
 
       if (rittenRef) {
         rittenRef.child(id).set(bijgewerkt).then(function() {
-          zetMelding('Opgeslagen in Firebase om ' + formatTijdNu() + '.');
+          zetMelding(statusWaarde === 'Gereed'
+            ? 'Opgeslagen en naar Archief verplaatst (Gereed).'
+            : 'Opgeslagen in Overzicht (' + statusWaarde + ').');
         }).catch(function(err) {
           zetMelding('Fout bij opslaan: ' + err.message);
         });
       }
     }
 
-    function verwijderRegel(idx) {
-      var r = rittenLijst[idx];
-      if (!r) return;
+    function verwijderRegelById(id) {
+      if (!id) return;
       if (!confirm('Regel verwijderen?')) return;
 
-      var id = r.id;
       rittenLijst = rittenLijst.filter(function(item) {
         return item.id !== id;
       });
       slaLokaleRittenOp(rittenLijst);
-      renderOverzicht();
+      renderTabellen();
 
-      if (rittenRef && id) {
+      if (rittenRef) {
         rittenRef.child(id).remove().then(function() {
           zetMelding('Verwijderd uit Firebase.');
         }).catch(function(err) {
@@ -1173,8 +1268,8 @@
       }
     }
 
-    function maakRegelPdf(idx) {
-      var r = rittenLijst[idx];
+    function maakRegelPdfById(id) {
+      var r = vindRitById(id);
       if (!r) return;
 
       var html = '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Rit PDF</title>'
