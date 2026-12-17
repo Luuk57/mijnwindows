@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>L. Wagt — Windows Schil (mijnwindows)</title>
+  <title>L. Wagt OS — Windows Schil (mijnwindows)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -56,6 +56,8 @@
       padding: 14px;
       background-color: #008080;
       overflow-y: auto;
+      display: flex;
+      flex-direction: column;
     }
 
     .desktop-icons {
@@ -63,11 +65,11 @@
       flex-direction: row;
       flex-wrap: wrap;
       gap: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .desktop-icon {
-      width: 88px;
+      width: 90px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -109,7 +111,8 @@
     }
 
     .window {
-      max-width: 980px;
+      max-width: 1220px;
+      width: 100%;
       margin: 0 auto 14px auto;
       background-color: #c0c0c0;
       border-top: 2px solid #ffffff;
@@ -118,6 +121,8 @@
       border-bottom: 2px solid #404040;
       box-shadow: 2px 2px 0px #000000;
       padding: 2px;
+      display: flex;
+      flex-direction: column;
     }
 
     .window.closed,
@@ -127,6 +132,7 @@
 
     .window.maximized {
       max-width: 100%;
+      flex: 1;
     }
 
     .title-bar {
@@ -165,7 +171,18 @@
     }
 
     .window-body {
-      padding: 12px;
+      padding: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .module-frame {
+      width: 100%;
+      min-height: 460px;
+      flex: 1;
+      border: none;
+      background: #008080;
     }
 
     fieldset {
@@ -190,11 +207,10 @@
       margin-bottom: 4px;
     }
 
-    input[type="text"],
-    textarea {
+    input[type="text"] {
       width: 100%;
-      padding: 8px;
-      font-size: 14px;
+      padding: 7px 8px;
+      font-size: 13px;
       background-color: #ffffff;
       color: #000000;
       border-top: 2px solid #808080;
@@ -204,11 +220,6 @@
       box-shadow: inset 1px 1px 0px #000000;
       border-radius: 0;
       outline: none;
-    }
-
-    textarea {
-      min-height: 80px;
-      resize: vertical;
     }
 
     .btn {
@@ -227,7 +238,7 @@
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .btn:active,
@@ -255,27 +266,6 @@
       color: #ffffff;
     }
 
-    .badge-ok {
-      display: inline-block;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: bold;
-      background: #008000;
-      color: #ffffff;
-      border: 1px solid #004000;
-    }
-
-    .badge-warn {
-      display: inline-block;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: bold;
-      background: #cc6600;
-      color: #ffffff;
-      border: 1px solid #663300;
-    }
-
-    /* Startmenu */
     .start-menu {
       display: none;
       position: absolute;
@@ -346,7 +336,6 @@
       margin: 3px 4px;
     }
 
-    /* Taakbalk */
     .taskbar {
       height: 38px;
       background-color: #c0c0c0;
@@ -411,7 +400,7 @@
     }
 
     .status-strip {
-      margin-top: 10px;
+      margin-top: 8px;
       padding: 6px 8px;
       font-size: 12px;
       background: #dfdfdf;
@@ -429,11 +418,11 @@
 
       <div class="desktop" id="desktop" onclick="sluitStartMenuBijKlikBuiten(event)">
 
-        <!-- Bureaublad-iconen -->
+        <!-- Bureaublad-iconen (later makkelijk uit te breiden met Dialyse) -->
         <div class="desktop-icons">
-          <div class="desktop-icon" onclick="openVenster('vensterWelkom', 'taskWelkom')">
-            <div class="icon-box">💻</div>
-            <div class="icon-label">Systeem</div>
+          <div class="desktop-icon" onclick="openVenster('vensterVervoer', 'taskVervoer')">
+            <div class="icon-box">🚐</div>
+            <div class="icon-label">Vervoer</div>
           </div>
 
           <div class="desktop-icon" onclick="openVenster('vensterFirebase', 'taskFirebase')">
@@ -442,39 +431,23 @@
           </div>
         </div>
 
-        <!-- Hoofdvenster -->
-        <div id="vensterWelkom" class="window">
+        <!-- Venster: Vervoer (laadt vervoer.html) -->
+        <div id="vensterVervoer" class="window">
           <div class="title-bar">
-            <div>L. Wagt OS — Windows Schil (mijnwindows)</div>
+            <div>Vervoer.exe — vervoer.html</div>
             <div class="title-bar-controls">
-              <button type="button" class="win-ctrl" onclick="verkleinNaarTaakbalk('vensterWelkom', 'taskWelkom')">_</button>
-              <button type="button" class="win-ctrl" onclick="maximaliseerVenster('vensterWelkom')">□</button>
-              <button type="button" class="win-ctrl" onclick="sluitVenster('vensterWelkom', 'taskWelkom')">×</button>
+              <button type="button" class="win-ctrl" onclick="verkleinNaarTaakbalk('vensterVervoer', 'taskVervoer')">_</button>
+              <button type="button" class="win-ctrl" onclick="maximaliseerVenster('vensterVervoer')">□</button>
+              <button type="button" class="win-ctrl" onclick="sluitVenster('vensterVervoer', 'taskVervoer')">×</button>
             </div>
           </div>
-
-          <div class="window-body">
-            <fieldset>
-              <legend>Schil &amp; Verbinding</legend>
-              <div style="margin-bottom:8px;">
-                Firebase-status: <span id="firebaseBadge" class="badge-warn">Verbinden...</span>
-              </div>
-              <p style="margin:0 0 10px 0; font-size:13px;">
-                Project <strong>mijnwindows</strong> is gekoppeld aan de database in <strong>europe-west1</strong>.
-              </p>
-              <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                <button type="button" class="btn" onclick="openVenster('vensterFirebase', 'taskFirebase')">🔥 Open Firebase-venster</button>
-                <button type="button" class="btn" onclick="wisselVolledigBeeld()">⛶ Volledig beeld</button>
-                <button type="button" class="btn" onclick="verversSchil()">↻ Refresh</button>
-              </div>
-            </fieldset>
-
-            <div class="status-strip" id="statusMelding">Schil gereed.</div>
+          <div class="window-body" style="padding:4px;">
+            <iframe id="frameVervoer" class="module-frame" src="vervoer.html" title="Vervoer"></iframe>
           </div>
         </div>
 
-        <!-- Firebase-venster -->
-        <div id="vensterFirebase" class="window">
+        <!-- Venster: Firebase-configuratie -->
+        <div id="vensterFirebase" class="window closed">
           <div class="title-bar">
             <div>Firebase.exe — mijnwindows Realtime Database (europe-west1)</div>
             <div class="title-bar-controls">
@@ -483,10 +456,9 @@
               <button type="button" class="win-ctrl" onclick="sluitVenster('vensterFirebase', 'taskFirebase')">×</button>
             </div>
           </div>
-
           <div class="window-body">
             <fieldset>
-              <legend>1. Firebase-configuratie (mijnwindows)</legend>
+              <legend>Firebase-configuratie (gedeeld voor alle modules)</legend>
               <label for="cfgApiKey">apiKey</label>
               <input type="text" id="cfgApiKey">
 
@@ -500,22 +472,11 @@
               <input type="text" id="cfgProjectId">
 
               <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-                <button type="button" class="btn btn-groen" onclick="slaConfigEnVerbind()">🔌 Verbind met Firebase</button>
+                <button type="button" class="btn btn-groen" onclick="slaConfigEnHerlaadModules()">💾 Opslaan &amp; modules herladen</button>
                 <button type="button" class="btn" onclick="herstelStandaardConfig()">Herstel mijnwindows</button>
               </div>
             </fieldset>
-
-            <fieldset>
-              <legend>2. Live Database-notitie (pad: /lwagt_os/notitie)</legend>
-              <label for="liveNotitie">Tekst (slaat direct op bij invullen)</label>
-              <textarea
-                id="liveNotitie"
-                placeholder="Typ hier iets om live in Firebase op te slaan..."
-                oninput="planDirectOpslaanNotitie()"
-                onchange="slaNotitieDirect()"
-              ></textarea>
-              <div class="status-strip" id="firebaseLog">Verbinding opzetten...</div>
-            </fieldset>
+            <div class="status-strip" id="schilStatus">Schil gereed.</div>
           </div>
         </div>
 
@@ -523,16 +484,13 @@
         <div id="startMenu" class="start-menu" onclick="event.stopPropagation()">
           <div class="start-banner">L. WAGT OS</div>
           <div class="start-items">
-            <button type="button" class="start-item" onclick="startMenuActie(function(){ openVenster('vensterWelkom', 'taskWelkom'); })">
-              <span>💻</span><span>Systeemvenster</span>
+            <button type="button" class="start-item" onclick="startMenuActie(function(){ openVenster('vensterVervoer', 'taskVervoer'); })">
+              <span>🚐</span><span>Vervoer</span>
             </button>
             <button type="button" class="start-item" onclick="startMenuActie(function(){ openVenster('vensterFirebase', 'taskFirebase'); })">
-              <span>🔥</span><span>Firebase-venster</span>
+              <span>🔥</span><span>Firebase-instellingen</span>
             </button>
             <div class="start-sep"></div>
-            <button type="button" class="start-item" onclick="startMenuActie(function(){ toonAlleVensters(); })">
-              <span>🪟</span><span>Alle vensters tonen</span>
-            </button>
             <button type="button" class="start-item" onclick="startMenuActie(function(){ wisselVolledigBeeld(); })">
               <span>⛶</span><span>Volledig beeld aan/uit</span>
             </button>
@@ -548,8 +506,8 @@
       <div class="taskbar">
         <div class="taskbar-left">
           <button type="button" id="startBtn" class="btn" onclick="wisselStartMenu(event)">⊞ Start</button>
-          <div id="taskWelkom" class="task-item" onclick="klikTaakbalk('vensterWelkom', 'taskWelkom')">💻 Systeem</div>
-          <div id="taskFirebase" class="task-item" onclick="klikTaakbalk('vensterFirebase', 'taskFirebase')">🔥 Firebase</div>
+          <div id="taskVervoer" class="task-item" onclick="klikTaakbalk('vensterVervoer', 'taskVervoer')">🚐 Vervoer</div>
+          <div id="taskFirebase" class="task-item hidden" onclick="klikTaakbalk('vensterFirebase', 'taskFirebase')">🔥 Firebase</div>
         </div>
 
         <div class="taskbar-right">
@@ -561,10 +519,6 @@
 
     </div>
   </div>
-
-  <!-- Firebase Compat SDK (Realtime Database) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     var STANDAARD_FIREBASE_CONFIG = {
@@ -578,23 +532,7 @@
     };
 
     var CFG_STORAGE_KEY = "lwagt_firebase_cfg_mijnwindows_eu_v1";
-    var NOTITIE_STORAGE_KEY = "lwagt_firebase_notitie_mijnwindows_eu_v1";
-
-    var dbRef = null;
-    var notitieTimer = null;
     var wasVolledigBeeldBijRefresh = false;
-
-    function zetFirebaseLog(tekst) {
-      var el = document.getElementById('firebaseLog');
-      if (el) el.textContent = tekst;
-    }
-
-    function zetFirebaseBadge(verbonden, tekst) {
-      var badge = document.getElementById('firebaseBadge');
-      if (!badge) return;
-      badge.className = verbonden ? 'badge-ok' : 'badge-warn';
-      badge.textContent = tekst;
-    }
 
     function getActieveConfig() {
       var opgeslagen = null;
@@ -623,7 +561,7 @@
       document.getElementById('cfgProjectId').value = cfg.projectId || '';
     }
 
-    function slaConfigEnVerbind() {
+    function slaConfigEnHerlaadModules() {
       var huidige = getActieveConfig();
       var cfg = {
         apiKey: document.getElementById('cfgApiKey').value.trim(),
@@ -634,12 +572,12 @@
         messagingSenderId: huidige.messagingSenderId,
         appId: huidige.appId
       };
-
       try {
         localStorage.setItem(CFG_STORAGE_KEY, JSON.stringify(cfg));
       } catch (e) {}
 
-      verbindMetFirebase(cfg);
+      herlaadModules();
+      document.getElementById('schilStatus').textContent = 'Configuratie opgeslagen en modules herladen.';
     }
 
     function herstelStandaardConfig() {
@@ -647,95 +585,15 @@
         localStorage.removeItem(CFG_STORAGE_KEY);
       } catch (e) {}
       vulConfigVelden();
-      verbindMetFirebase(getActieveConfig());
+      herlaadModules();
+      document.getElementById('schilStatus').textContent = 'Standaard mijnwindows-configuratie hersteld.';
     }
 
-    function verbindMetFirebase(cfg) {
-      if (!cfg) cfg = getActieveConfig();
-      if (!cfg || typeof firebase === 'undefined') {
-        zetFirebaseBadge(false, 'SDK niet geladen');
-        zetFirebaseLog('Firebase SDK niet beschikbaar.');
-        return;
+    function herlaadModules() {
+      var frame = document.getElementById('frameVervoer');
+      if (frame) {
+        frame.src = 'vervoer.html?t=' + Date.now();
       }
-
-      try {
-        if (dbRef) {
-          dbRef.off();
-        }
-        var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
-        var db = firebase.database(app, cfg.databaseURL || undefined);
-        dbRef = db.ref('lwagt_os/notitie');
-
-        zetFirebaseBadge(true, 'Verbonden: mijnwindows');
-        zetFirebaseLog('Verbonden met ' + cfg.databaseURL);
-
-        dbRef.on('value', function(snap) {
-          var val = snap.val();
-          var tekst = (val && typeof val.tekst === 'string') ? val.tekst : (typeof val === 'string' ? val : '');
-          var veld = document.getElementById('liveNotitie');
-          if (veld && document.activeElement !== veld) {
-            veld.value = tekst;
-          }
-          try {
-            localStorage.setItem(NOTITIE_STORAGE_KEY, tekst);
-          } catch (e) {}
-        }, function(err) {
-          zetFirebaseBadge(false, 'Database-fout');
-          zetFirebaseLog('Firebase leesfout: ' + err.message);
-        });
-      } catch (err) {
-        zetFirebaseBadge(false, 'Verbindingsfout');
-        zetFirebaseLog('Fout bij initialiseren: ' + err.message);
-      }
-    }
-
-    function planDirectOpslaanNotitie() {
-      clearTimeout(notitieTimer);
-      notitieTimer = setTimeout(function() {
-        slaNotitieDirect();
-      }, 450);
-    }
-
-    function slaNotitieDirect() {
-      clearTimeout(notitieTimer);
-      var veld = document.getElementById('liveNotitie');
-      if (!veld) return;
-      var tekst = veld.value;
-
-      try {
-        localStorage.setItem(NOTITIE_STORAGE_KEY, tekst);
-      } catch (e) {}
-
-      if (!dbRef) {
-        zetFirebaseLog('Lokaal opgeslagen (nog geen actieve database-verbinding).');
-        return;
-      }
-
-      zetFirebaseLog('Direct opslaan in Firebase...');
-      dbRef.set({
-        tekst: tekst,
-        bijgewerktOp: new Date().toISOString()
-      }).then(function() {
-        zetFirebaseLog('Direct opgeslagen in Firebase om ' + formatTijdNu() + '.');
-      }).catch(function(err) {
-        zetFirebaseLog('Fout bij opslaan in Firebase: ' + err.message);
-      });
-    }
-
-    function laadLokaleNotitieBackup() {
-      try {
-        var backup = localStorage.getItem(NOTITIE_STORAGE_KEY);
-        if (backup !== null) {
-          document.getElementById('liveNotitie').value = backup;
-        }
-      } catch (e) {}
-    }
-
-    function formatTijdNu() {
-      var nu = new Date();
-      return String(nu.getHours()).padStart(2, '0') + ':' +
-        String(nu.getMinutes()).padStart(2, '0') + ':' +
-        String(nu.getSeconds()).padStart(2, '0');
     }
 
     function wisselStartMenu(ev) {
@@ -827,11 +685,6 @@
       }
     }
 
-    function toonAlleVensters() {
-      openVenster('vensterWelkom', 'taskWelkom');
-      openVenster('vensterFirebase', 'taskFirebase');
-    }
-
     function isVolledigBeeldActief() {
       return !!(
         document.fullscreenElement ||
@@ -888,12 +741,7 @@
       if (wasVolledigBeeldBijRefresh) activeerVolledigBeeld();
 
       updateKlok();
-      verbindMetFirebase();
-
-      var melding = document.getElementById('statusMelding');
-      if (melding) {
-        melding.textContent = 'Ververst om ' + formatTijdNu() + '.';
-      }
+      herlaadModules();
     }
 
     document.addEventListener('fullscreenchange', function() {
@@ -917,8 +765,6 @@
     setInterval(updateKlok, 10000);
     updateKlok();
     vulConfigVelden();
-    laadLokaleNotitieBackup();
-    verbindMetFirebase();
   </script>
 </body>
 </html>
