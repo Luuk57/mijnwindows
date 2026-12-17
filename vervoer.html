@@ -226,6 +226,7 @@
     }
 
     input[type="text"],
+    input[type="datetime-local"],
     select {
       width: 100%;
       padding: 7px 8px;
@@ -296,6 +297,12 @@
 </head>
 <body>
 
+  <!-- Zelflerende datalists voor Van, Naar, Chauffeur en Bedrijf -->
+  <datalist id="lijstVan"></datalist>
+  <datalist id="lijstNaar"></datalist>
+  <datalist id="lijstChauffeur"></datalist>
+  <datalist id="lijstBedrijf"></datalist>
+
   <!-- 2 Tabs: 1. Overzicht, 2. Planning -->
   <div class="tabs">
     <button type="button" id="tabBtnOverzicht" class="tab-btn active" onclick="wisselTab('overzicht')">1. Overzicht</button>
@@ -354,39 +361,39 @@
         </div>
         <div>
           <label for="pAfspraak">Afspraak datum/tijd</label>
-          <input type="text" id="pAfspraak" placeholder="dd-mm-jjjj uu:mm">
+          <input type="datetime-local" id="pAfspraak">
         </div>
         <div>
           <label for="pStart">Start datum/tijd.</label>
-          <input type="text" id="pStart" placeholder="dd-mm-jjjj uu:mm">
+          <input type="datetime-local" id="pStart">
         </div>
         <div>
           <label for="pStop">Stop datum/tijd</label>
-          <input type="text" id="pStop" placeholder="dd-mm-jjjj uu:mm">
+          <input type="datetime-local" id="pStop">
         </div>
         <div>
           <label for="pTussenGps">Tussen adres GPS</label>
           <input type="text" id="pTussenGps">
         </div>
         <div>
-          <label for="pTussenTijd">Tussen adres tijd</label>
-          <input type="text" id="pTussenTijd" placeholder="dd-mm-jjjj uu:mm">
+          <label for="pTussenTijd">Tussen adres tijd (datum/tijd)</label>
+          <input type="datetime-local" id="pTussenTijd">
         </div>
         <div>
-          <label for="pVan">Van</label>
-          <input type="text" id="pVan">
+          <label for="pVan">Van (zelflerende keuzelijst)</label>
+          <input type="text" id="pVan" list="lijstVan" placeholder="Typ of kies Van...">
         </div>
         <div>
-          <label for="pNaar">Naar</label>
-          <input type="text" id="pNaar">
+          <label for="pNaar">Naar (zelflerende keuzelijst)</label>
+          <input type="text" id="pNaar" list="lijstNaar" placeholder="Typ of kies Naar...">
         </div>
         <div>
-          <label for="pChauffeur">Chauffeur</label>
-          <input type="text" id="pChauffeur">
+          <label for="pChauffeur">Chauffeur (zelflerende keuzelijst)</label>
+          <input type="text" id="pChauffeur" list="lijstChauffeur" placeholder="Typ of kies Chauffeur...">
         </div>
         <div>
-          <label for="pBedrijf">Bedrijf</label>
-          <input type="text" id="pBedrijf">
+          <label for="pBedrijf">Bedrijf (zelflerende keuzelijst)</label>
+          <input type="text" id="pBedrijf" list="lijstBedrijf" placeholder="Typ of kies Bedrijf...">
         </div>
         <div>
           <label for="pDuurRit">Duur rit</label>
@@ -441,39 +448,39 @@
           </div>
           <div>
             <label for="bAfspraak">Afspraak datum/tijd</label>
-            <input type="text" id="bAfspraak">
+            <input type="datetime-local" id="bAfspraak">
           </div>
           <div>
             <label for="bStart">Start datum/tijd.</label>
-            <input type="text" id="bStart">
+            <input type="datetime-local" id="bStart">
           </div>
           <div>
             <label for="bStop">Stop datum/tijd</label>
-            <input type="text" id="bStop">
+            <input type="datetime-local" id="bStop">
           </div>
           <div>
             <label for="bTussenGps">Tussen adres GPS</label>
             <input type="text" id="bTussenGps">
           </div>
           <div>
-            <label for="bTussenTijd">Tussen adres tijd</label>
-            <input type="text" id="bTussenTijd">
+            <label for="bTussenTijd">Tussen adres tijd (datum/tijd)</label>
+            <input type="datetime-local" id="bTussenTijd">
           </div>
           <div>
-            <label for="bVan">Van</label>
-            <input type="text" id="bVan">
+            <label for="bVan">Van (zelflerende keuzelijst)</label>
+            <input type="text" id="bVan" list="lijstVan">
           </div>
           <div>
-            <label for="bNaar">Naar</label>
-            <input type="text" id="bNaar">
+            <label for="bNaar">Naar (zelflerende keuzelijst)</label>
+            <input type="text" id="bNaar" list="lijstNaar">
           </div>
           <div>
-            <label for="bChauffeur">Chauffeur</label>
-            <input type="text" id="bChauffeur">
+            <label for="bChauffeur">Chauffeur (zelflerende keuzelijst)</label>
+            <input type="text" id="bChauffeur" list="lijstChauffeur">
           </div>
           <div>
-            <label for="bBedrijf">Bedrijf</label>
-            <input type="text" id="bBedrijf">
+            <label for="bBedrijf">Bedrijf (zelflerende keuzelijst)</label>
+            <input type="text" id="bBedrijf" list="lijstBedrijf">
           </div>
           <div>
             <label for="bDuurRit">Duur rit</label>
@@ -521,9 +528,17 @@
 
     var CFG_STORAGE_KEY = "lwagt_firebase_cfg_mijnwindows_eu_v1";
     var RITTEN_STORAGE_KEY = "lwagt_vervoer_ritten_mijnwindows_eu_v1";
+    var KEUR_STORAGE_KEY = "lwagt_vervoer_keuzes_mijnwindows_eu_v1";
 
     var rittenRef = null;
+    var keuzesRef = null;
     var rittenLijst = [];
+    var zelflerendeKeuzes = {
+      van: [],
+      naar: [],
+      chauffeur: [],
+      bedrijf: []
+    };
 
     function wisselTab(tabNaam) {
       var isOverzicht = (tabNaam === 'overzicht');
@@ -581,8 +596,93 @@
       } catch (e) {}
     }
 
+    function laadLokaleKeuzes() {
+      var basis = { van: [], naar: [], chauffeur: [], bedrijf: [] };
+      try {
+        var raw = localStorage.getItem(KEUR_STORAGE_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          ['van', 'naar', 'chauffeur', 'bedrijf'].forEach(function(k) {
+            if (Array.isArray(p[k])) basis[k] = p[k];
+          });
+        }
+      } catch (e) {}
+      return basis;
+    }
+
+    function slaLokaleKeuzesOp(obj) {
+      try {
+        localStorage.setItem(KEUR_STORAGE_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    function herbouwKeuzesUitRittenEnOpslag() {
+      var gecombineerd = {
+        van: (zelflerendeKeuzes.van || []).slice(),
+        naar: (zelflerendeKeuzes.naar || []).slice(),
+        chauffeur: (zelflerendeKeuzes.chauffeur || []).slice(),
+        bedrijf: (zelflerendeKeuzes.bedrijf || []).slice()
+      };
+
+      rittenLijst.forEach(function(r) {
+        if (r.van) voegUniekToe(gecombineerd.van, r.van);
+        if (r.naar) voegUniekToe(gecombineerd.naar, r.naar);
+        if (r.chauffeur) voegUniekToe(gecombineerd.chauffeur, r.chauffeur);
+        if (r.bedrijf) voegUniekToe(gecombineerd.bedrijf, r.bedrijf);
+      });
+
+      zelflerendeKeuzes = gecombineerd;
+      slaLokaleKeuzesOp(zelflerendeKeuzes);
+      renderDatalists();
+    }
+
+    function voegUniekToe(arr, waarde) {
+      var schoon = String(waarde || '').trim();
+      if (!schoon) return;
+      var bestaat = arr.some(function(item) {
+        return String(item).toLowerCase() === schoon.toLowerCase();
+      });
+      if (!bestaat) {
+        arr.push(schoon);
+        arr.sort(function(a, b) {
+          return String(a).localeCompare(String(b), 'nl', { sensitivity: 'base' });
+        });
+      }
+    }
+
+    function leerKeuzesVanRit(rit) {
+      if (!rit) return;
+      voegUniekToe(zelflerendeKeuzes.van, rit.van);
+      voegUniekToe(zelflerendeKeuzes.naar, rit.naar);
+      voegUniekToe(zelflerendeKeuzes.chauffeur, rit.chauffeur);
+      voegUniekToe(zelflerendeKeuzes.bedrijf, rit.bedrijf);
+      slaLokaleKeuzesOp(zelflerendeKeuzes);
+      renderDatalists();
+
+      if (keuzesRef) {
+        keuzesRef.set(zelflerendeKeuzes).catch(function() {});
+      }
+    }
+
+    function vulDatalist(id, items) {
+      var dl = document.getElementById(id);
+      if (!dl) return;
+      dl.innerHTML = (items || []).map(function(waarde) {
+        return '<option value="' + escapeHtml(waarde) + '"></option>';
+      }).join('');
+    }
+
+    function renderDatalists() {
+      vulDatalist('lijstVan', zelflerendeKeuzes.van);
+      vulDatalist('lijstNaar', zelflerendeKeuzes.naar);
+      vulDatalist('lijstChauffeur', zelflerendeKeuzes.chauffeur);
+      vulDatalist('lijstBedrijf', zelflerendeKeuzes.bedrijf);
+    }
+
     function verbindDatabase() {
       rittenLijst = laadLokaleRitten();
+      zelflerendeKeuzes = laadLokaleKeuzes();
+      herbouwKeuzesUitRittenEnOpslag();
       renderOverzicht();
 
       var cfg = getActieveConfig();
@@ -593,11 +693,29 @@
 
       try {
         if (rittenRef) rittenRef.off();
+        if (keuzesRef) keuzesRef.off();
+
         var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
         var db = firebase.database(app, cfg.databaseURL || undefined);
         rittenRef = db.ref('lwagt_os/vervoer/ritten');
+        keuzesRef = db.ref('lwagt_os/vervoer/keuzes');
 
         zetBadge(true, 'Verbonden');
+
+        keuzesRef.on('value', function(snap) {
+          var val = snap.val();
+          if (val && typeof val === 'object') {
+            ['van', 'naar', 'chauffeur', 'bedrijf'].forEach(function(k) {
+              if (Array.isArray(val[k])) {
+                val[k].forEach(function(item) {
+                  voegUniekToe(zelflerendeKeuzes[k], item);
+                });
+              }
+            });
+            slaLokaleKeuzesOp(zelflerendeKeuzes);
+            renderDatalists();
+          }
+        });
 
         rittenRef.on('value', function(snap) {
           var val = snap.val();
@@ -614,6 +732,7 @@
           });
           rittenLijst = lijst;
           slaLokaleRittenOp(rittenLijst);
+          herbouwKeuzesUitRittenEnOpslag();
           renderOverzicht();
         }, function(err) {
           zetBadge(false, 'Leesfout');
@@ -628,6 +747,7 @@
     function laadRittenUitFirebase() {
       if (!rittenRef) {
         rittenLijst = laadLokaleRitten();
+        herbouwKeuzesUitRittenEnOpslag();
         renderOverzicht();
         zetMelding('Lokale data geladen.');
         return;
@@ -648,6 +768,7 @@
         });
         rittenLijst = lijst;
         slaLokaleRittenOp(rittenLijst);
+        herbouwKeuzesUitRittenEnOpslag();
         renderOverzicht();
         zetMelding('Bijgewerkt om ' + formatTijdNu() + '.');
       }).catch(function(err) {
@@ -656,9 +777,9 @@
     }
 
     function vulNuInPlanning() {
-      var nuStr = formatDatumTijdNu();
-      if (!document.getElementById('pAfspraak').value) document.getElementById('pAfspraak').value = nuStr;
-      document.getElementById('pStart').value = nuStr;
+      var nuInput = formatDatetimeLocalNu();
+      if (!document.getElementById('pAfspraak').value) document.getElementById('pAfspraak').value = nuInput;
+      document.getElementById('pStart').value = nuInput;
     }
 
     function maakPlanningLeeg() {
@@ -701,6 +822,7 @@
         opTijd: document.getElementById('pOpTijd').value.trim()
       };
 
+      leerKeuzesVanRit(nieuweRit);
       rittenLijst.unshift(nieuweRit);
       slaLokaleRittenOp(rittenLijst);
       renderOverzicht();
@@ -737,11 +859,11 @@
             + '<button type="button" class="btn btn-mini btn-del" onclick="verwijderRegel(' + idx + ')">Delete</button>'
             + '<button type="button" class="btn btn-mini btn-pdf" onclick="maakRegelPdf(' + idx + ')">PDF</button>'
           + '</div></td>'
-          + '<td>' + escapeHtml(r.afspraak || '') + '</td>'
-          + '<td>' + escapeHtml(r.start || '') + '</td>'
-          + '<td>' + escapeHtml(r.stop || '') + '</td>'
+          + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.afspraak || '')) + '</td>'
+          + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.start || '')) + '</td>'
+          + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.stop || '')) + '</td>'
           + '<td>' + escapeHtml(r.tussenGps || '') + '</td>'
-          + '<td>' + escapeHtml(r.tussenTijd || '') + '</td>'
+          + '<td>' + escapeHtml(formatWeergaveDatumTijd(r.tussenTijd || '')) + '</td>'
           + '<td>' + escapeHtml(r.van || '') + '</td>'
           + '<td>' + escapeHtml(r.naar || '') + '</td>'
           + '<td>' + escapeHtml(r.chauffeur || '') + '</td>'
@@ -762,11 +884,11 @@
 
       document.getElementById('bewerkId').value = r.id;
       document.getElementById('bStatus').value = r.status || 'Open';
-      document.getElementById('bAfspraak').value = r.afspraak || '';
-      document.getElementById('bStart').value = r.start || '';
-      document.getElementById('bStop').value = r.stop || '';
+      document.getElementById('bAfspraak').value = normaliseerNaarDatetimeLocal(r.afspraak || '');
+      document.getElementById('bStart').value = normaliseerNaarDatetimeLocal(r.start || '');
+      document.getElementById('bStop').value = normaliseerNaarDatetimeLocal(r.stop || '');
       document.getElementById('bTussenGps').value = r.tussenGps || '';
-      document.getElementById('bTussenTijd').value = r.tussenTijd || '';
+      document.getElementById('bTussenTijd').value = normaliseerNaarDatetimeLocal(r.tussenTijd || '');
       document.getElementById('bVan').value = r.van || '';
       document.getElementById('bNaar').value = r.naar || '';
       document.getElementById('bChauffeur').value = r.chauffeur || '';
@@ -800,22 +922,23 @@
         id: id,
         volgorde: (bestaande && bestaande.volgorde) ? bestaande.volgorde : Date.now(),
         status: document.getElementById('bStatus').value,
-        afspraak: document.getElementById('bAfspraak').value,
-        start: document.getElementById('bStart').value,
-        stop: document.getElementById('bStop').value,
-        tussenGps: document.getElementById('bTussenGps').value,
-        tussenTijd: document.getElementById('bTussenTijd').value,
-        van: document.getElementById('bVan').value,
-        naar: document.getElementById('bNaar').value,
-        chauffeur: document.getElementById('bChauffeur').value,
-        bedrijf: document.getElementById('bBedrijf').value,
-        duurRit: document.getElementById('bDuurRit').value,
-        teLang: document.getElementById('bTeLang').value,
-        teLaat: document.getElementById('bTeLaat').value,
-        teVroeg: document.getElementById('bTeVroeg').value,
-        opTijd: document.getElementById('bOpTijd').value
+        afspraak: document.getElementById('bAfspraak').value.trim(),
+        start: document.getElementById('bStart').value.trim(),
+        stop: document.getElementById('bStop').value.trim(),
+        tussenGps: document.getElementById('bTussenGps').value.trim(),
+        tussenTijd: document.getElementById('bTussenTijd').value.trim(),
+        van: document.getElementById('bVan').value.trim(),
+        naar: document.getElementById('bNaar').value.trim(),
+        chauffeur: document.getElementById('bChauffeur').value.trim(),
+        bedrijf: document.getElementById('bBedrijf').value.trim(),
+        duurRit: document.getElementById('bDuurRit').value.trim(),
+        teLang: document.getElementById('bTeLang').value.trim(),
+        teLaat: document.getElementById('bTeLaat').value.trim(),
+        teVroeg: document.getElementById('bTeVroeg').value.trim(),
+        opTijd: document.getElementById('bOpTijd').value.trim()
       };
 
+      leerKeuzesVanRit(bijgewerkt);
       rittenLijst = rittenLijst.map(function(item) {
         return item.id === id ? bijgewerkt : item;
       });
@@ -866,11 +989,11 @@
         + '<div class="bon"><h1>RITOVERZICHT / BON</h1><div class="sub">L. Wagt • Vervoer</div>'
         + '<table>'
         + '<tr><td class="lbl">Status</td><td>' + escapeHtml(r.status || '') + '</td></tr>'
-        + '<tr><td class="lbl">Afspraak datum/tijd</td><td>' + escapeHtml(r.afspraak || '') + '</td></tr>'
-        + '<tr><td class="lbl">Start datum/tijd.</td><td>' + escapeHtml(r.start || '') + '</td></tr>'
-        + '<tr><td class="lbl">Stop datum/tijd</td><td>' + escapeHtml(r.stop || '') + '</td></tr>'
+        + '<tr><td class="lbl">Afspraak datum/tijd</td><td>' + escapeHtml(formatWeergaveDatumTijd(r.afspraak || '')) + '</td></tr>'
+        + '<tr><td class="lbl">Start datum/tijd.</td><td>' + escapeHtml(formatWeergaveDatumTijd(r.start || '')) + '</td></tr>'
+        + '<tr><td class="lbl">Stop datum/tijd</td><td>' + escapeHtml(formatWeergaveDatumTijd(r.stop || '')) + '</td></tr>'
         + '<tr><td class="lbl">Tussen adres GPS</td><td>' + escapeHtml(r.tussenGps || '') + '</td></tr>'
-        + '<tr><td class="lbl">Tussen adres tijd</td><td>' + escapeHtml(r.tussenTijd || '') + '</td></tr>'
+        + '<tr><td class="lbl">Tussen adres tijd</td><td>' + escapeHtml(formatWeergaveDatumTijd(r.tussenTijd || '')) + '</td></tr>'
         + '<tr><td class="lbl">Van</td><td>' + escapeHtml(r.van || '') + '</td></tr>'
         + '<tr><td class="lbl">Naar</td><td>' + escapeHtml(r.naar || '') + '</td></tr>'
         + '<tr><td class="lbl">Chauffeur</td><td>' + escapeHtml(r.chauffeur || '') + '</td></tr>'
@@ -893,21 +1016,40 @@
       w.document.close();
     }
 
+    function formatDatetimeLocalNu() {
+      var nu = new Date();
+      var j = nu.getFullYear();
+      var m = String(nu.getMonth() + 1).padStart(2, '0');
+      var d = String(nu.getDate()).padStart(2, '0');
+      var u = String(nu.getHours()).padStart(2, '0');
+      var min = String(nu.getMinutes()).padStart(2, '0');
+      return j + '-' + m + '-' + d + 'T' + u + ':' + min;
+    }
+
+    function normaliseerNaarDatetimeLocal(waarde) {
+      var s = String(waarde || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) {
+        return s.slice(0, 16);
+      }
+      return '';
+    }
+
+    function formatWeergaveDatumTijd(waarde) {
+      var s = String(waarde || '').trim();
+      if (!s) return '';
+      var match = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (match) {
+        return match[3] + '-' + match[2] + '-' + match[1] + ' ' + match[4] + ':' + match[5];
+      }
+      return s;
+    }
+
     function formatTijdNu() {
       var nu = new Date();
       return String(nu.getHours()).padStart(2, '0') + ':' +
         String(nu.getMinutes()).padStart(2, '0') + ':' +
         String(nu.getSeconds()).padStart(2, '0');
-    }
-
-    function formatDatumTijdNu() {
-      var nu = new Date();
-      var d = String(nu.getDate()).padStart(2, '0');
-      var m = String(nu.getMonth() + 1).padStart(2, '0');
-      var j = nu.getFullYear();
-      var u = String(nu.getHours()).padStart(2, '0');
-      var min = String(nu.getMinutes()).padStart(2, '0');
-      return d + '-' + m + '-' + j + ' ' + u + ':' + min;
     }
 
     function escapeHtml(str) {
