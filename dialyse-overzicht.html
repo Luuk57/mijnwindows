@@ -124,7 +124,7 @@
       <div class="paneel">
         <div class="paneel-titel">
           <span>Nieuwe dialyseplanning met herhaling</span>
-          <span style="font-size:12px;color:#d8efff;font-weight:normal;">Inclusief afspraak, fragmin, epo/ijzer, shuntflowmeting &amp; flowmeting</span>
+          <span style="font-size:12px;color:#d8efff;font-weight:normal;">Herhaling met einddatum, afspraak, fragmin, epo/ijzer, shuntflowmeting &amp; flowmeting</span>
         </div>
 
         <div class="plan-grid">
@@ -381,6 +381,7 @@
           id: "dialyse_" + Date.now() + "_" + idx,
           afgerond: false,
           herhalingLabel: mode,
+          herhalingEindDatum: eindDatumStr,
           sessieType: calc.type,
           afspraakDatumTijd: aDt,
           startDatumTijd: sDt,
@@ -544,7 +545,7 @@
       var nu = new Date();
       document.getElementById("planAfspraak").value = toInputDt(nu);
       document.getElementById("planStart").value = toInputDt(nu);
-      document.getElementById("planEind").value = toInputDt(new Date(nu.getTime() + 4 * 3600 * 1000));
+      document.getElementById("planEind").value = toInputDt(new Date(nu.getTime() + 4 * 3600000));
       document.getElementById("planEindDatum").value = toInputDate(new Date(nu.getTime() + 14 * 86400000));
 
       try {
