@@ -401,7 +401,7 @@
 
         <div>
           <label for="pStatus">Status (automatisch Onderweg bij Start, Gereed bij Stop)</label>
-          <select id="pStatus">
+          <select id="pStatus" onchange="herberekenFormulier('p')">
             <option value="Open">Open</option>
             <option value="Onderweg">Onderweg</option>
             <option value="Gereed">Gereed</option>
@@ -412,8 +412,8 @@
         <div>
           <label>Afspraak datum/tijd</label>
           <div class="dt-rij">
-            <input type="date" id="pAfspraakDatum" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')">
-            <input type="time" id="pAfspraakTijd" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')">
+            <input type="date" id="pAfspraakDatum" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')" onkeyup="herberekenFormulier('p')" onblur="herberekenFormulier('p')">
+            <input type="time" id="pAfspraakTijd" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')" onkeyup="herberekenFormulier('p')" onblur="herberekenFormulier('p')">
             <button type="button" class="btn btn-mini" onclick="zetNu('pAfspraakDatum', 'pAfspraakTijd', function(){ herberekenFormulier('p'); })">Nu</button>
           </div>
         </div>
@@ -421,8 +421,8 @@
         <div>
           <label>Start datum/tijd.</label>
           <div class="dt-rij">
-            <input type="date" id="pStartDatum" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')">
-            <input type="time" id="pStartTijd" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')">
+            <input type="date" id="pStartDatum" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')" onkeyup="herberekenFormulier('p')" onblur="herberekenFormulier('p')">
+            <input type="time" id="pStartTijd" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')" onkeyup="herberekenFormulier('p')" onblur="herberekenFormulier('p')">
             <button type="button" class="btn btn-mini" onclick="zetNu('pStartDatum', 'pStartTijd', function(){ herberekenFormulier('p'); })">Nu</button>
           </div>
         </div>
@@ -430,8 +430,8 @@
         <div>
           <label>Stop datum/tijd</label>
           <div class="dt-rij">
-            <input type="date" id="pStopDatum" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')">
-            <input type="time" id="pStopTijd" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')">
+            <input type="date" id="pStopDatum" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')" onkeyup="herberekenFormulier('p')" onblur="herberekenFormulier('p')">
+            <input type="time" id="pStopTijd" oninput="herberekenFormulier('p')" onchange="herberekenFormulier('p')" onkeyup="herberekenFormulier('p')" onblur="herberekenFormulier('p')">
             <button type="button" class="btn btn-mini" onclick="zetNu('pStopDatum', 'pStopTijd', function(){ herberekenFormulier('p'); })">Nu</button>
           </div>
         </div>
@@ -596,7 +596,7 @@
         <div class="grid">
           <div>
             <label for="bStatus">Status</label>
-            <select id="bStatus">
+            <select id="bStatus" onchange="herberekenFormulier('b')">
               <option value="Open">Open</option>
               <option value="Onderweg">Onderweg</option>
               <option value="Gereed">Gereed</option>
@@ -607,8 +607,8 @@
           <div>
             <label>Afspraak datum/tijd</label>
             <div class="dt-rij">
-              <input type="date" id="bAfspraakDatum" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')">
-              <input type="time" id="bAfspraakTijd" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')">
+              <input type="date" id="bAfspraakDatum" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')" onkeyup="herberekenFormulier('b')" onblur="herberekenFormulier('b')">
+              <input type="time" id="bAfspraakTijd" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')" onkeyup="herberekenFormulier('b')" onblur="herberekenFormulier('b')">
               <button type="button" class="btn btn-mini" onclick="zetNu('bAfspraakDatum', 'bAfspraakTijd', function(){ herberekenFormulier('b'); })">Nu</button>
             </div>
           </div>
@@ -616,8 +616,8 @@
           <div>
             <label>Start datum/tijd.</label>
             <div class="dt-rij">
-              <input type="date" id="bStartDatum" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')">
-              <input type="time" id="bStartTijd" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')">
+              <input type="date" id="bStartDatum" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')" onkeyup="herberekenFormulier('b')" onblur="herberekenFormulier('b')">
+              <input type="time" id="bStartTijd" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')" onkeyup="herberekenFormulier('b')" onblur="herberekenFormulier('b')">
               <button type="button" class="btn btn-mini" onclick="zetNu('bStartDatum', 'bStartTijd', function(){ herberekenFormulier('b'); })">Nu</button>
             </div>
           </div>
@@ -625,8 +625,8 @@
           <div>
             <label>Stop datum/tijd</label>
             <div class="dt-rij">
-              <input type="date" id="bStopDatum" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')">
-              <input type="time" id="bStopTijd" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')">
+              <input type="date" id="bStopDatum" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')" onkeyup="herberekenFormulier('b')" onblur="herberekenFormulier('b')">
+              <input type="time" id="bStopTijd" oninput="herberekenFormulier('b')" onchange="herberekenFormulier('b')" onkeyup="herberekenFormulier('b')" onblur="herberekenFormulier('b')">
               <button type="button" class="btn btn-mini" onclick="zetNu('bStopDatum', 'bStopTijd', function(){ herberekenFormulier('b'); })">Nu</button>
             </div>
           </div>
@@ -902,12 +902,12 @@
         hoeveelTeLang = formatMinutenUurMin(extraLang > 0 ? extraLang : 0);
       }
 
-      // 3. Hoeveel te laat = (Afspraak + 15 min) - Afspraak -> 00:15 zodra afspraak bekend is
+      // 3. Hoeveel te laat = (Afspraak + 15 min) - Afspraak
       var afspraakMin = parseDatumTijdNaarMinuten(afspraakVal, afspraakDatum || startDatum);
       var hoeveelTeLaat = '';
       if (afspraakMin !== null) {
         var grensLaat = afspraakMin + 15;
-        var teLaatMin = grensLaat - afspraakMin; // 15 min = 00:15
+        var teLaatMin = grensLaat - afspraakMin;
         hoeveelTeLaat = formatMinutenUurMin(teLaatMin);
       }
 
@@ -1441,6 +1441,7 @@
     }
 
     function planRitOpslaan() {
+      herberekenFormulier('p');
       var basisTijd = Date.now();
       var afspraakDatum = document.getElementById('pAfspraakDatum').value;
       var startDatum = document.getElementById('pStartDatum').value;
@@ -1561,10 +1562,10 @@
         + '<td>' + escapeHtml(r.naar || '') + '</td>'
         + '<td>' + escapeHtml(r.chauffeur || '') + '</td>'
         + '<td>' + escapeHtml(r.bedrijf || '') + '</td>'
-        + '<td>' + escapeHtml(berekend.duurRit || (r.duurRit || '')) + '</td>'
-        + '<td>' + escapeHtml(berekend.teLang || (r.teLang || '')) + '</td>'
-        + '<td>' + escapeHtml(berekend.teLaat || (r.teLaat || '')) + '</td>'
-        + '<td>' + escapeHtml(berekend.teVroeg || (r.teVroeg || '')) + '</td>'
+        + '<td>' + escapeHtml(berekend.duurRit) + '</td>'
+        + '<td>' + escapeHtml(berekend.teLang) + '</td>'
+        + '<td>' + escapeHtml(berekend.teLaat) + '</td>'
+        + '<td>' + escapeHtml(berekend.teVroeg) + '</td>'
         + '</tr>';
     }
 
@@ -1584,10 +1585,10 @@
           start: r.start || '',
           stop: r.stop || ''
         });
-        if (berekend.duurRit) r.duurRit = berekend.duurRit;
-        if (berekend.teLang) r.teLang = berekend.teLang;
-        if (berekend.teLaat) r.teLaat = berekend.teLaat;
-        if (berekend.teVroeg) r.teVroeg = berekend.teVroeg;
+        r.duurRit = berekend.duurRit;
+        r.teLang = berekend.teLang;
+        r.teLaat = berekend.teLaat;
+        r.teVroeg = berekend.teVroeg;
 
         if (effectieveStatus === 'Gereed') {
           gearchiveerd.push(r);
@@ -1648,6 +1649,7 @@
     }
 
     function slaBewerkingOp() {
+      herberekenFormulier('b');
       var id = document.getElementById('bewerkId').value;
       if (!id) return;
 
@@ -1754,10 +1756,10 @@
         + '<tr><td class="lbl">Naar</td><td>' + escapeHtml(r.naar || '') + '</td></tr>'
         + '<tr><td class="lbl">Chauffeur</td><td>' + escapeHtml(r.chauffeur || '') + '</td></tr>'
         + '<tr><td class="lbl">Bedrijf</td><td>' + escapeHtml(r.bedrijf || '') + '</td></tr>'
-        + '<tr><td class="lbl">Duur rit</td><td>' + escapeHtml(berekend.duurRit || (r.duurRit || '')) + '</td></tr>'
-        + '<tr><td class="lbl">Hoeveel te lang</td><td>' + escapeHtml(berekend.teLang || (r.teLang || '')) + '</td></tr>'
-        + '<tr><td class="lbl">Hoeveel te laat</td><td>' + escapeHtml(berekend.teLaat || (r.teLaat || '')) + '</td></tr>'
-        + '<tr><td class="lbl">Hoeveel te vroeg</td><td>' + escapeHtml(berekend.teVroeg || (r.teVroeg || '')) + '</td></tr>'
+        + '<tr><td class="lbl">Duur rit</td><td>' + escapeHtml(berekend.duurRit) + '</td></tr>'
+        + '<tr><td class="lbl">Hoeveel te lang</td><td>' + escapeHtml(berekend.teLang) + '</td></tr>'
+        + '<tr><td class="lbl">Hoeveel te laat</td><td>' + escapeHtml(berekend.teLaat) + '</td></tr>'
+        + '<tr><td class="lbl">Hoeveel te vroeg</td><td>' + escapeHtml(berekend.teVroeg) + '</td></tr>'
         + '</table><div class="voet">Kies "Opslaan als PDF" in het printvenster.</div></div>'
         + '<script>window.onload=function(){window.print();};<\/script></body></html>';
 
