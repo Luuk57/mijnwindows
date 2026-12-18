@@ -75,7 +75,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 58vh;
+      max-height: 62vh;
       overflow-y: auto;
     }
     .rit-keuze {
@@ -102,6 +102,18 @@
       font-size: 14px;
       font-weight: normal;
       color: #333333;
+    }
+    .badge-bron {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #000080;
+      color: #ffffff;
+      margin-right: 6px;
+    }
+    .badge-archief {
+      background: #008000;
     }
     .actie-knoppen {
       display: grid;
@@ -197,18 +209,13 @@
       display: inline-block;
       min-width: 155px;
     }
-    .btn-opslaan {
-      width: 100%;
-      padding: 18px;
-      font-size: 22px;
+    .sync-hint {
+      font-size: 14px;
       font-weight: bold;
-      background: #0055aa;
-      color: #ffffff;
-      border-top: 3px solid #80bfff;
-      border-left: 3px solid #80bfff;
-      border-right: 3px solid #002244;
-      border-bottom: 3px solid #002244;
-      cursor: pointer;
+      color: #004000;
+      background: #e2f5e2;
+      border: 1px solid #008000;
+      padding: 8px 10px;
     }
     .status-balk {
       background: #dfdfdf;
@@ -229,21 +236,24 @@
     </div>
   </div>
 
-  <!-- Stap 1: Datum/tijd kiezen -->
+  <!-- Stap 1: Datum/tijd kiezen uit Overzicht / Archief -->
   <section id="paneelKeuze" class="paneel actief">
-    <h2>1. Kies een rit (datum/tijd)</h2>
-    <div class="dropdown-rij">
-      <button type="button" class="btn-opslaan" style="background:#008000;border-color:#70d070 #004000 #004000 #70d070;" onclick="nieuweRitOpenen()">+ Nieuwe rit starten</button>
-      <button type="button" class="btn-nieuw" onclick="laadData()">↻</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <h2>1. Kies rit uit Overzicht / Archief</h2>
+      <button type="button" class="btn-nieuw" onclick="laadData()">↻ Ophalen</button>
     </div>
     <div id="ritLijst" class="rit-lijst">Ritten laden...</div>
   </section>
 
-  <!-- Stap 2: Ritbediening -->
+  <!-- Stap 2: Ritbediening (directe update in dezelfde regel) -->
   <section id="paneelRit" class="paneel">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <h2 id="ritTitel">Rit</h2>
-      <button type="button" class="win-btn" onclick="terugNaarKeuze()">← Andere datum/tijd</button>
+      <button type="button" class="win-btn" onclick="terugNaarKeuze()">← Andere rit</button>
+    </div>
+
+    <div class="sync-hint">
+      Elke druk op START, STOP, GPS of wijziging in Chauffeur/Bedrijf wordt direct in dezelfde regel doorgegeven.
     </div>
 
     <div class="actie-knoppen">
@@ -275,9 +285,11 @@
       <div class="info-regel"><strong>Stop datum/tijd:</strong> <span id="infoStop">-</span></div>
       <div class="info-regel"><strong>Tussen adres GPS:</strong> <span id="infoGps">-</span></div>
       <div class="info-regel"><strong>Tussen adres tijd:</strong> <span id="infoGpsTijd">-</span></div>
+      <div class="info-regel"><strong>Duur rit:</strong> <span id="infoDuur">-</span></div>
+      <div class="info-regel"><strong>Hoeveel te lang:</strong> <span id="infoTeLang">-</span></div>
+      <div class="info-regel"><strong>Hoeveel te laat:</strong> <span id="infoTeLaat">-</span></div>
+      <div class="info-regel"><strong>Hoeveel te vroeg:</strong> <span id="infoTeVroeg">-</span></div>
     </div>
-
-    <button type="button" class="btn-opslaan" onclick="slaActieveRitOp()">💾 Opslaan</button>
   </section>
 
   <div id="statusBalk" class="status-balk">Gereed.</div>
@@ -302,7 +314,7 @@
     var keuzesRef = null;
     var rittenLijst = [];
     var keuzes = { van: [], naar: [], chauffeur: [], bedrijf: [] };
-    var actieveRit = null;
+    var actieveRitId = null;
 
     function zetStatus(msg) {
       document.getElementById('statusBalk').textContent = msg;
@@ -324,6 +336,61 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function formatMinutenUurMin(totaalMinuten) {
+      var min = Math.max(0, Math.round(totaalMinuten));
+      var uren = Math.floor(min / 60);
+      var rest = min % 60;
+      return String(uren).padStart(2, '0') + ':' + String(rest).padStart(2, '0');
+    }
+
+    function parseDatumTijdNaarMinuten(waarde) {
+      var s = String(waarde || '').trim();
+      if (!s) return null;
+      var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})/);
+      if (iso) {
+        return Math.floor(new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), Number(iso[4]), Number(iso[5]), 0, 0).getTime() / 60000);
+      }
+      var nl = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})[T\s]+(\d{1,2}):(\d{2})/);
+      if (nl) {
+        return Math.floor(new Date(Number(nl[3]), Number(nl[2]) - 1, Number(nl[1]), Number(nl[4]), Number(nl[5]), 0, 0).getTime() / 60000);
+      }
+      return null;
+    }
+
+    function berekenTijden(rit) {
+      var afspraakMin = parseDatumTijdNaarMinuten(rit.afspraak);
+      var startMin = parseDatumTijdNaarMinuten(rit.start);
+      var stopMin = parseDatumTijdNaarMinuten(rit.stop);
+
+      var duurRit = '';
+      var teLang = '';
+      if (startMin !== null && stopMin !== null) {
+        var duurMin = Math.max(0, stopMin - startMin);
+        duurRit = formatMinutenUurMin(duurMin);
+        teLang = formatMinutenUurMin(duurMin > 48 ? (duurMin - 48) : 0);
+      }
+
+      var teLaat = '';
+      var teVroeg = '';
+      if (startMin !== null && afspraakMin !== null) {
+        teLaat = formatMinutenUurMin(Math.max(0, startMin - (afspraakMin + 15)));
+        teVroeg = formatMinutenUurMin(Math.max(0, (afspraakMin - 15) - startMin));
+      }
+
+      return { duurRit: duurRit, teLang: teLang, teLaat: teLaat, teVroeg: teVroeg };
+    }
+
+    function bepaalStatus(huidige, startVal, stopVal) {
+      if (String(stopVal || '').trim()) return 'Gereed';
+      if (String(startVal || '').trim()) return 'Onderweg';
+      return huidige || 'Open';
+    }
+
+    function getActieveRit() {
+      if (!actieveRitId) return null;
+      return rittenLijst.find(function(r) { return r.id === actieveRitId; }) || null;
     }
 
     function laadLokaal() {
@@ -365,8 +432,9 @@
     }
 
     function vulDropdowns() {
-      vulSelect('selChauffeur', keuzes.chauffeur, actieveRit ? actieveRit.chauffeur : '');
-      vulSelect('selBedrijf', keuzes.bedrijf, actieveRit ? actieveRit.bedrijf : '');
+      var rit = getActieveRit();
+      vulSelect('selChauffeur', keuzes.chauffeur, rit ? rit.chauffeur : '');
+      vulSelect('selBedrijf', keuzes.bedrijf, rit ? rit.bedrijf : '');
     }
 
     function vulSelect(id, lijst, waarde) {
@@ -390,27 +458,62 @@
       var s = naam.trim();
       voegUniek(keuzes[cat], s);
       slaLokaal();
-      if (actieveRit) actieveRit[cat] = s;
       vulDropdowns();
       document.getElementById(selectId).value = s;
+      onDropdownWijzig(cat, s);
       if (keuzesRef) keuzesRef.set(keuzes).catch(function() {});
-      zetStatus('"' + s + '" toegevoegd aan ' + cat + '.');
     }
 
     function onDropdownWijzig(cat, waarde) {
-      if (!actieveRit) return;
-      actieveRit[cat] = waarde;
+      var rit = getActieveRit();
+      if (!rit) return;
+      var patch = {};
+      patch[cat] = waarde;
       if (waarde) {
         voegUniek(keuzes[cat], waarde);
         slaLokaal();
         if (keuzesRef) keuzesRef.set(keuzes).catch(function() {});
+      }
+      pasRegelDirectAan(rit.id, patch, cat + ' direct bijgewerkt.');
+    }
+
+    function pasRegelDirectAan(id, patch, melding) {
+      var idx = rittenLijst.findIndex(function(r) { return r.id === id; });
+      if (idx < 0) return;
+
+      var huidig = rittenLijst[idx];
+      var nieuwStart = (patch.start !== undefined) ? patch.start : (huidig.start || '');
+      var nieuwStop = (patch.stop !== undefined) ? patch.stop : (huidig.stop || '');
+      var nieuweStatus = bepaalStatus(patch.status || huidig.status, nieuwStart, nieuwStop);
+
+      var volledigPatch = Object.assign({}, patch, { status: nieuweStatus });
+      var kandidaat = Object.assign({}, huidig, volledigPatch);
+      var berekend = berekenTijden(kandidaat);
+
+      volledigPatch.duurRit = berekend.duurRit;
+      volledigPatch.teLang = berekend.teLang;
+      volledigPatch.teLaat = berekend.teLaat;
+      volledigPatch.teVroeg = berekend.teVroeg;
+
+      rittenLijst[idx] = Object.assign({}, huidig, volledigPatch);
+      slaLokaal();
+      werkInfoBij();
+
+      if (rittenRef) {
+        rittenRef.child(id).update(volledigPatch).then(function() {
+          zetStatus(melding + ' (Direct in Firebase bijgewerkt)');
+        }).catch(function(err) {
+          zetStatus('Sync fout: ' + err.message);
+        });
+      } else {
+        zetStatus(melding + ' (Lokaal bijgewerkt)');
       }
     }
 
     function renderRitLijst() {
       var el = document.getElementById('ritLijst');
       if (!rittenLijst.length) {
-        el.innerHTML = '<div style="padding:12px;">Geen ritten gevonden. Tik op "+ Nieuwe rit starten".</div>';
+        el.innerHTML = '<div style="padding:12px;">Geen ritten in Overzicht / Archief gevonden.</div>';
         return;
       }
       var gesorteerd = rittenLijst.slice().sort(function(a, b) {
@@ -419,42 +522,19 @@
         return db.localeCompare(da);
       });
       el.innerHTML = gesorteerd.map(function(r) {
+        var st = bepaalStatus(r.status || 'Open', r.start || '', r.stop || '');
+        var isArchief = st === 'Gereed';
         var dt = r.afspraak || r.start || r.stop || 'Geen datum/tijd';
-        var sub = [r.status || 'Open', r.van || '', r.naar ? ('→ ' + r.naar) : '', r.chauffeur || ''].filter(Boolean).join(' • ');
+        var sub = [st, r.van || '', r.naar ? ('→ ' + r.naar) : '', r.chauffeur || ''].filter(Boolean).join(' • ');
         return '<button type="button" class="rit-keuze" onclick="openRitById(\'' + escapeHtml(r.id) + '\')">'
-          + '<span>' + escapeHtml(dt) + '</span>'
+          + '<span><span class="badge-bron ' + (isArchief ? 'badge-archief' : '') + '">' + (isArchief ? 'Archief' : 'Overzicht') + '</span>' + escapeHtml(dt) + '</span>'
           + '<span class="rit-sub">' + escapeHtml(sub) + '</span>'
           + '</button>';
       }).join('');
     }
 
-    function nieuweRitOpenen() {
-      var id = 'rit_' + Date.now();
-      actieveRit = {
-        id: id,
-        volgorde: Date.now(),
-        status: 'Open',
-        afspraak: nuDatumTijd(),
-        start: '',
-        stop: '',
-        tussenGps: '',
-        tussenTijd: '',
-        van: '',
-        naar: '',
-        chauffeur: '',
-        bedrijf: ''
-      };
-      toonRitPaneel();
-    }
-
     function openRitById(id) {
-      var gevonden = rittenLijst.find(function(r) { return r.id === id; });
-      if (!gevonden) return;
-      actieveRit = Object.assign({}, gevonden);
-      toonRitPaneel();
-    }
-
-    function toonRitPaneel() {
+      actieveRitId = id;
       document.getElementById('paneelKeuze').classList.remove('actief');
       document.getElementById('paneelRit').classList.add('actief');
       vulDropdowns();
@@ -462,42 +542,46 @@
     }
 
     function terugNaarKeuze() {
+      actieveRitId = null;
       document.getElementById('paneelRit').classList.remove('actief');
       document.getElementById('paneelKeuze').classList.add('actief');
       renderRitLijst();
     }
 
     function werkInfoBij() {
-      if (!actieveRit) return;
-      document.getElementById('ritTitel').textContent = 'Rit: ' + (actieveRit.afspraak || actieveRit.start || 'Nieuw');
-      document.getElementById('infoStatus').textContent = actieveRit.status || 'Open';
-      document.getElementById('infoAfspraak').textContent = actieveRit.afspraak || '-';
-      document.getElementById('infoStart').textContent = actieveRit.start || '-';
-      document.getElementById('infoStop').textContent = actieveRit.stop || '-';
-      document.getElementById('infoGps').textContent = actieveRit.tussenGps || '-';
-      document.getElementById('infoGpsTijd').textContent = actieveRit.tussenTijd || '-';
+      var rit = getActieveRit();
+      if (!rit) return;
+      var b = berekenTijden(rit);
+      document.getElementById('ritTitel').textContent = 'Rit: ' + (rit.afspraak || rit.start || rit.id);
+      document.getElementById('infoStatus').textContent = rit.status || 'Open';
+      document.getElementById('infoAfspraak').textContent = rit.afspraak || '-';
+      document.getElementById('infoStart').textContent = rit.start || '-';
+      document.getElementById('infoStop').textContent = rit.stop || '-';
+      document.getElementById('infoGps').textContent = rit.tussenGps || '-';
+      document.getElementById('infoGpsTijd').textContent = rit.tussenTijd || '-';
+      document.getElementById('infoDuur').textContent = b.duurRit || '-';
+      document.getElementById('infoTeLang').textContent = b.teLang || '-';
+      document.getElementById('infoTeLaat').textContent = b.teLaat || '-';
+      document.getElementById('infoTeVroeg').textContent = b.teVroeg || '-';
     }
 
     function zetStartNu() {
-      if (!actieveRit) return;
-      actieveRit.start = nuDatumTijd();
-      if (!actieveRit.stop) actieveRit.status = 'Onderweg';
-      werkInfoBij();
-      slaActieveRitOp(true);
-      zetStatus('Start datum/tijd gevuld: ' + actieveRit.start);
+      var rit = getActieveRit();
+      if (!rit) return;
+      var nu = nuDatumTijd();
+      pasRegelDirectAan(rit.id, { start: nu }, 'Start datum/tijd gevuld: ' + nu);
     }
 
     function zetStopNu() {
-      if (!actieveRit) return;
-      actieveRit.stop = nuDatumTijd();
-      actieveRit.status = 'Gereed';
-      werkInfoBij();
-      slaActieveRitOp(true);
-      zetStatus('Stop datum/tijd gevuld: ' + actieveRit.stop);
+      var rit = getActieveRit();
+      if (!rit) return;
+      var nu = nuDatumTijd();
+      pasRegelDirectAan(rit.id, { stop: nu, status: 'Gereed' }, 'Stop datum/tijd gevuld: ' + nu);
     }
 
     function vulGpsNu() {
-      if (!actieveRit) return;
+      var rit = getActieveRit();
+      if (!rit) return;
       if (!navigator.geolocation) {
         zetStatus('GPS niet ondersteund op dit apparaat.');
         return;
@@ -507,43 +591,20 @@
         var lat = pos.coords.latitude.toFixed(6);
         var lon = pos.coords.longitude.toFixed(6);
         var tijd = nuDatumTijd();
-        actieveRit.tussenTijd = tijd;
-        actieveRit.tussenGps = lat + ', ' + lon;
+        var adres = lat + ', ' + lon;
 
         fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lon)
           .then(function(res) { return res.ok ? res.json() : null; })
           .then(function(data) {
-            if (data && data.display_name) {
-              actieveRit.tussenGps = data.display_name;
-            }
+            if (data && data.display_name) adres = data.display_name;
           })
           .catch(function() {})
           .finally(function() {
-            werkInfoBij();
-            slaActieveRitOp(true);
-            zetStatus('GPS & tijd gevuld: ' + actieveRit.tussenGps);
+            pasRegelDirectAan(rit.id, { tussenGps: adres, tussenTijd: tijd }, 'GPS & tijd gevuld: ' + adres);
           });
       }, function(err) {
         zetStatus('GPS fout: ' + err.message);
       }, { enableHighAccuracy: true, timeout: 12000 });
-    }
-
-    function slaActieveRitOp(stil) {
-      if (!actieveRit) return;
-      actieveRit.chauffeur = document.getElementById('selChauffeur').value || actieveRit.chauffeur || '';
-      actieveRit.bedrijf = document.getElementById('selBedrijf').value || actieveRit.bedrijf || '';
-
-      voegUniek(keuzes.chauffeur, actieveRit.chauffeur);
-      voegUniek(keuzes.bedrijf, actieveRit.bedrijf);
-
-      var idx = rittenLijst.findIndex(function(r) { return r.id === actieveRit.id; });
-      if (idx >= 0) rittenLijst[idx] = Object.assign({}, actieveRit);
-      else rittenLijst.unshift(Object.assign({}, actieveRit));
-
-      slaLokaal();
-      if (rittenRef) rittenRef.child(actieveRit.id).set(actieveRit).catch(function() {});
-      if (keuzesRef) keuzesRef.set(keuzes).catch(function() {});
-      if (!stil) zetStatus('Rit opgeslagen.');
     }
 
     function laadData() {
@@ -578,8 +639,14 @@
               });
             }
             rittenLijst = lijst;
+            slaLokaal();
             herbouwKeuzes();
-            renderRitLijst();
+            if (actieveRitId) {
+              vulDropdowns();
+              werkInfoBij();
+            } else {
+              renderRitLijst();
+            }
           });
 
           keuzesRef.on('value', function(snap) {
