@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Telefoon — L. Wagt</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
@@ -10,7 +10,7 @@
       margin: 0;
       min-height: 100vh;
       background: #c0c0c0;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -18,31 +18,46 @@
     .balk {
       background: #000080;
       color: #ffffff;
-      padding: 12px 14px;
-      font-size: 20px;
+      padding: 10px 12px;
+      font-size: 19px;
       font-weight: bold;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
-    .balk a {
+    .balk-knoppen {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .win-btn {
       color: #000000;
       background: #c0c0c0;
       text-decoration: none;
-      padding: 6px 12px;
-      font-size: 15px;
+      padding: 8px 12px;
+      font-size: 14px;
       font-weight: bold;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
+      cursor: pointer;
+    }
+    .win-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      background: #dfdfdf;
     }
     .tegel {
       display: block;
       text-decoration: none;
       background: #008000;
       color: #ffffff;
-      padding: 26px 18px;
+      padding: 28px 18px;
       font-size: 26px;
       font-weight: bold;
       text-align: center;
@@ -55,7 +70,7 @@
       background: #dfdfdf;
       border: 2px solid #808080;
       padding: 16px;
-      font-size: 17px;
+      font-size: 16px;
       line-height: 1.5;
     }
   </style>
@@ -63,11 +78,60 @@
 <body>
   <div class="balk">
     <span>Telefoon — L. Wagt</span>
-    <a href="index.html">Start</a>
+    <div class="balk-knoppen">
+      <button type="button" class="win-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
+      <button type="button" class="win-btn" onclick="wisselVolledigBeeld()">⛶ Volledig beeld</button>
+      <a class="win-btn" href="index.html">Start</a>
+    </div>
   </div>
+
   <a class="tegel" href="vervoer.html">Open Vervoer</a>
+
   <div class="kaart">
-    Gebruik deze weergave op de telefoon voor snelle toegang tot <strong>vervoer.html</strong>.
+    Gebruik deze weergave op de telefoon voor snelle toegang tot <strong>vervoer.html</strong>.<br>
+    Druk op <strong>Refresh</strong> om te vernieuwen en direct terug te gaan naar <strong>Volledig beeld</strong>.
   </div>
+
+  <script>
+    function gaVolledigBeeld() {
+      var el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch(function() {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    }
+
+    function wisselVolledigBeeld() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function() {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } else {
+        gaVolledigBeeld();
+      }
+    }
+
+    function refreshEnVolledig() {
+      try { sessionStorage.setItem('lwagt_auto_fs', '1'); } catch (e) {}
+      gaVolledigBeeld();
+      var url = window.location.pathname + '?r=' + Date.now() + '&fs=1';
+      window.location.replace(url);
+    }
+
+    window.addEventListener('load', function() {
+      var wilFs = false;
+      try {
+        wilFs = sessionStorage.getItem('lwagt_auto_fs') === '1' || window.location.search.indexOf('fs=1') !== -1;
+        sessionStorage.removeItem('lwagt_auto_fs');
+      } catch (e) {}
+      if (wilFs) {
+        gaVolledigBeeld();
+      }
+    });
+  </script>
 </body>
 </html>
