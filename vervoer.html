@@ -491,12 +491,12 @@
         </div>
 
         <div>
-          <label for="pTeLang">Hoeveel te lang (48 min - Duur rit)</label>
+          <label for="pTeLang">Hoeveel te lang (Duur rit - 48m)</label>
           <input type="text" id="pTeLang" readonly>
         </div>
 
         <div>
-          <label for="pTeLaat">Hoeveel te laat ((Afspraak + 15 min) - Start)</label>
+          <label for="pTeLaat">Hoeveel te laat (Start - (Afspraak + 15m))</label>
           <input type="text" id="pTeLaat" readonly>
         </div>
 
@@ -686,12 +686,12 @@
           </div>
 
           <div>
-            <label for="bTeLang">Hoeveel te lang (48 min - Duur rit)</label>
+            <label for="bTeLang">Hoeveel te lang (Duur rit - 48m)</label>
             <input type="text" id="bTeLang" readonly>
           </div>
 
           <div>
-            <label for="bTeLaat">Hoeveel te laat ((Afspraak + 15 min) - Start)</label>
+            <label for="bTeLaat">Hoeveel te laat (Start - (Afspraak + 15m))</label>
             <input type="text" id="bTeLaat" readonly>
           </div>
 
@@ -895,19 +895,19 @@
 
       var duurRit = (duurMin !== null) ? formatMinutenUurMin(duurMin) : '';
 
-      // 2. Hoeveel te lang = 48 min - Duur rit (wanneer duur > 48 min, anders 00:00)
+      // 2. Hoeveel te lang = Duur rit - 48 min (wanneer duur > 48 min, anders 00:00)
       var hoeveelTeLang = '';
       if (duurMin !== null) {
         var extraLang = duurMin - 48;
         hoeveelTeLang = formatMinutenUurMin(extraLang > 0 ? extraLang : 0);
       }
 
-      // 3. Hoeveel te laat = (Afspraak datum/tijd + 15 min) - Start datum/tijd
+      // 3. Hoeveel te laat = Start - (Afspraak + 15 min)
       var afspraakMin = parseDatumTijdNaarMinuten(afspraakVal, afspraakDatum || startDatum);
       var hoeveelTeLaat = '';
       if (afspraakMin !== null && startMin !== null) {
         var grensLaat = afspraakMin + 15;
-        var teLaatMin = grensLaat - startMin;
+        var teLaatMin = startMin - grensLaat;
         hoeveelTeLaat = formatMinutenUurMin(teLaatMin > 0 ? teLaatMin : 0);
       }
 
