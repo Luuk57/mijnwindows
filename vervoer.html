@@ -1089,13 +1089,104 @@
       return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
     }
 
-    function parseDatumTijdNaarMinuten(waarde, fallbackDatum) {
+    function formatWeergaveDatumTijd(waarde) {
       var s = String(waarde || '').trim();
+      if (!s) return '';
+
+      // Herstel eerder verhaspelde waarden zoals "undefined-09:14-2026-12-18 undefined"
+      var stuk = s.match(/(?:^|\D)(\d{2}:\d{2})-(\d{4})-(\d{2})-(\d{2})(?:\D|$)/);
+      if (stuk) {
+        return stuk[4] + '-' + stuk[3] + '-' + stuk[2] + ' ' + stuk[1];
+      }
+
+      // Standaard ISO: YYYY-MM-DD HH:MM of YYYY-MM-DDTHH:MM
+      var isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}:\d{2})/);
+      if (isoMatch) {
+        return isoMatch[3] + '-' + isoMatch[2] + '-' + isoMatch[1] + ' ' + isoMatch[4];
+      }
+
+      // Alleen datum: YYYY-MM-DD
+      var alleenDatum = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (alleenDatum) {
+        return alleenDatum[3] + '-' + alleenDatum[2] + '-' + alleenDatum[1];
+      }
+
+      // Nederlands formaat: DD-MM-YYYY HH:MM of DD-MM-YYYY
+      var nlMatch = s.match(/^(\d{2})-(\d{2})-(\d{4})(?:[T\s]+(\d{2}:\d{2}))?/);
+      if (nlMatch) {
+        return nlMatch[1] + '-' + nlMatch[2] + '-' + nlMatch[3] + (nlMatch[4] ? (' ' + nlMatch[4]) : '');
+      }
+
+      return s.replace(/\bundefined\b/g, '').trim();
+    }
+
+    function splitsDatumTijd(waarde, datumId, tijdId) {
+      var dEl = document.getElementById(datumId);
+      var tEl = document.getElementById(tijdId);
+      if (!dEl || !tEl) return;
+      dEl.value = '';
+      tEl.value = '';
+      var s = String(waarde || '').trim();
+      if (!s) return;
+
+      var stuk = s.match(/(?:^|\D)(\d{2}:\d{2})-(\d{4})-(\d{2})-(\d{2})(?:\D|$)/);
+      if (stuk) {
+        dEl.value = stuk[2] + '-' + stuk[3] + '-' + stuk[4];
+        tEl.value = stuk[1];
+        return;
+      }
+
+      var isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
+      if (isoMatch) {
+        dEl.value = isoMatch[1];
+        tEl.value = isoMatch[2];
+        return;
+      }
+
+      var alleenDatum = s.match(/^(\d{4}-\d{2}-\d{2})$/);
+      if (alleenDatum) {
+        dEl.value = alleenDatum[1];
+        return;
+      }
+
+      var nlMatch = s.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?/);
+      if (nlMatch) {
+        dEl.value = nlMatch[3] + '-' + nlMatch[2] + '-' + nlMatch[1];
+        if (nlMatch[4]) tEl.value = nlMatch[4];
+      }
+    }
+
+    function parseDatumTijdNaarMinuten(waarde, fallbackDatum) {
+      var genormaliseerd = formatWeergaveDatumTijd(waarde);
+      var s = String(genormaliseerd || waarde || '').trim();
       if (!s) return null;
-      var isoFull = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})/);
-      if (isoFull) return Math.floor(new Date(Number(isoFull[1]), Number(isoFull[2]) - 1, Number(isoFull[3]), Number(isoFull[4]), Number(isoFull[5]), 0, 0).getTime() / 60000);
+
       var nlFull = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})[T\s]+(\d{1,2}):(\d{2})/);
-      if (nlFull) return Math.floor(new Date(Number(nlFull[3]), Number(nlFull[2]) - 1, Number(nlFull[1]), Number(nlFull[4]), Number(nlFull[5]), 0, 0).getTime() / 60000);
+      if (nlFull) {
+        return Math.floor(new Date(
+          Number(nlFull[3]),
+          Number(nlFull[2]) - 1,
+          Number(nlFull[1]),
+          Number(nlFull[4]),
+          Number(nlFull[5]),
+          0,
+          0
+        ).getTime() / 60000);
+      }
+
+      var isoFull = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})/);
+      if (isoFull) {
+        return Math.floor(new Date(
+          Number(isoFull[1]),
+          Number(isoFull[2]) - 1,
+          Number(isoFull[3]),
+          Number(isoFull[4]),
+          Number(isoFull[5]),
+          0,
+          0
+        ).getTime() / 60000);
+      }
+
       var alleenTijd = s.match(/^(\d{1,2}):(\d{2})$/);
       if (alleenTijd) {
         var fb = String(fallbackDatum || '').trim();
@@ -1106,6 +1197,7 @@
         else if (dNl) { jaar = Number(dNl[3]); maand = Number(dNl[2]) - 1; dag = Number(dNl[1]); }
         return Math.floor(new Date(jaar, maand, dag, Number(alleenTijd[1]), Number(alleenTijd[2]), 0, 0).getTime() / 60000);
       }
+
       return null;
     }
 
@@ -1504,20 +1596,6 @@
       return (d && t) ? (d + ' ' + t) : (d || t);
     }
 
-    function splitsDatumTijd(waarde, datumId, tijdId) {
-      var dEl = document.getElementById(datumId), tEl = document.getElementById(tijdId);
-      if (!dEl || !tEl) return;
-      dEl.value = ''; tEl.value = '';
-      var s = String(waarde || '').trim();
-      if (!s) return;
-      var isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
-      if (isoMatch) { dEl.value = isoMatch[1]; tEl.value = isoMatch[2]; return; }
-      var alleenDatum = s.match(/^(\d{4}-\d{2}-\d{2})$/);
-      if (alleenDatum) { dEl.value = alleenDatum[1]; return; }
-      var nlMatch = s.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?/);
-      if (nlMatch) { dEl.value = nlMatch[3] + '-' + nlMatch[2] + '-' + nlMatch[1]; if (nlMatch[4]) tEl.value = nlMatch[4]; }
-    }
-
     function bepaalStatus(statusInvoer, startVal, stopVal) {
       if (String(stopVal || '').trim()) return 'Gereed';
       if (String(startVal || '').trim()) return 'Onderweg';
@@ -1527,16 +1605,6 @@
     function formatDatumNl(isoDatum) {
       var m = String(isoDatum || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
       return m ? (m[3] + '-' + m[2] + '-' + m[1]) : (isoDatum || '');
-    }
-
-    function formatWeergaveDatumTijd(waarde) {
-      var s = String(waarde || '').trim();
-      if (!s) return '';
-      var isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
-      if (isoMatch) return isoMatch[3] + '-' + isoMatch[2] + '-' + isoMatch[1] + ' ' + isoMatch[4];
-      var alleenDatum = s.match(/^(\d{4}-\d{2}-\d{2})$/);
-      if (alleenDatum) return alleenDatum[3] + '-' + alleenDatum[2] + '-' + alleenDatum[1];
-      return s;
     }
 
     function parseIsoDatum(str) {
