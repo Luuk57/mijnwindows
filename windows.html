@@ -31,22 +31,23 @@
       flex-wrap: wrap;
       align-content: flex-start;
       gap: 18px;
+      overflow: hidden;
     }
 
     .desktop-icon {
-      width: 108px;
+      width: 110px;
       padding: 8px 6px;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       gap: 7px;
-      text-decoration: none;
+      background: transparent;
+      border: 1px solid transparent;
       color: #ffffff;
       text-align: center;
       font-size: 14px;
       font-weight: bold;
       text-shadow: 1px 1px 2px #000000;
-      border: 1px solid transparent;
       cursor: pointer;
     }
 
@@ -67,6 +68,121 @@
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
+    }
+
+    /* Vensters binnen de schil */
+    .app-window {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: calc(100% - 28px);
+      height: calc(100% - 28px);
+      background-color: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 3px 3px 0px #000000;
+      display: none;
+      flex-direction: column;
+      padding: 3px;
+      z-index: 100;
+    }
+
+    .app-window.open {
+      display: flex;
+    }
+
+    .app-window.minimized {
+      display: none;
+    }
+
+    .app-window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .win-titlebar {
+      background: #808080;
+      color: #dfdfdf;
+      padding: 5px 7px;
+      font-size: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .app-window.active .win-titlebar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #ffffff;
+    }
+
+    .win-title-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .win-ctrl-btn {
+      min-width: 28px;
+      height: 24px;
+      padding: 0 6px;
+      background-color: #c0c0c0;
+      color: #000000;
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      cursor: pointer;
+    }
+
+    .win-ctrl-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      background-color: #dfdfdf;
+    }
+
+    .win-content {
+      flex: 1;
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      overflow: hidden;
+    }
+
+    .win-content iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
     }
 
     /* Taakbalk */
@@ -92,6 +208,13 @@
       align-items: center;
       gap: 6px;
       overflow-x: auto;
+      flex: 1;
+    }
+
+    .taskbar-apps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .win-btn {
@@ -113,7 +236,8 @@
       cursor: pointer;
     }
 
-    .win-btn:active {
+    .win-btn:active,
+    .win-btn.active {
       border-top: 2px solid #404040;
       border-left: 2px solid #404040;
       border-right: 2px solid #ffffff;
@@ -166,6 +290,9 @@
     }
 
     .start-item {
+      width: 100%;
+      background: transparent;
+      border: 0;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -174,6 +301,8 @@
       color: #000000;
       font-size: 14px;
       font-weight: bold;
+      text-align: left;
+      cursor: pointer;
     }
 
     .start-item:hover {
@@ -185,8 +314,8 @@
 <body>
 
   <main class="desktop" aria-label="Bureaublad">
-    <!-- Dialyse icoon (console-afbeelding) -->
-    <a href="dialyse.html" class="desktop-icon" title="Open Dialyse console">
+    <!-- Bureaublad-icoon: Dialyse -->
+    <button type="button" class="desktop-icon" onclick="openApp('dialyse')" title="Open Dialyse">
       <span class="icon-box">
         <svg width="56" height="44" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <rect x="2" y="2" width="60" height="48" rx="4" fill="#1d5d96" stroke="#7ec2f2" stroke-width="3"/>
@@ -199,10 +328,10 @@
         </svg>
       </span>
       <span>Dialyse</span>
-    </a>
+    </button>
 
-    <!-- Vervoer icoon -->
-    <a href="vervoer.html" class="desktop-icon" title="Open Vervoer (Tablet / PC)">
+    <!-- Bureaublad-icoon: Vervoer -->
+    <button type="button" class="desktop-icon" onclick="openApp('vervoer')" title="Open Vervoer">
       <span class="icon-box">
         <svg width="56" height="44" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <rect x="4" y="12" width="56" height="24" rx="4" fill="#000080" stroke="#ffffff" stroke-width="2"/>
@@ -213,65 +342,169 @@
         </svg>
       </span>
       <span>Vervoer</span>
-    </a>
+    </button>
 
-    <!-- Telefoon icoon -->
-    <a href="telefoon.html" class="desktop-icon" title="Open Vervoer Telefoon">
-      <span class="icon-box">
-        <svg width="44" height="44" viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="10" y="3" width="28" height="46" rx="4" fill="#2b3540" stroke="#ffffff" stroke-width="2.5"/>
-          <rect x="14" y="8" width="20" height="30" fill="#008080"/>
-          <circle cx="24" cy="43" r="2.5" fill="#ffffff"/>
-        </svg>
-      </span>
-      <span>Telefoon</span>
-    </a>
+    <!-- Venster: Dialyse -->
+    <section id="win-dialyse" class="app-window" onmousedown="focusApp('dialyse')">
+      <div class="win-titlebar">
+        <span class="win-title-left">🩺 Dialyse</span>
+        <div class="win-controls">
+          <a class="win-ctrl-btn" href="dialyse.html" target="_blank" title="Open in los tabblad">↗</a>
+          <button type="button" class="win-ctrl-btn" onclick="minimizeApp('dialyse')" title="Minimaliseren">_</button>
+          <button type="button" class="win-ctrl-btn" onclick="toggleMaximize('dialyse')" title="Maximaliseren">□</button>
+          <button type="button" class="win-ctrl-btn" onclick="closeApp('dialyse')" title="Sluiten">×</button>
+        </div>
+      </div>
+      <div class="win-content">
+        <iframe id="frame-dialyse" data-src="dialyse.html" title="Dialyse"></iframe>
+      </div>
+    </section>
 
-    <!-- Start / Keuzemenu icoon -->
-    <a href="index.html" class="desktop-icon" title="Terug naar hoofdmenu">
-      <span class="icon-box">
-        <svg width="52" height="44" viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="6" y="6" width="20" height="16" fill="#ff0000"/>
-          <rect x="30" y="6" width="20" height="16" fill="#00aa00"/>
-          <rect x="6" y="26" width="20" height="16" fill="#0000cc"/>
-          <rect x="30" y="26" width="20" height="16" fill="#ffaa00"/>
-        </svg>
-      </span>
-      <span>Startmenu</span>
-    </a>
+    <!-- Venster: Vervoer -->
+    <section id="win-vervoer" class="app-window" onmousedown="focusApp('vervoer')">
+      <div class="win-titlebar">
+        <span class="win-title-left">🚐 Vervoer</span>
+        <div class="win-controls">
+          <a class="win-ctrl-btn" href="vervoer.html" target="_blank" title="Open in los tabblad">↗</a>
+          <button type="button" class="win-ctrl-btn" onclick="minimizeApp('vervoer')" title="Minimaliseren">_</button>
+          <button type="button" class="win-ctrl-btn" onclick="toggleMaximize('vervoer')" title="Maximaliseren">□</button>
+          <button type="button" class="win-ctrl-btn" onclick="closeApp('vervoer')" title="Sluiten">×</button>
+        </div>
+      </div>
+      <div class="win-content">
+        <iframe id="frame-vervoer" data-src="vervoer.html" title="Vervoer"></iframe>
+      </div>
+    </section>
   </main>
 
   <!-- Startmenu -->
   <div id="startMenu" class="start-menu">
     <div class="start-banner">L. Wagt Systems</div>
-    <a class="start-item" href="dialyse.html">🩺 Dialyse</a>
-    <a class="start-item" href="vervoer.html">🚐 Vervoer (Tablet/PC)</a>
-    <a class="start-item" href="telefoon.html">📱 Telefoon</a>
+    <button type="button" class="start-item" onclick="openApp('dialyse')">🩺 Dialyse</button>
+    <button type="button" class="start-item" onclick="openApp('vervoer')">🚐 Vervoer</button>
     <a class="start-item" href="index.html">🏠 Startmenu</a>
   </div>
 
   <!-- Taakbalk -->
   <footer class="taskbar">
     <div class="taskbar-left">
-      <button type="button" class="win-btn" onclick="toggleStartMenu()">⊞ Start</button>
-      <a class="win-btn" href="dialyse.html">Dialyse</a>
-      <a class="win-btn" href="vervoer.html">Vervoer</a>
-      <a class="win-btn" href="telefoon.html">Telefoon</a>
+      <button type="button" id="startBtn" class="win-btn" onclick="toggleStartMenu()">⊞ Start</button>
+      <div id="taskbarApps" class="taskbar-apps"></div>
     </div>
     <div id="klok" class="clock-box">--:--</div>
   </footer>
 
   <script>
+    var apps = {
+      dialyse: { title: "🩺 Dialyse", open: false, minimized: false },
+      vervoer: { title: "🚐 Vervoer", open: false, minimized: false }
+    };
+    var topZ = 100;
+    var activeApp = null;
+
     function toggleStartMenu() {
       document.getElementById("startMenu").classList.toggle("open");
     }
 
     document.addEventListener("click", function(e) {
       var menu = document.getElementById("startMenu");
-      if (!menu.contains(e.target) && !e.target.closest(".win-btn")) {
+      var btn = document.getElementById("startBtn");
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
         menu.classList.remove("open");
       }
     });
+
+    function openApp(id) {
+      var win = document.getElementById("win-" + id);
+      var frame = document.getElementById("frame-" + id);
+      if (!win || !apps[id]) return;
+
+      document.getElementById("startMenu").classList.remove("open");
+
+      if (!frame.getAttribute("src")) {
+        frame.setAttribute("src", frame.getAttribute("data-src"));
+      }
+
+      apps[id].open = true;
+      apps[id].minimized = false;
+      win.classList.add("open");
+      win.classList.remove("minimized");
+
+      focusApp(id);
+    }
+
+    function focusApp(id) {
+      if (!apps[id] || !apps[id].open) return;
+      topZ += 1;
+      activeApp = id;
+
+      Object.keys(apps).forEach(function(key) {
+        var win = document.getElementById("win-" + key);
+        if (key === id) {
+          win.style.zIndex = topZ;
+          win.classList.add("active");
+        } else {
+          win.classList.remove("active");
+        }
+      });
+
+      renderTaskbar();
+    }
+
+    function minimizeApp(id) {
+      var win = document.getElementById("win-" + id);
+      if (!win || !apps[id]) return;
+      apps[id].minimized = true;
+      win.classList.add("minimized");
+      win.classList.remove("active");
+      if (activeApp === id) activeApp = null;
+      renderTaskbar();
+    }
+
+    function toggleMaximize(id) {
+      var win = document.getElementById("win-" + id);
+      if (!win) return;
+      win.classList.toggle("maximized");
+      focusApp(id);
+    }
+
+    function closeApp(id) {
+      var win = document.getElementById("win-" + id);
+      var frame = document.getElementById("frame-" + id);
+      if (!win || !apps[id]) return;
+      apps[id].open = false;
+      apps[id].minimized = false;
+      win.classList.remove("open", "minimized", "maximized", "active");
+      if (frame) frame.removeAttribute("src");
+      if (activeApp === id) activeApp = null;
+      renderTaskbar();
+    }
+
+    function toggleFromTaskbar(id) {
+      if (!apps[id] || !apps[id].open) return;
+      if (apps[id].minimized || activeApp !== id) {
+        apps[id].minimized = false;
+        document.getElementById("win-" + id).classList.remove("minimized");
+        focusApp(id);
+      } else {
+        minimizeApp(id);
+      }
+    }
+
+    function renderTaskbar() {
+      var container = document.getElementById("taskbarApps");
+      container.innerHTML = "";
+
+      Object.keys(apps).forEach(function(id) {
+        if (!apps[id].open) return;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "win-btn" + (activeApp === id && !apps[id].minimized ? " active" : "");
+        btn.textContent = apps[id].title;
+        btn.onclick = function() { toggleFromTaskbar(id); };
+        container.appendChild(btn);
+      });
+    }
 
     function updateKlok() {
       var nu = new Date();
