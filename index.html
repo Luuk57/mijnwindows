@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
   <title>Vervoer — Kies apparaat</title>
   <style>
     * {
@@ -75,6 +73,7 @@
       border-right: 3px solid #404040;
       border-bottom: 3px solid #404040;
       box-shadow: 2px 2px 0px #000000;
+      cursor: pointer;
     }
 
     .win-btn:active {
@@ -84,6 +83,17 @@
       border-bottom: 3px solid #ffffff;
       background-color: #dfdfdf;
     }
+
+    .melding {
+      margin-top: 14px;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #800000;
+      background: #fff0f0;
+      border: 1px solid #800000;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -92,10 +102,29 @@
     <div class="win-body">
       <p class="uitleg">Kies uw scherm:</p>
       <div class="keuze-lijst">
-        <a class="win-btn" href="telefoon.html?v=2">📱 Telefoon</a>
-        <a class="win-btn" href="windows.html?clean=1&v=2">💻 Tablet / PC</a>
+        <a class="win-btn" href="./telefoon.html">📱 Telefoon</a>
+        <button type="button" class="win-btn" onclick="openTabletPc()">💻 Tablet / PC</button>
       </div>
+      <div id="melding" class="melding"></div>
     </div>
   </div>
+
+  <script>
+    function openTabletPc() {
+      var doel = "./windows.html";
+      fetch(doel, { cache: "no-store" })
+        .then(function(res) {
+          if (!res.ok) {
+            throw new Error("HTTP " + res.status + " — windows.html niet gevonden");
+          }
+          window.location.assign(doel);
+        })
+        .catch(function(err) {
+          var el = document.getElementById("melding");
+          el.style.display = "block";
+          el.textContent = "Kan windows.html niet openen: " + err.message;
+        });
+    }
+  </script>
 </body>
 </html>
