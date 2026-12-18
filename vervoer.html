@@ -1198,13 +1198,17 @@
     }
 
     function ritSorteerSleutel(r) {
-      var bron = r.afspraak || r.start || r.stop || r.tussenTijd || '';
-      var min = parseDatumTijdNaarMinuten(bron);
-      if (min !== null) return min;
-      var s = String(formatWeergaveDatumTijd(bron) || '').trim();
-      var nlDag = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
-      if (nlDag) {
-        return Math.floor(new Date(Number(nlDag[3]), Number(nlDag[2]) - 1, Number(nlDag[1]), 0, 0, 0, 0).getTime() / 60000);
+      var bronnen = [r.afspraak, r.start, r.stop, r.tussenTijd];
+      for (var i = 0; i < bronnen.length; i++) {
+        var bron = bronnen[i];
+        if (!bron) continue;
+        var min = parseDatumTijdNaarMinuten(bron);
+        if (min !== null) return min;
+        var s = String(formatWeergaveDatumTijd(bron) || '').trim();
+        var nlDag = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
+        if (nlDag) {
+          return Math.floor(new Date(Number(nlDag[3]), Number(nlDag[2]) - 1, Number(nlDag[1]), 0, 0, 0, 0).getTime() / 60000);
+        }
       }
       return Number.MAX_SAFE_INTEGER;
     }
@@ -1691,7 +1695,7 @@
     }
 
     function verbindDatabase() {
-      rittenLijst = laadLokaleRitten();
+      rittenLijst = sorteerRittenChronologisch(laadLokaleRitten());
       zelflerendeKeuzes = laadLokaleKeuzes();
       herbouwKeuzesUitRittenEnOpslag();
       renderTabellen();
@@ -1741,7 +1745,7 @@
           item.id = item.id || snap.key;
           var idx = rittenLijst.findIndex(function(r) { return r.id === item.id; });
           if (idx >= 0) rittenLijst[idx] = item;
-          else rittenLijst.unshift(item);
+          else rittenLijst.push(item);
           rittenLijst = sorteerRittenChronologisch(rittenLijst);
           laatstGewijzigdeIds[item.id] = Date.now();
           slaLokaleRittenOp(rittenLijst);
@@ -1757,7 +1761,7 @@
         rittenRef.on('child_added', upsertRitUitFirebase);
         rittenRef.on('child_changed', upsertRitUitFirebase);
         rittenRef.on('child_removed', function(snap) {
-          rittenLijst = rittenLijst.filter(function(r) { return r.id !== snap.key; });
+          rittenLijst = sorteerRittenChronologisch(rittenLijst.filter(function(r) { return r.id !== snap.key; }));
           slaLokaleRittenOp(rittenLijst);
           renderTabellen();
         });
@@ -1977,7 +1981,7 @@
 
     function verwijderRegelById(id) {
       if (!id || !confirm('Regel verwijderen?')) return;
-      rittenLijst = rittenLijst.filter(function(item) { return item.id !== id; });
+      rittenLijst = sorteerRittenChronologisch(rittenLijst.filter(function(item) { return item.id !== id; }));
       slaLokaleRittenOp(rittenLijst);
       renderTabellen();
       if (rittenRef) {
