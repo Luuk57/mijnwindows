@@ -496,7 +496,7 @@
         </div>
 
         <div>
-          <label for="pTeLaat">Hoeveel te laat (Afspraak+15m - Afspraak)</label>
+          <label for="pTeLaat">Hoeveel te laat ((Afspraak + 15 min) - Start)</label>
           <input type="text" id="pTeLaat" readonly>
         </div>
 
@@ -691,7 +691,7 @@
           </div>
 
           <div>
-            <label for="bTeLaat">Hoeveel te laat (Afspraak+15m - Afspraak)</label>
+            <label for="bTeLaat">Hoeveel te laat ((Afspraak + 15 min) - Start)</label>
             <input type="text" id="bTeLaat" readonly>
           </div>
 
@@ -902,13 +902,13 @@
         hoeveelTeLang = formatMinutenUurMin(extraLang > 0 ? extraLang : 0);
       }
 
-      // 3. Hoeveel te laat = (Afspraak + 15 min) - Afspraak
+      // 3. Hoeveel te laat = (Afspraak datum/tijd + 15 min) - Start datum/tijd
       var afspraakMin = parseDatumTijdNaarMinuten(afspraakVal, afspraakDatum || startDatum);
       var hoeveelTeLaat = '';
-      if (afspraakMin !== null) {
+      if (afspraakMin !== null && startMin !== null) {
         var grensLaat = afspraakMin + 15;
-        var teLaatMin = grensLaat - afspraakMin;
-        hoeveelTeLaat = formatMinutenUurMin(teLaatMin);
+        var teLaatMin = grensLaat - startMin;
+        hoeveelTeLaat = formatMinutenUurMin(teLaatMin > 0 ? teLaatMin : 0);
       }
 
       // 4. Hoeveel te vroeg = uu:mm voor (Afspraak - 15 min)
