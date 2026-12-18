@@ -12,57 +12,99 @@
 
     body {
       margin: 0;
-      padding: 10px;
-      background: #1c2228;
+      padding: 12px;
+      background: #181e24;
       color: #f3f6f9;
     }
 
-    .balk {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+    .top-keuze {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
       align-items: center;
+      margin-bottom: 12px;
+      background: #232c35;
+      border: 1px solid #455666;
+      padding: 10px;
+    }
+
+    .groot-select {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      font-size: 20px;
+      font-weight: bold;
+      background: #ffffff;
+      color: #000000;
+      border: 2px solid #66b8ff;
+      border-radius: 0;
+    }
+
+    .balk {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 10px;
     }
 
-    .btn {
+    .groot-btn {
+      min-height: 54px;
+      padding: 10px 14px;
+      font-size: 18px;
+      font-weight: bold;
       background: #2e3842;
       color: #ffffff;
-      border: 1px solid #5a6b7c;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: bold;
+      border: 2px solid #6b7f93;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
     }
 
-    .btn.actief {
+    .groot-btn.actief {
       background: #0078d7;
-      border-color: #66b8ff;
+      border-color: #80c8ff;
+    }
+
+    .groot-btn.groen {
+      background: #1e7e34;
+      border-color: #66d982;
     }
 
     .badge {
-      padding: 4px 8px;
-      font-size: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
       font-weight: bold;
       background: #b35a00;
       color: #fff;
+      white-space: nowrap;
+      text-align: center;
     }
 
     .badge.ok {
       background: #1e7e34;
     }
 
+    .filter-balk {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .rit-kaart {
-      background: #262f38;
-      border: 1px solid #445363;
-      border-left: 5px solid #00a2e8;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      background: #242d36;
+      border: 1px solid #455666;
+      border-left: 7px solid #00a2e8;
+      padding: 14px;
+      margin-bottom: 10px;
     }
 
     .rit-kaart.eerst {
       border-left-color: #28a745;
-      background: #23382b;
+      background: #1f3728;
     }
 
     .rit-kop {
@@ -71,16 +113,18 @@
       align-items: center;
       gap: 8px;
       font-weight: bold;
-      font-size: 14px;
-      margin-bottom: 4px;
+      font-size: 18px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     .status {
-      font-size: 11px;
-      padding: 2px 6px;
+      font-size: 14px;
+      padding: 5px 10px;
       background: #000080;
       color: #fff;
       text-transform: uppercase;
+      font-weight: bold;
     }
 
     .status.Onderweg { background: #00a2e8; color: #000; }
@@ -88,24 +132,81 @@
     .status.Loos { background: #c82333; color: #fff; }
 
     .rit-regel {
-      font-size: 13px;
-      margin-top: 3px;
-      color: #dce4ec;
+      font-size: 17px;
+      margin-top: 6px;
+      color: #e6eef5;
+      line-height: 1.35;
     }
 
     .melding {
-      font-size: 12px;
-      color: #9fb0c2;
-      margin-top: 8px;
+      font-size: 15px;
+      color: #b4c4d4;
+      margin-top: 12px;
+      padding: 10px;
+      background: #232c35;
+      border: 1px solid #455666;
+    }
+
+    @media (max-width: 680px) {
+      .top-keuze {
+        grid-template-columns: 1fr;
+      }
+      .balk {
+        grid-template-columns: 1fr;
+      }
+      .filter-balk {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- Keuzemenu Tablet / Telefoon -->
+  <div class="top-keuze">
+    <div>
+      <label for="apparaatKeuze" style="display:block;font-size:14px;font-weight:bold;margin-bottom:4px;">Modus / Apparaat</label>
+      <select id="apparaatKeuze" class="groot-select" onchange="wisselApparaat(this.value)">
+        <option value="telefoon">Telefoon</option>
+        <option value="tablet">Tablet (vervoer.html)</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="bedrijfFilter" style="display:block;font-size:14px;font-weight:bold;margin-bottom:4px;">Bedrijf</label>
+      <select id="bedrijfFilter" class="groot-select" onchange="renderLijst()">
+        <option value="">Alle bedrijven</option>
+      </select>
+    </div>
+
+    <div id="fbBadge" class="badge">Verbinden...</div>
+  </div>
+
+  <!-- Grote knoppen -->
   <div class="balk">
-    <button type="button" id="btnOverzicht" class="btn actief" onclick="wisselLijst('overzicht')">Overzicht</button>
-    <button type="button" id="btnArchief" class="btn" onclick="wisselLijst('archief')">Archief</button>
-    <button type="button" class="btn" onclick="laadRittenUitFirebase()">↻ Ophalen</button>
-    <span id="fbBadge" class="badge">Verbinden...</span>
+    <button type="button" id="btnOverzicht" class="groot-btn actief" onclick="wisselLijst('overzicht')">Overzicht</button>
+    <button type="button" id="btnArchief" class="groot-btn" onclick="wisselLijst('archief')">Archief</button>
+    <button type="button" class="groot-btn groen" onclick="laadRittenUitFirebase()">↻ Ophalen</button>
+  </div>
+
+  <!-- Grote dropdowns voor snelle filtering -->
+  <div class="filter-balk">
+    <div>
+      <label for="chauffeurFilter" style="display:block;font-size:14px;font-weight:bold;margin-bottom:4px;">Chauffeur</label>
+      <select id="chauffeurFilter" class="groot-select" onchange="renderLijst()">
+        <option value="">Alle chauffeurs</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="statusFilter" style="display:block;font-size:14px;font-weight:bold;margin-bottom:4px;">Status</label>
+      <select id="statusFilter" class="groot-select" onchange="renderLijst()">
+        <option value="">Alle statussen</option>
+        <option value="Open">Open</option>
+        <option value="Onderweg">Onderweg</option>
+        <option value="Gereed">Gereed</option>
+        <option value="Loos">Loos</option>
+      </select>
+    </div>
   </div>
 
   <div id="lijstContainer">Laden...</div>
@@ -126,10 +227,18 @@
 
     var CFG_STORAGE_KEY = "lwagt_firebase_cfg_mijnwindows_eu_v1";
     var RITTEN_STORAGE_KEY = "lwagt_vervoer_ritten_mijnwindows_eu_v1";
+    var APPARAAT_STORAGE_KEY = "lwagt_vervoer_apparaat_modus_v1";
 
     var rittenRef = null;
     var rittenLijst = [];
     var actieveLijst = "overzicht";
+
+    function wisselApparaat(waarde) {
+      try { localStorage.setItem(APPARAAT_STORAGE_KEY, waarde); } catch (e) {}
+      if (waarde === "tablet") {
+        window.location.href = "vervoer.html";
+      }
+    }
 
     function wisselLijst(naam) {
       actieveLijst = naam;
@@ -236,17 +345,56 @@
         .replace(/"/g, "&quot;");
     }
 
+    function vulFilterDropdowns() {
+      var bedrijven = [];
+      var chauffeurs = [];
+
+      rittenLijst.forEach(function(r) {
+        var b = String(r.bedrijf || "").trim();
+        var c = String(r.chauffeur || "").trim();
+        if (b && bedrijven.indexOf(b) === -1) bedrijven.push(b);
+        if (c && chauffeurs.indexOf(c) === -1) chauffeurs.push(c);
+      });
+
+      bedrijven.sort(function(a, b) { return a.localeCompare(b, "nl"); });
+      chauffeurs.sort(function(a, b) { return a.localeCompare(b, "nl"); });
+
+      var bSel = document.getElementById("bedrijfFilter");
+      var cSel = document.getElementById("chauffeurFilter");
+      var bHuidig = bSel.value;
+      var cHuidig = cSel.value;
+
+      bSel.innerHTML = '<option value="">Alle bedrijven</option>' + bedrijven.map(function(x) {
+        return '<option value="' + escapeHtml(x) + '">' + escapeHtml(x) + '</option>';
+      }).join("");
+      cSel.innerHTML = '<option value="">Alle chauffeurs</option>' + chauffeurs.map(function(x) {
+        return '<option value="' + escapeHtml(x) + '">' + escapeHtml(x) + '</option>';
+      }).join("");
+
+      if (bHuidig) bSel.value = bHuidig;
+      if (cHuidig) cSel.value = cHuidig;
+    }
+
     function renderLijst() {
       var container = document.getElementById("lijstContainer");
+      var bedrijf = document.getElementById("bedrijfFilter").value;
+      var chauffeur = document.getElementById("chauffeurFilter").value;
+      var statusFilter = document.getElementById("statusFilter").value;
+
       var gesorteerd = sorteerRittenChronologisch(rittenLijst);
 
       var gefilterd = gesorteerd.filter(function(r) {
         var st = bepaalStatus(r);
-        return actieveLijst === "archief" ? st === "Gereed" : st !== "Gereed";
+        var matchTab = actieveLijst === "archief" ? st === "Gereed" : st !== "Gereed";
+        if (!matchTab) return false;
+        if (bedrijf && String(r.bedrijf || "").trim() !== bedrijf) return false;
+        if (chauffeur && String(r.chauffeur || "").trim() !== chauffeur) return false;
+        if (statusFilter && st !== statusFilter) return false;
+        return true;
       });
 
       if (!gefilterd.length) {
-        container.innerHTML = '<div class="rit-kaart">Geen ritten in ' + actieveLijst + '.</div>';
+        container.innerHTML = '<div class="rit-kaart">Geen ritten in ' + escapeHtml(actieveLijst) + '.</div>';
         return;
       }
 
@@ -284,6 +432,7 @@
     function laadRittenUitFirebase() {
       if (!rittenRef) {
         rittenLijst = sorteerRittenChronologisch(laadLokaal());
+        vulFilterDropdowns();
         renderLijst();
         return;
       }
@@ -296,6 +445,7 @@
         });
         rittenLijst = sorteerRittenChronologisch(lijst);
         slaLokaal(rittenLijst);
+        vulFilterDropdowns();
         renderLijst();
         zetMelding("Bijgewerkt: " + new Date().toLocaleTimeString("nl-NL"));
       }).catch(function(err) {
@@ -304,7 +454,15 @@
     }
 
     function start() {
+      try {
+        var opgeslagenModus = localStorage.getItem(APPARAAT_STORAGE_KEY);
+        if (opgeslagenModus === "telefoon" || opgeslagenModus === "tablet") {
+          document.getElementById("apparaatKeuze").value = opgeslagenModus;
+        }
+      } catch (e) {}
+
       rittenLijst = sorteerRittenChronologisch(laadLokaal());
+      vulFilterDropdowns();
       renderLijst();
 
       var cfg = getActieveConfig();
@@ -328,6 +486,7 @@
           });
           rittenLijst = sorteerRittenChronologisch(lijst);
           slaLokaal(rittenLijst);
+          vulFilterDropdowns();
           renderLijst();
           zetMelding("Live sync actief (" + new Date().toLocaleTimeString("nl-NL") + ")");
         }, function(err) {
