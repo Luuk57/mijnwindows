@@ -19,7 +19,7 @@
     }
 
     .top-balk {
-      max-width: 1120px;
+      max-width: 960px;
       margin: 0 auto 10px auto;
       display: flex;
       flex-wrap: wrap;
@@ -51,14 +51,14 @@
     }
 
     .console-frame {
-      max-width: 1120px;
+      max-width: 960px;
       margin: 0 auto;
       background: linear-gradient(180deg, #2d79b8 0%, #1d5d96 100%);
       border: 4px solid #7ec2f2;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-      padding: 12px;
-      display: grid;
-      grid-template-columns: 110px 1fr 185px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
 
@@ -66,79 +66,7 @@
       background: rgba(12, 46, 80, 0.55);
       border: 2px solid #7ec2f2;
       box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45);
-      padding: 8px;
-    }
-
-    /* Linkerkolom: ART en VEN schalen */
-    .links-kolom {
-      display: grid;
-      grid-template-rows: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .druk-blok {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 4px;
-    }
-
-    .druk-titel {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      text-align: center;
-      line-height: 1.1;
-    }
-
-    .druk-waarde {
-      font-size: 28px;
-      font-weight: 900;
-      color: #ffe600;
-      margin: 4px 0;
-    }
-
-    .schuif-baan {
-      position: relative;
-      width: 24px;
-      height: 150px;
-      background: #09223b;
-      border: 2px solid #7ec2f2;
-      margin: 6px 0;
-    }
-
-    .schuif-indicator {
-      position: absolute;
-      left: -6px;
-      width: 34px;
-      height: 12px;
-      background: #ffe600;
-      border: 2px solid #2b8a3e;
-      transform: translateY(-50%);
-    }
-
-    .druk-knoppen {
-      display: flex;
-      gap: 4px;
-    }
-
-    .druk-knoppen button {
-      width: 36px;
-      height: 34px;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      background: #c0c0c0;
-      color: #000;
-      border: 2px solid #fff;
-    }
-
-    /* Midden: Bovenbalken + Klok + UF-waarden */
-    .midden-kolom {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      padding: 10px;
     }
 
     .top-meters {
@@ -173,20 +101,19 @@
     }
 
     .klok-gebied {
-      flex: 1;
-      min-height: 320px;
+      min-height: 340px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 12px;
+      padding: 16px;
     }
 
     .klok-ring {
       position: relative;
-      width: 280px;
-      height: 280px;
+      width: 290px;
+      height: 290px;
       border-radius: 50%;
       background: conic-gradient(
         #ffe600 0deg var(--geel-deg, 55deg),
@@ -201,8 +128,8 @@
     }
 
     .klok-binnen {
-      width: 175px;
-      height: 175px;
+      width: 182px;
+      height: 182px;
       border-radius: 50%;
       background: #1b5a91;
       border: 4px solid #7ec2f2;
@@ -213,7 +140,7 @@
     }
 
     .klok-tijd {
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 900;
       color: #ffe600;
     }
@@ -237,45 +164,8 @@
 
     .onder-meters {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.2fr;
+      grid-template-columns: 1fr 1fr 1.3fr;
       gap: 8px;
-    }
-
-    /* Rechterkolom: Blood flow + Bld. system + UF-advies */
-    .rechts-kolom {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .flow-kaart {
-      background: #1fa39c;
-      border: 2px solid #9df5ef;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .flow-waarde {
-      font-size: 34px;
-      font-weight: 900;
-      color: #ffe600;
-      line-height: 1.05;
-    }
-
-    .stap-knop {
-      width: 100%;
-      height: 54px;
-      font-size: 30px;
-      font-weight: 900;
-      cursor: pointer;
-      background: linear-gradient(180deg, #6894c4, #284c73);
-      color: #ffffff;
-      border: 2px solid #d8ecff;
-      margin: 6px 0;
-    }
-
-    .stap-knop:active {
-      background: #1a3552;
     }
 
     .uf-advies-kaart {
@@ -283,14 +173,17 @@
       border: 2px solid #ffffff;
       text-align: center;
       font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
     }
     .uf-groen { background: #1e8e3e; color: #fff; }
     .uf-oranje { background: #e67700; color: #fff; }
     .uf-rood { background: #c92a2a; color: #fff; }
 
-    /* Invoerstrook voor gewicht & nachtdialyse */
     .invoer-balk {
-      max-width: 1120px;
+      max-width: 960px;
       margin: 12px auto 0 auto;
       background: #c0c0c0;
       color: #000000;
@@ -338,16 +231,20 @@
     }
     .toast.toon { display: block; }
 
-    @media (max-width: 900px) {
-      .console-frame {
-        grid-template-columns: 1fr;
-      }
-      .links-kolom {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto;
-      }
+    @media (max-width: 760px) {
       .top-meters, .onder-meters, .invoer-balk {
         grid-template-columns: 1fr 1fr;
+      }
+      .klok-ring {
+        width: 240px;
+        height: 240px;
+      }
+      .klok-binnen {
+        width: 150px;
+        height: 150px;
+      }
+      .klok-tijd {
+        font-size: 30px;
       }
     }
   </style>
@@ -367,99 +264,53 @@
   </div>
 
   <div class="console-frame">
-    <!-- Links: ART & VEN -->
-    <div class="links-kolom">
-      <div class="panel-box druk-blok">
-        <div class="druk-titel">ART<br><span style="font-size:12px;">mmHg</span></div>
-        <div class="druk-waarde" id="artWaarde">-80</div>
-        <div class="schuif-baan">
-          <div class="schuif-indicator" id="artSchuif" style="top:55%;"></div>
-        </div>
-        <div class="druk-knoppen">
-          <button type="button" onclick="pasDrukAan('art', -10)">-</button>
-          <button type="button" onclick="pasDrukAan('art', 10)">+</button>
-        </div>
+    <div class="top-meters">
+      <div class="meter-kaart">
+        <div class="meter-label">UF goal</div>
+        <div class="meter-sub">ml</div>
+        <div class="meter-waarde" id="ufGoalWaarde">3000</div>
       </div>
+      <div class="meter-kaart">
+        <div class="meter-label">UF time</div>
+        <div class="meter-sub">h:min</div>
+        <div class="meter-waarde" id="ufTimeWaarde">1:20</div>
+      </div>
+      <div class="meter-kaart">
+        <div class="meter-label">UF timer</div>
+        <div class="meter-sub">I/O</div>
+        <div class="meter-waarde" id="ufTimerStatus" style="color:#40c057;cursor:pointer;" onclick="toggleTimer()">● AAN</div>
+      </div>
+      <div class="meter-kaart">
+        <div class="meter-label">UF advies</div>
+        <div class="meter-sub">L (pre-dry+0.3)</div>
+        <div class="meter-waarde" id="ufAdviesWaarde">0.0</div>
+      </div>
+    </div>
 
-      <div class="panel-box druk-blok">
-        <div class="druk-titel">VEN<br><span style="font-size:12px;">mmHg</span></div>
-        <div class="druk-waarde" id="venWaarde">120</div>
-        <div class="schuif-baan">
-          <div class="schuif-indicator" id="venSchuif" style="top:65%;"></div>
-        </div>
-        <div class="druk-knoppen">
-          <button type="button" onclick="pasDrukAan('ven', -10)">-</button>
-          <button type="button" onclick="pasDrukAan('ven', 10)">+</button>
+    <div class="panel-box klok-gebied">
+      <div class="klok-ring" id="klokRing">
+        <span class="klok-cijfer c-12">12</span>
+        <span class="klok-cijfer c-3">3</span>
+        <span class="klok-cijfer c-6">6</span>
+        <span class="klok-cijfer c-9">9</span>
+        <div class="klok-binnen">
+          <div class="klok-tijd" id="klokTijd">1:20</div>
+          <div class="klok-label" id="nachtDatums">RES. TIME</div>
         </div>
       </div>
     </div>
 
-    <!-- Midden: Meters + Klok -->
-    <div class="midden-kolom">
-      <div class="top-meters">
-        <div class="meter-kaart">
-          <div class="meter-label">UF goal</div>
-          <div class="meter-sub">ml</div>
-          <div class="meter-waarde" id="ufGoalWaarde">3000</div>
-        </div>
-        <div class="meter-kaart">
-          <div class="meter-label">UF time</div>
-          <div class="meter-sub">h:min</div>
-          <div class="meter-waarde" id="ufTimeWaarde">1:20</div>
-        </div>
-        <div class="meter-kaart">
-          <div class="meter-label">UF timer</div>
-          <div class="meter-sub">I/O</div>
-          <div class="meter-waarde" id="ufTimerStatus" style="color:#40c057;cursor:pointer;" onclick="toggleTimer()">● AAN</div>
-        </div>
-        <div class="meter-kaart">
-          <div class="meter-label">UF advies</div>
-          <div class="meter-sub">L (pre-dry+0.3)</div>
-          <div class="meter-waarde" id="ufAdviesWaarde">0.0</div>
-        </div>
+    <div class="onder-meters">
+      <div class="meter-kaart">
+        <div class="meter-label">UF rate <span class="meter-sub">ml/h</span></div>
+        <div class="meter-waarde" id="ufRateWaarde">750</div>
       </div>
-
-      <div class="panel-box klok-gebied">
-        <div class="klok-ring" id="klokRing">
-          <span class="klok-cijfer c-12">12</span>
-          <span class="klok-cijfer c-3">3</span>
-          <span class="klok-cijfer c-6">6</span>
-          <span class="klok-cijfer c-9">9</span>
-          <div class="klok-binnen">
-            <div class="klok-tijd" id="klokTijd">1:20</div>
-            <div class="klok-label">RES. TIME</div>
-          </div>
-        </div>
+      <div class="meter-kaart">
+        <div class="meter-label">UF volume <span class="meter-sub">ml</span></div>
+        <div class="meter-waarde" id="ufVolumeWaarde">2000</div>
       </div>
-
-      <div class="onder-meters">
-        <div class="meter-kaart">
-          <div class="meter-label">UF rate <span class="meter-sub">ml/h</span></div>
-          <div class="meter-waarde" id="ufRateWaarde">750</div>
-        </div>
-        <div class="meter-kaart">
-          <div class="meter-label">UF volume <span class="meter-sub">ml</span></div>
-          <div class="meter-waarde" id="ufVolumeWaarde">2000</div>
-        </div>
-        <div class="meter-kaart uf-advies-kaart uf-groen" id="ufAdviesBadge">
-          UF ADVIES: GROEN
-        </div>
-      </div>
-    </div>
-
-    <!-- Rechts: Blood flow + Bld. system -->
-    <div class="rechts-kolom">
-      <div class="flow-kaart">
-        <div class="meter-sub" style="color:#fff;font-size:13px;font-weight:bold;">ml/min</div>
-        <div class="flow-waarde" id="bloodFlowWaarde">300</div>
-        <button type="button" class="stap-knop" onclick="pasFlow(20)">+</button>
-        <div style="font-size:13px;font-weight:bold;margin:4px 0;">Blood flow<br>Ø 8.0mm</div>
-        <button type="button" class="stap-knop" onclick="pasFlow(-20)">-</button>
-      </div>
-
-      <div class="panel-box" style="text-align:center;">
-        <div style="font-size:15px;font-weight:bold;">Bld. system</div>
-        <div style="font-size:12px;color:#b8e2ff;margin-top:4px;" id="nachtDatums">Start → Einde</div>
+      <div class="meter-kaart uf-advies-kaart uf-groen" id="ufAdviesBadge">
+        UF ADVIES: GROEN
       </div>
     </div>
   </div>
@@ -500,9 +351,6 @@
     };
 
     var state = {
-      art: -80,
-      ven: 120,
-      bloodFlow: 300,
       ufGoal: 3000,
       ufVolume: 2000,
       ufRate: 750,
@@ -516,17 +364,6 @@
       t.textContent = "✔ " + tekst;
       t.classList.add("toon");
       setTimeout(function() { t.classList.remove("toon"); }, 2600);
-    }
-
-    function pasDrukAan(type, delta) {
-      if (type === "art") state.art = Math.max(-300, Math.min(300, state.art + delta));
-      else state.ven = Math.max(-100, Math.min(500, state.ven + delta));
-      renderConsole();
-    }
-
-    function pasFlow(delta) {
-      state.bloodFlow = Math.max(0, Math.min(600, state.bloodFlow + delta));
-      renderConsole();
     }
 
     function toggleTimer() {
@@ -556,21 +393,13 @@
 
       var s = document.getElementById("startDatum").value;
       var e = document.getElementById("eindDatum").value;
-      document.getElementById("nachtDatums").textContent = (s || "-") + " → " + (e || "-");
+      document.getElementById("nachtDatums").textContent = (s || e) ? ((s || "-") + " → " + (e || "-")) : "RES. TIME";
     }
 
     function renderConsole() {
-      document.getElementById("artWaarde").textContent = state.art;
-      document.getElementById("venWaarde").textContent = state.ven;
-      document.getElementById("bloodFlowWaarde").textContent = state.bloodFlow;
       document.getElementById("ufGoalWaarde").textContent = state.ufGoal;
       document.getElementById("ufVolumeWaarde").textContent = state.ufVolume;
       document.getElementById("ufRateWaarde").textContent = state.ufRate;
-
-      var artPct = Math.max(5, Math.min(95, ((300 - state.art) / 600) * 100));
-      var venPct = Math.max(5, Math.min(95, ((500 - state.ven) / 600) * 100));
-      document.getElementById("artSchuif").style.top = artPct + "%";
-      document.getElementById("venSchuif").style.top = venPct + "%";
 
       var timerEl = document.getElementById("ufTimerStatus");
       timerEl.textContent = state.timerAan ? "● AAN" : "○ UIT";
