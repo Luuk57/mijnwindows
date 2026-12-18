@@ -491,7 +491,7 @@
         </div>
 
         <div>
-          <label for="pTeLang">Hoeveel te lang (Duur rit - 48m)</label>
+          <label for="pTeLang">Hoeveel te lang (48 min - Duur rit)</label>
           <input type="text" id="pTeLang" readonly>
         </div>
 
@@ -686,7 +686,7 @@
           </div>
 
           <div>
-            <label for="bTeLang">Hoeveel te lang (Duur rit - 48m)</label>
+            <label for="bTeLang">Hoeveel te lang (48 min - Duur rit)</label>
             <input type="text" id="bTeLang" readonly>
           </div>
 
@@ -895,7 +895,7 @@
 
       var duurRit = (duurMin !== null) ? formatMinutenUurMin(duurMin) : '';
 
-      // 2. Hoeveel te lang = Duur rit - 48 min (wanneer duur > 48 min, anders 00:00)
+      // 2. Hoeveel te lang = 48 min - Duur rit (wanneer duur > 48 min, anders 00:00)
       var hoeveelTeLang = '';
       if (duurMin !== null) {
         var extraLang = duurMin - 48;
@@ -905,7 +905,7 @@
       // 3. Hoeveel te laat = Start - (Afspraak + 15 min)
       var afspraakMin = parseDatumTijdNaarMinuten(afspraakVal, afspraakDatum || startDatum);
       var hoeveelTeLaat = '';
-      if (afspraakMin !== null && startMin !== null) {
+      if (startMin !== null && afspraakMin !== null) {
         var grensLaat = afspraakMin + 15;
         var teLaatMin = startMin - grensLaat;
         hoeveelTeLaat = formatMinutenUurMin(teLaatMin > 0 ? teLaatMin : 0);
