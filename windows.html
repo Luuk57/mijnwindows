@@ -37,10 +37,9 @@
       border: 1px dotted #ffffff;
     }
     .icoon-box {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       background: #c0c0c0;
-      color: #000080;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
@@ -48,9 +47,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      font-weight: bold;
-      text-shadow: none;
     }
     .venster {
       display: none;
@@ -150,14 +146,25 @@
 </head>
 <body>
   <div class="bureaublad">
-    <button type="button" id="icoonLWagt" class="icoon" onclick="openVervoer()">
-      <span class="icoon-box">LW</span>
-      <span>L. Wagt</span>
+    <button type="button" id="icoonVervoer" class="icoon" onclick="openVervoer()">
+      <span class="icoon-box" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="18" width="36" height="14" rx="3" fill="#000080" stroke="#000000" stroke-width="2.5"/>
+          <path d="M12 18L16 10H32L36 18H12Z" fill="#1084d0" stroke="#000000" stroke-width="2.5"/>
+          <rect x="17" y="12.5" width="5.5" height="4.5" fill="#ffffff"/>
+          <rect x="25.5" y="12.5" width="5.5" height="4.5" fill="#ffffff"/>
+          <circle cx="14.5" cy="33" r="5" fill="#333333" stroke="#000000" stroke-width="2.5"/>
+          <circle cx="33.5" cy="33" r="5" fill="#333333" stroke="#000000" stroke-width="2.5"/>
+          <circle cx="14.5" cy="33" r="1.8" fill="#c0c0c0"/>
+          <circle cx="33.5" cy="33" r="1.8" fill="#c0c0c0"/>
+        </svg>
+      </span>
+      <span>Vervoer</span>
     </button>
 
     <div id="vervoerVenster" class="venster">
       <div class="venster-balk">
-        <span>L. Wagt — vervoer.html</span>
+        <span>Vervoer — vervoer.html</span>
         <div class="venster-knoppen">
           <button type="button" class="win-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
           <a class="win-btn" href="vervoer.html">Volledig openen</a>
@@ -170,7 +177,7 @@
 
   <div class="taakbalk">
     <a class="start-btn" href="index.html">Start</a>
-    <div id="taakItem" class="taak-item" style="display:none;">L. Wagt — Vervoer</div>
+    <div id="taakItem" class="taak-item" style="display:none;">Vervoer</div>
     <div class="taak-rechts">
       <button type="button" class="start-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
       <button type="button" class="start-btn" onclick="wisselVolledigBeeld()">⛶ Volledig beeld</button>
@@ -206,13 +213,13 @@
         frame.setAttribute('src', 'vervoer.html?r=' + Date.now());
       }
       document.getElementById('vervoerVenster').classList.add('open');
-      document.getElementById('icoonLWagt').classList.add('geselecteerd');
+      document.getElementById('icoonVervoer').classList.add('geselecteerd');
       document.getElementById('taakItem').style.display = 'inline-block';
     }
 
     function sluitVervoer() {
       document.getElementById('vervoerVenster').classList.remove('open');
-      document.getElementById('icoonLWagt').classList.remove('geselecteerd');
+      document.getElementById('icoonVervoer').classList.remove('geselecteerd');
       document.getElementById('taakItem').style.display = 'none';
     }
 
