@@ -2,83 +2,96 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>L. Wagt — Start</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vervoer — Kies apparaat</title>
   <style>
-    * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
-      background: #008080;
+      background-color: #008080;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
     }
-    .venster {
+
+    .win-venster {
       width: 100%;
-      max-width: 520px;
-      background: #c0c0c0;
+      max-width: 480px;
+      background-color: #c0c0c0;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      box-shadow: 3px 3px 0 #000000;
+      box-shadow: 2px 2px 0px #000000;
+      padding: 3px;
     }
-    .titel {
+
+    .win-titel {
       background: linear-gradient(90deg, #000080, #1084d0);
       color: #ffffff;
       padding: 7px 10px;
       font-weight: bold;
       font-size: 16px;
     }
-    .inhoud {
-      padding: 20px;
+
+    .win-body {
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .uitleg {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 0 0 16px 0;
+      color: #000000;
+    }
+
+    .keuze-lijst {
       display: grid;
+      grid-template-columns: 1fr;
       gap: 14px;
     }
-    .keuze-btn {
+
+    .win-btn {
       display: block;
-      text-decoration: none;
-      background: #c0c0c0;
+      width: 100%;
+      padding: 20px 14px;
+      background-color: #c0c0c0;
       color: #000000;
+      text-decoration: none;
+      font-size: 22px;
+      font-weight: bold;
       border-top: 3px solid #ffffff;
       border-left: 3px solid #ffffff;
       border-right: 3px solid #404040;
       border-bottom: 3px solid #404040;
-      padding: 22px 18px;
-      text-align: center;
-      font-size: 24px;
-      font-weight: bold;
+      box-shadow: 2px 2px 0px #000000;
     }
-    .keuze-btn:active {
+
+    .win-btn:active {
       border-top: 3px solid #404040;
       border-left: 3px solid #404040;
       border-right: 3px solid #ffffff;
       border-bottom: 3px solid #ffffff;
-      background: #dfdfdf;
-    }
-    .sub {
-      display: block;
-      font-size: 14px;
-      font-weight: normal;
-      margin-top: 6px;
-      color: #222222;
+      background-color: #dfdfdf;
     }
   </style>
 </head>
 <body>
-  <div class="venster">
-    <div class="titel">L. Wagt — Kies apparaat</div>
-    <div class="inhoud">
-      <a class="keuze-btn" href="telefoon.html">
-        Telefoon
-        <span class="sub">Aparte mobiele weergave</span>
-      </a>
-      <a class="keuze-btn" href="windows.html">
-        Tablet
-        <span class="sub">Windows-schil met L. Wagt icoon</span>
-      </a>
+  <div class="win-venster">
+    <div class="win-titel">L. Wagt Systems — Vervoer</div>
+    <div class="win-body">
+      <p class="uitleg">Kies uw scherm:</p>
+      <div class="keuze-lijst">
+        <a class="win-btn" href="telefoon.html">📱 Telefoon</a>
+        <a class="win-btn" href="vervoer.html">💻 Tablet / PC</a>
+      </div>
     </div>
   </div>
 </body>
