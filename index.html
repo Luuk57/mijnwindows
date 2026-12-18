@@ -2,762 +2,84 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>L. Wagt OS — Windows Schil (mijnwindows)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L. Wagt — Start</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
-    }
-
-    html, body {
+    * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+    body {
       margin: 0;
-      padding: 0;
-      height: 100%;
-      background-color: #181818;
-      color: #000000;
-      overflow: hidden;
-    }
-
-    .monitor-frame {
-      height: 100vh;
-      padding: 10px;
-      background: #222222;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .screen-bezel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      border: 4px solid #3a3a3a;
-      border-radius: 6px;
-      overflow: hidden;
-      box-shadow: 0 0 0 2px #000000, inset 0 0 12px rgba(0, 0, 0, 0.55);
-      background-color: #008080;
-      position: relative;
-    }
-
-    body.fullscreen-mode .monitor-frame {
-      padding: 0;
+      min-height: 100vh;
       background: #008080;
-    }
-
-    body.fullscreen-mode .screen-bezel {
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    .desktop {
-      position: relative;
-      flex: 1;
-      padding: 10px;
-      background-color: #008080;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .desktop-icons {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 8px;
-      flex-shrink: 0;
-    }
-
-    .desktop-icon {
-      width: 84px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      color: #ffffff;
-      font-size: 12px;
-      cursor: pointer;
-      padding: 4px;
-      border: 1px dotted transparent;
-      user-select: none;
-    }
-
-    .desktop-icon:hover {
-      background-color: rgba(0, 0, 128, 0.45);
-      border: 1px dotted #ffffff;
-    }
-
-    .icon-box {
-      width: 34px;
-      height: 30px;
-      background-color: #c0c0c0;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      box-shadow: 1px 1px 0px #000000;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
-      margin-bottom: 4px;
-      color: #000000;
+      padding: 18px;
     }
-
-    .icon-label {
-      text-shadow: 1px 1px 1px #000000;
-      line-height: 1.2;
-      font-weight: bold;
-    }
-
-    .window {
+    .venster {
       width: 100%;
-      flex: 1;
-      min-height: 0;
-      margin: 0 auto;
-      background-color: #c0c0c0;
+      max-width: 520px;
+      background: #c0c0c0;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      box-shadow: 2px 2px 0px #000000;
-      padding: 2px;
-      display: flex;
-      flex-direction: column;
+      box-shadow: 3px 3px 0 #000000;
     }
-
-    .window.closed,
-    .window.minimized {
-      display: none;
-    }
-
-    .title-bar {
+    .titel {
       background: linear-gradient(90deg, #000080, #1084d0);
       color: #ffffff;
-      padding: 5px 7px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 7px 10px;
       font-weight: bold;
-      font-size: 13px;
-      user-select: none;
-      flex-shrink: 0;
+      font-size: 16px;
     }
-
-    .title-bar-controls {
-      display: flex;
-      gap: 3px;
+    .inhoud {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
     }
-
-    .win-ctrl {
-      width: 20px;
-      height: 18px;
-      background: #c0c0c0;
-      color: #000000;
-      border-top: 1px solid #ffffff;
-      border-left: 1px solid #ffffff;
-      border-right: 1px solid #404040;
-      border-bottom: 1px solid #404040;
-      font-size: 11px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .window-body {
-      padding: 4px;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .module-frame {
-      width: 100%;
-      height: 100%;
-      flex: 1;
-      border: none;
-      background: #c0c0c0;
-    }
-
-    fieldset {
-      border-top: 2px solid #808080;
-      border-left: 2px solid #808080;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      padding: 10px;
-      margin: 0 0 10px 0;
-    }
-
-    legend {
-      font-size: 12px;
-      font-weight: bold;
-      padding: 0 6px;
-    }
-
-    label {
+    .keuze-btn {
       display: block;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 4px;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 7px 8px;
-      font-size: 13px;
-      background-color: #ffffff;
-      color: #000000;
-      border-top: 2px solid #808080;
-      border-left: 2px solid #808080;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      box-shadow: inset 1px 1px 0px #000000;
-      border-radius: 0;
-      outline: none;
-    }
-
-    .btn {
-      background-color: #c0c0c0;
-      color: #000000;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      box-shadow: 1px 1px 0px #000000;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      border-radius: 0;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn:active,
-    .btn.pressed {
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      box-shadow: inset 1px 1px 0px #000000;
-      background-color: #dfdfdf;
-    }
-
-    .btn-groen {
-      background-color: #008000;
-      color: #ffffff;
-    }
-
-    .fs-btn.active {
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      box-shadow: inset 1px 1px 0px #000000;
-      background-color: #000080;
-      color: #ffffff;
-    }
-
-    .start-menu {
-      display: none;
-      position: absolute;
-      left: 4px;
-      bottom: 40px;
-      width: 245px;
-      background-color: #c0c0c0;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      box-shadow: 2px 2px 0px #000000;
-      z-index: 500;
-      padding: 2px;
-    }
-
-    .start-menu.open {
-      display: flex;
-    }
-
-    .start-banner {
-      width: 28px;
-      background: linear-gradient(180deg, #000080, #1084d0);
-      color: #ffffff;
-      font-weight: bold;
-      font-size: 13px;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 2px;
-      letter-spacing: 2px;
-      user-select: none;
-    }
-
-    .start-items {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 2px;
-    }
-
-    .start-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: bold;
-      color: #000000;
-      background: transparent;
-      border: none;
-      text-align: left;
-      cursor: pointer;
-      width: 100%;
-    }
-
-    .start-item:hover {
-      background-color: #000080;
-      color: #ffffff;
-    }
-
-    .start-sep {
-      height: 1px;
-      background-color: #808080;
-      border-bottom: 1px solid #ffffff;
-      margin: 3px 4px;
-    }
-
-    .taskbar {
-      height: 38px;
-      background-color: #c0c0c0;
-      border-top: 2px solid #ffffff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 2px 6px;
-      gap: 6px;
-      z-index: 400;
-      flex-shrink: 0;
-    }
-
-    .taskbar-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-    }
-
-    .taskbar-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .task-item {
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: bold;
-      background: #dfdfdf;
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-block;
-    }
-
-    .task-item.hidden {
-      display: none;
-    }
-
-    .task-item.minimized-tab {
+      text-decoration: none;
       background: #c0c0c0;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-    }
-
-    .tray {
-      padding: 4px 10px;
-      font-size: 12px;
-      border-top: 1px solid #808080;
-      border-left: 1px solid #808080;
-      border-right: 1px solid #ffffff;
-      border-bottom: 1px solid #ffffff;
-      white-space: nowrap;
+      color: #000000;
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #404040;
+      border-bottom: 3px solid #404040;
+      padding: 22px 18px;
+      text-align: center;
+      font-size: 24px;
       font-weight: bold;
     }
-
-    .status-strip {
-      margin-top: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
+    .keuze-btn:active {
+      border-top: 3px solid #404040;
+      border-left: 3px solid #404040;
+      border-right: 3px solid #ffffff;
+      border-bottom: 3px solid #ffffff;
       background: #dfdfdf;
-      border-top: 1px solid #808080;
-      border-left: 1px solid #808080;
-      border-right: 1px solid #ffffff;
-      border-bottom: 1px solid #ffffff;
+    }
+    .sub {
+      display: block;
+      font-size: 14px;
+      font-weight: normal;
+      margin-top: 6px;
+      color: #222222;
     }
   </style>
 </head>
 <body>
-
-  <div class="monitor-frame" id="monitorFrame">
-    <div class="screen-bezel">
-
-      <div class="desktop" id="desktop" onclick="sluitStartMenuBijKlikBuiten(event)">
-
-        <!-- Bureaublad-iconen -->
-        <div class="desktop-icons">
-          <div class="desktop-icon" onclick="openVenster('vensterVervoer', 'taskVervoer')">
-            <div class="icon-box">🚐</div>
-            <div class="icon-label">Vervoer</div>
-          </div>
-
-          <div class="desktop-icon" onclick="openVenster('vensterFirebase', 'taskFirebase')">
-            <div class="icon-box">🔥</div>
-            <div class="icon-label">Firebase</div>
-          </div>
-        </div>
-
-        <!-- 1 groot venster: Vervoer (met tab 1 Overzicht en tab 2 Planning in vervoer.html) -->
-        <div id="vensterVervoer" class="window">
-          <div class="title-bar">
-            <div>Vervoer.exe — Overzicht &amp; Planning</div>
-            <div class="title-bar-controls">
-              <button type="button" class="win-ctrl" onclick="verkleinNaarTaakbalk('vensterVervoer', 'taskVervoer')">_</button>
-              <button type="button" class="win-ctrl" onclick="sluitVenster('vensterVervoer', 'taskVervoer')">×</button>
-            </div>
-          </div>
-          <div class="window-body">
-            <iframe id="frameVervoer" class="module-frame" src="vervoer.html" title="Vervoer"></iframe>
-          </div>
-        </div>
-
-        <!-- Venster: Firebase-configuratie -->
-        <div id="vensterFirebase" class="window closed">
-          <div class="title-bar">
-            <div>Firebase.exe — mijnwindows Realtime Database (europe-west1)</div>
-            <div class="title-bar-controls">
-              <button type="button" class="win-ctrl" onclick="verkleinNaarTaakbalk('vensterFirebase', 'taskFirebase')">_</button>
-              <button type="button" class="win-ctrl" onclick="sluitVenster('vensterFirebase', 'taskFirebase')">×</button>
-            </div>
-          </div>
-          <div class="window-body">
-            <fieldset>
-              <legend>Firebase-configuratie (gedeeld voor alle modules)</legend>
-              <label for="cfgApiKey">apiKey</label>
-              <input type="text" id="cfgApiKey">
-
-              <label for="cfgAuthDomain" style="margin-top:6px;">authDomain</label>
-              <input type="text" id="cfgAuthDomain">
-
-              <label for="cfgDatabaseUrl" style="margin-top:6px;">databaseURL</label>
-              <input type="text" id="cfgDatabaseUrl">
-
-              <label for="cfgProjectId" style="margin-top:6px;">projectId</label>
-              <input type="text" id="cfgProjectId">
-
-              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-                <button type="button" class="btn btn-groen" onclick="slaConfigEnHerlaadModules()">💾 Opslaan &amp; modules herladen</button>
-                <button type="button" class="btn" onclick="herstelStandaardConfig()">Herstel mijnwindows</button>
-              </div>
-            </fieldset>
-            <div class="status-strip" id="schilStatus">Schil gereed.</div>
-          </div>
-        </div>
-
-        <!-- Werkend Startmenu -->
-        <div id="startMenu" class="start-menu" onclick="event.stopPropagation()">
-          <div class="start-banner">L. WAGT OS</div>
-          <div class="start-items">
-            <button type="button" class="start-item" onclick="startMenuActie(function(){ openVenster('vensterVervoer', 'taskVervoer'); })">
-              <span>🚐</span><span>Vervoer (Overzicht &amp; Planning)</span>
-            </button>
-            <button type="button" class="start-item" onclick="startMenuActie(function(){ openVenster('vensterFirebase', 'taskFirebase'); })">
-              <span>🔥</span><span>Firebase-instellingen</span>
-            </button>
-            <div class="start-sep"></div>
-            <button type="button" class="start-item" onclick="startMenuActie(function(){ wisselVolledigBeeld(); })">
-              <span>⛶</span><span>Volledig beeld aan/uit</span>
-            </button>
-            <button type="button" class="start-item" onclick="startMenuActie(function(){ verversSchil(); })">
-              <span>↻</span><span>Refresh</span>
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Taakbalk -->
-      <div class="taskbar">
-        <div class="taskbar-left">
-          <button type="button" id="startBtn" class="btn" onclick="wisselStartMenu(event)">⊞ Start</button>
-          <div id="taskVervoer" class="task-item" onclick="klikTaakbalk('vensterVervoer', 'taskVervoer')">🚐 Vervoer</div>
-          <div id="taskFirebase" class="task-item hidden" onclick="klikTaakbalk('vensterFirebase', 'taskFirebase')">🔥 Firebase</div>
-        </div>
-
-        <div class="taskbar-right">
-          <button type="button" id="refreshBtn" class="btn" onclick="verversSchil()">↻ Refresh</button>
-          <button type="button" id="fsBtn" class="btn fs-btn" onclick="wisselVolledigBeeld()">⛶ Volledig beeld</button>
-          <div class="tray" id="klok">--:--</div>
-        </div>
-      </div>
-
+  <div class="venster">
+    <div class="titel">L. Wagt — Kies apparaat</div>
+    <div class="inhoud">
+      <a class="keuze-btn" href="telefoon.html">
+        Telefoon
+        <span class="sub">Aparte mobiele weergave</span>
+      </a>
+      <a class="keuze-btn" href="windows.html">
+        Tablet
+        <span class="sub">Windows-schil met L. Wagt icoon</span>
+      </a>
     </div>
   </div>
-
-  <script>
-    var STANDAARD_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
-      authDomain: "mijnwindows.firebaseapp.com",
-      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "mijnwindows",
-      storageBucket: "mijnwindows.firebasestorage.app",
-      messagingSenderId: "252947278224",
-      appId: "1:252947278224:web:94931928686134337bab15"
-    };
-
-    var CFG_STORAGE_KEY = "lwagt_firebase_cfg_mijnwindows_eu_v1";
-    var wasVolledigBeeldBijRefresh = false;
-
-    function getActieveConfig() {
-      var opgeslagen = null;
-      try {
-        var raw = localStorage.getItem(CFG_STORAGE_KEY);
-        if (raw) opgeslagen = JSON.parse(raw);
-      } catch (e) {}
-
-      var bron = (opgeslagen && opgeslagen.apiKey) ? opgeslagen : STANDAARD_FIREBASE_CONFIG;
-      return {
-        apiKey: (bron.apiKey || STANDAARD_FIREBASE_CONFIG.apiKey).trim(),
-        authDomain: (bron.authDomain || STANDAARD_FIREBASE_CONFIG.authDomain).trim(),
-        databaseURL: (bron.databaseURL || STANDAARD_FIREBASE_CONFIG.databaseURL).trim(),
-        projectId: (bron.projectId || STANDAARD_FIREBASE_CONFIG.projectId).trim(),
-        storageBucket: (bron.storageBucket || STANDAARD_FIREBASE_CONFIG.storageBucket).trim(),
-        messagingSenderId: (bron.messagingSenderId || STANDAARD_FIREBASE_CONFIG.messagingSenderId).trim(),
-        appId: (bron.appId || STANDAARD_FIREBASE_CONFIG.appId).trim()
-      };
-    }
-
-    function vulConfigVelden() {
-      var cfg = getActieveConfig();
-      document.getElementById('cfgApiKey').value = cfg.apiKey || '';
-      document.getElementById('cfgAuthDomain').value = cfg.authDomain || '';
-      document.getElementById('cfgDatabaseUrl').value = cfg.databaseURL || '';
-      document.getElementById('cfgProjectId').value = cfg.projectId || '';
-    }
-
-    function slaConfigEnHerlaadModules() {
-      var huidige = getActieveConfig();
-      var cfg = {
-        apiKey: document.getElementById('cfgApiKey').value.trim(),
-        authDomain: document.getElementById('cfgAuthDomain').value.trim(),
-        databaseURL: document.getElementById('cfgDatabaseUrl').value.trim(),
-        projectId: document.getElementById('cfgProjectId').value.trim(),
-        storageBucket: huidige.storageBucket,
-        messagingSenderId: huidige.messagingSenderId,
-        appId: huidige.appId
-      };
-      try {
-        localStorage.setItem(CFG_STORAGE_KEY, JSON.stringify(cfg));
-      } catch (e) {}
-
-      herlaadModules();
-      document.getElementById('schilStatus').textContent = 'Configuratie opgeslagen en modules herladen.';
-    }
-
-    function herstelStandaardConfig() {
-      try {
-        localStorage.removeItem(CFG_STORAGE_KEY);
-      } catch (e) {}
-      vulConfigVelden();
-      herlaadModules();
-      document.getElementById('schilStatus').textContent = 'Standaard mijnwindows-configuratie hersteld.';
-    }
-
-    function herlaadModules() {
-      var frame = document.getElementById('frameVervoer');
-      if (frame) {
-        frame.src = 'vervoer.html?t=' + Date.now();
-      }
-    }
-
-    function wisselStartMenu(ev) {
-      if (ev) ev.stopPropagation();
-      var menu = document.getElementById('startMenu');
-      var btn = document.getElementById('startBtn');
-      var gaatOpen = !menu.classList.contains('open');
-      if (gaatOpen) {
-        menu.classList.add('open');
-        btn.classList.add('pressed');
-      } else {
-        menu.classList.remove('open');
-        btn.classList.remove('pressed');
-      }
-    }
-
-    function sluitStartMenu() {
-      var menu = document.getElementById('startMenu');
-      var btn = document.getElementById('startBtn');
-      if (menu) menu.classList.remove('open');
-      if (btn) btn.classList.remove('pressed');
-    }
-
-    function sluitStartMenuBijKlikBuiten() {
-      var menu = document.getElementById('startMenu');
-      if (menu && menu.classList.contains('open')) {
-        sluitStartMenu();
-      }
-    }
-
-    function startMenuActie(fn) {
-      sluitStartMenu();
-      if (typeof fn === 'function') fn();
-    }
-
-    function openVenster(winId, taskId) {
-      var win = document.getElementById(winId);
-      var task = document.getElementById(taskId);
-      if (win) {
-        win.classList.remove('closed');
-        win.classList.remove('minimized');
-      }
-      if (task) {
-        task.classList.remove('hidden');
-        task.classList.remove('minimized-tab');
-      }
-    }
-
-    function verkleinNaarTaakbalk(winId, taskId) {
-      var win = document.getElementById(winId);
-      var task = document.getElementById(taskId);
-      if (win) win.classList.add('minimized');
-      if (task) {
-        task.classList.remove('hidden');
-        task.classList.add('minimized-tab');
-      }
-    }
-
-    function sluitVenster(winId, taskId) {
-      var win = document.getElementById(winId);
-      var task = document.getElementById(taskId);
-      if (win) {
-        win.classList.add('closed');
-        win.classList.remove('minimized');
-      }
-      if (task) {
-        task.classList.add('hidden');
-        task.classList.remove('minimized-tab');
-      }
-    }
-
-    function klikTaakbalk(winId, taskId) {
-      sluitStartMenu();
-      var win = document.getElementById(winId);
-      var task = document.getElementById(taskId);
-      if (!win) return;
-      if (win.classList.contains('closed')) {
-        openVenster(winId, taskId);
-      } else if (win.classList.contains('minimized')) {
-        win.classList.remove('minimized');
-        if (task) task.classList.remove('minimized-tab');
-      } else {
-        verkleinNaarTaakbalk(winId, taskId);
-      }
-    }
-
-    function isVolledigBeeldActief() {
-      return !!(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.body.classList.contains('fullscreen-mode')
-      );
-    }
-
-    function werkVolledigBeeldKnopBij() {
-      var btn = document.getElementById('fsBtn');
-      if (!btn) return;
-      if (isVolledigBeeldActief()) {
-        btn.classList.add('active');
-        btn.textContent = '🗗 Normaal beeld';
-      } else {
-        btn.classList.remove('active');
-        btn.textContent = '⛶ Volledig beeld';
-      }
-    }
-
-    function activeerVolledigBeeld() {
-      var docEl = document.documentElement;
-      document.body.classList.add('fullscreen-mode');
-      var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
-        try {
-          var p = req.call(docEl);
-          if (p && typeof p.catch === 'function') p.catch(function() {});
-        } catch (e) {}
-      }
-      werkVolledigBeeldKnopBij();
-    }
-
-    function deactiveerVolledigBeeld() {
-      document.body.classList.remove('fullscreen-mode');
-      var exit = document.exitFullscreen || document.webkitExitFullscreen;
-      if (exit && (document.fullscreenElement || document.webkitFullscreenElement)) {
-        try {
-          var p2 = exit.call(document);
-          if (p2 && typeof p2.catch === 'function') p2.catch(function() {});
-        } catch (e) {}
-      }
-      werkVolledigBeeldKnopBij();
-    }
-
-    function wisselVolledigBeeld() {
-      if (!isVolledigBeeldActief()) activeerVolledigBeeld();
-      else deactiveerVolledigBeeld();
-    }
-
-    function verversSchil() {
-      sluitStartMenu();
-      wasVolledigBeeldBijRefresh = isVolledigBeeldActief();
-      if (wasVolledigBeeldBijRefresh) activeerVolledigBeeld();
-
-      updateKlok();
-      herlaadModules();
-    }
-
-    document.addEventListener('fullscreenchange', function() {
-      if (!document.fullscreenElement && !wasVolledigBeeldBijRefresh) {
-        document.body.classList.remove('fullscreen-mode');
-      }
-      if (wasVolledigBeeldBijRefresh && !document.fullscreenElement) {
-        document.body.classList.add('fullscreen-mode');
-      }
-      werkVolledigBeeldKnopBij();
-    });
-
-    function updateKlok() {
-      var nu = new Date();
-      var u = String(nu.getHours()).padStart(2, '0');
-      var m = String(nu.getMinutes()).padStart(2, '0');
-      var el = document.getElementById('klok');
-      if (el) el.textContent = u + ':' + m;
-    }
-
-    setInterval(updateKlok, 10000);
-    updateKlok();
-    vulConfigVelden();
-  </script>
 </body>
 </html>
