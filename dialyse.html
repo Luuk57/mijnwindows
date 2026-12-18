@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dialyse — Console</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      background: #0d1f33;
+      color: #ffffff;
+    }
+
+    .top-balk {
+      max-width: 1120px;
+      margin: 0 auto 10px auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-nav {
+      background: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 8px 14px;
+      font-size: 15px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-nav.groen {
+      background: #1e8e3e;
+      color: #ffffff;
+    }
+
+    .console-frame {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #2d79b8 0%, #1d5d96 100%);
+      border: 4px solid #7ec2f2;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 110px 1fr 185px;
+      gap: 12px;
+    }
+
+    .panel-box {
+      background: rgba(12, 46, 80, 0.55);
+      border: 2px solid #7ec2f2;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45);
+      padding: 8px;
+    }
+
+    /* Linkerkolom: ART en VEN schalen */
+    .links-kolom {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .druk-blok {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px;
+    }
+
+    .druk-titel {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .druk-waarde {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffe600;
+      margin: 4px 0;
+    }
+
+    .schuif-baan {
+      position: relative;
+      width: 24px;
+      height: 150px;
+      background: #09223b;
+      border: 2px solid #7ec2f2;
+      margin: 6px 0;
+    }
+
+    .schuif-indicator {
+      position: absolute;
+      left: -6px;
+      width: 34px;
+      height: 12px;
+      background: #ffe600;
+      border: 2px solid #2b8a3e;
+      transform: translateY(-50%);
+    }
+
+    .druk-knoppen {
+      display: flex;
+      gap: 4px;
+    }
+
+    .druk-knoppen button {
+      width: 36px;
+      height: 34px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #c0c0c0;
+      color: #000;
+      border: 2px solid #fff;
+    }
+
+    /* Midden: Bovenbalken + Klok + UF-waarden */
+    .midden-kolom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-meters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .meter-kaart {
+      background: rgba(10, 40, 70, 0.72);
+      border: 2px solid #7ec2f2;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .meter-label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #d8efff;
+    }
+
+    .meter-sub {
+      font-size: 11px;
+      color: #9ed4ff;
+    }
+
+    .meter-waarde {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffe600;
+      margin-top: 2px;
+    }
+
+    .klok-gebied {
+      flex: 1;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 12px;
+    }
+
+    .klok-ring {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #ffe600 0deg var(--geel-deg, 55deg),
+        #2fb344 var(--geel-deg, 55deg) var(--groen-deg, 240deg),
+        rgba(12, 46, 80, 0.85) var(--groen-deg, 240deg) 360deg
+      );
+      border: 6px solid #7ec2f2;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .klok-binnen {
+      width: 175px;
+      height: 175px;
+      border-radius: 50%;
+      background: #1b5a91;
+      border: 4px solid #7ec2f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .klok-tijd {
+      font-size: 36px;
+      font-weight: 900;
+      color: #ffe600;
+    }
+
+    .klok-label {
+      font-size: 13px;
+      color: #d8efff;
+      font-weight: bold;
+    }
+
+    .klok-cijfer {
+      position: absolute;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .c-12 { top: 8px; left: 50%; transform: translateX(-50%); }
+    .c-3  { right: 12px; top: 50%; transform: translateY(-50%); }
+    .c-6  { bottom: 8px; left: 50%; transform: translateX(-50%); }
+    .c-9  { left: 12px; top: 50%; transform: translateY(-50%); }
+
+    .onder-meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 8px;
+    }
+
+    /* Rechterkolom: Blood flow + Bld. system + UF-advies */
+    .rechts-kolom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flow-kaart {
+      background: #1fa39c;
+      border: 2px solid #9df5ef;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .flow-waarde {
+      font-size: 34px;
+      font-weight: 900;
+      color: #ffe600;
+      line-height: 1.05;
+    }
+
+    .stap-knop {
+      width: 100%;
+      height: 54px;
+      font-size: 30px;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(180deg, #6894c4, #284c73);
+      color: #ffffff;
+      border: 2px solid #d8ecff;
+      margin: 6px 0;
+    }
+
+    .stap-knop:active {
+      background: #1a3552;
+    }
+
+    .uf-advies-kaart {
+      padding: 10px;
+      border: 2px solid #ffffff;
+      text-align: center;
+      font-weight: 900;
+    }
+    .uf-groen { background: #1e8e3e; color: #fff; }
+    .uf-oranje { background: #e67700; color: #fff; }
+    .uf-rood { background: #c92a2a; color: #fff; }
+
+    /* Invoerstrook voor gewicht & nachtdialyse */
+    .invoer-balk {
+      max-width: 1120px;
+      margin: 12px auto 0 auto;
+      background: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .invoer-balk label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .invoer-balk input {
+      width: 100%;
+      padding: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      border: 2px solid #404040;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: #1e8e3e;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      padding: 12px 20px;
+      font-size: 17px;
+      font-weight: bold;
+      display: none;
+      z-index: 999;
+    }
+    .toast.toon { display: block; }
+
+    @media (max-width: 900px) {
+      .console-frame {
+        grid-template-columns: 1fr;
+      }
+      .links-kolom {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+      }
+      .top-meters, .onder-meters, .invoer-balk {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-balk">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn-nav" href="windows.html">← Windows-schil</a>
+      <a class="btn-nav" href="vervoer.html">Vervoer</a>
+      <a class="btn-nav" href="index.html">Start</a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="btn-nav groen" onclick="slaDialyseOp()">💾 Opslaan</button>
+      <span id="statusTekst" style="font-size:14px;font-weight:bold;">Nachtdialyse klaar</span>
+    </div>
+  </div>
+
+  <div class="console-frame">
+    <!-- Links: ART & VEN -->
+    <div class="links-kolom">
+      <div class="panel-box druk-blok">
+        <div class="druk-titel">ART<br><span style="font-size:12px;">mmHg</span></div>
+        <div class="druk-waarde" id="artWaarde">-80</div>
+        <div class="schuif-baan">
+          <div class="schuif-indicator" id="artSchuif" style="top:55%;"></div>
+        </div>
+        <div class="druk-knoppen">
+          <button type="button" onclick="pasDrukAan('art', -10)">-</button>
+          <button type="button" onclick="pasDrukAan('art', 10)">+</button>
+        </div>
+      </div>
+
+      <div class="panel-box druk-blok">
+        <div class="druk-titel">VEN<br><span style="font-size:12px;">mmHg</span></div>
+        <div class="druk-waarde" id="venWaarde">120</div>
+        <div class="schuif-baan">
+          <div class="schuif-indicator" id="venSchuif" style="top:65%;"></div>
+        </div>
+        <div class="druk-knoppen">
+          <button type="button" onclick="pasDrukAan('ven', -10)">-</button>
+          <button type="button" onclick="pasDrukAan('ven', 10)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Midden: Meters + Klok -->
+    <div class="midden-kolom">
+      <div class="top-meters">
+        <div class="meter-kaart">
+          <div class="meter-label">UF goal</div>
+          <div class="meter-sub">ml</div>
+          <div class="meter-waarde" id="ufGoalWaarde">3000</div>
+        </div>
+        <div class="meter-kaart">
+          <div class="meter-label">UF time</div>
+          <div class="meter-sub">h:min</div>
+          <div class="meter-waarde" id="ufTimeWaarde">1:20</div>
+        </div>
+        <div class="meter-kaart">
+          <div class="meter-label">UF timer</div>
+          <div class="meter-sub">I/O</div>
+          <div class="meter-waarde" id="ufTimerStatus" style="color:#40c057;cursor:pointer;" onclick="toggleTimer()">● AAN</div>
+        </div>
+        <div class="meter-kaart">
+          <div class="meter-label">UF advies</div>
+          <div class="meter-sub">L (pre-dry+0.3)</div>
+          <div class="meter-waarde" id="ufAdviesWaarde">0.0</div>
+        </div>
+      </div>
+
+      <div class="panel-box klok-gebied">
+        <div class="klok-ring" id="klokRing">
+          <span class="klok-cijfer c-12">12</span>
+          <span class="klok-cijfer c-3">3</span>
+          <span class="klok-cijfer c-6">6</span>
+          <span class="klok-cijfer c-9">9</span>
+          <div class="klok-binnen">
+            <div class="klok-tijd" id="klokTijd">1:20</div>
+            <div class="klok-label">RES. TIME</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="onder-meters">
+        <div class="meter-kaart">
+          <div class="meter-label">UF rate <span class="meter-sub">ml/h</span></div>
+          <div class="meter-waarde" id="ufRateWaarde">750</div>
+        </div>
+        <div class="meter-kaart">
+          <div class="meter-label">UF volume <span class="meter-sub">ml</span></div>
+          <div class="meter-waarde" id="ufVolumeWaarde">2000</div>
+        </div>
+        <div class="meter-kaart uf-advies-kaart uf-groen" id="ufAdviesBadge">
+          UF ADVIES: GROEN
+        </div>
+      </div>
+    </div>
+
+    <!-- Rechts: Blood flow + Bld. system -->
+    <div class="rechts-kolom">
+      <div class="flow-kaart">
+        <div class="meter-sub" style="color:#fff;font-size:13px;font-weight:bold;">ml/min</div>
+        <div class="flow-waarde" id="bloodFlowWaarde">300</div>
+        <button type="button" class="stap-knop" onclick="pasFlow(20)">+</button>
+        <div style="font-size:13px;font-weight:bold;margin:4px 0;">Blood flow<br>Ø 8.0mm</div>
+        <button type="button" class="stap-knop" onclick="pasFlow(-20)">-</button>
+      </div>
+
+      <div class="panel-box" style="text-align:center;">
+        <div style="font-size:15px;font-weight:bold;">Bld. system</div>
+        <div style="font-size:12px;color:#b8e2ff;margin-top:4px;" id="nachtDatums">Start → Einde</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invoer voor nachtdialyse en UF-berekening -->
+  <div class="invoer-balk">
+    <div>
+      <label for="preGewicht">Pre gewicht (kg)</label>
+      <input type="number" step="0.1" id="preGewicht" value="112.0" oninput="herberekenDialyse()">
+    </div>
+    <div>
+      <label for="dryGewicht">Drooggewicht (kg)</label>
+      <input type="number" step="0.1" id="dryGewicht" value="109.0" oninput="herberekenDialyse()">
+    </div>
+    <div>
+      <label for="startDatum">Startdatum (nacht)</label>
+      <input type="date" id="startDatum" onchange="herberekenDialyse()">
+    </div>
+    <div>
+      <label for="eindDatum">Einddatum (ochtend)</label>
+      <input type="date" id="eindDatum" onchange="herberekenDialyse()">
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    var STANDAARD_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+      authDomain: "mijnwindows.firebaseapp.com",
+      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mijnwindows",
+      storageBucket: "mijnwindows.firebasestorage.app",
+      messagingSenderId: "252947278224",
+      appId: "1:252947278224:web:94931928686134337bab15"
+    };
+
+    var state = {
+      art: -80,
+      ven: 120,
+      bloodFlow: 300,
+      ufGoal: 3000,
+      ufVolume: 2000,
+      ufRate: 750,
+      timerAan: true
+    };
+
+    var dialyseRef = null;
+
+    function toonToast(tekst) {
+      var t = document.getElementById("toast");
+      t.textContent = "✔ " + tekst;
+      t.classList.add("toon");
+      setTimeout(function() { t.classList.remove("toon"); }, 2600);
+    }
+
+    function pasDrukAan(type, delta) {
+      if (type === "art") state.art = Math.max(-300, Math.min(300, state.art + delta));
+      else state.ven = Math.max(-100, Math.min(500, state.ven + delta));
+      renderConsole();
+    }
+
+    function pasFlow(delta) {
+      state.bloodFlow = Math.max(0, Math.min(600, state.bloodFlow + delta));
+      renderConsole();
+    }
+
+    function toggleTimer() {
+      state.timerAan = !state.timerAan;
+      renderConsole();
+    }
+
+    function herberekenDialyse() {
+      var pre = parseFloat(document.getElementById("preGewicht").value) || 0;
+      var dry = parseFloat(document.getElementById("dryGewicht").value) || 109;
+      var advies = Math.max(0, (pre - dry) + 0.3);
+
+      document.getElementById("ufAdviesWaarde").textContent = advies.toFixed(1);
+
+      var badge = document.getElementById("ufAdviesBadge");
+      badge.className = "meter-kaart uf-advies-kaart ";
+      if (advies >= 4.5) {
+        badge.className += "uf-rood";
+        badge.textContent = "UF ADVIES: ROOD (>=4.5)";
+      } else if (advies >= 4.0) {
+        badge.className += "uf-oranje";
+        badge.textContent = "UF ADVIES: ORANJE (>=4.0)";
+      } else {
+        badge.className += "uf-groen";
+        badge.textContent = "UF ADVIES: GROEN (<4.0)";
+      }
+
+      var s = document.getElementById("startDatum").value;
+      var e = document.getElementById("eindDatum").value;
+      document.getElementById("nachtDatums").textContent = (s || "-") + " → " + (e || "-");
+    }
+
+    function renderConsole() {
+      document.getElementById("artWaarde").textContent = state.art;
+      document.getElementById("venWaarde").textContent = state.ven;
+      document.getElementById("bloodFlowWaarde").textContent = state.bloodFlow;
+      document.getElementById("ufGoalWaarde").textContent = state.ufGoal;
+      document.getElementById("ufVolumeWaarde").textContent = state.ufVolume;
+      document.getElementById("ufRateWaarde").textContent = state.ufRate;
+
+      var artPct = Math.max(5, Math.min(95, ((300 - state.art) / 600) * 100));
+      var venPct = Math.max(5, Math.min(95, ((500 - state.ven) / 600) * 100));
+      document.getElementById("artSchuif").style.top = artPct + "%";
+      document.getElementById("venSchuif").style.top = venPct + "%";
+
+      var timerEl = document.getElementById("ufTimerStatus");
+      timerEl.textContent = state.timerAan ? "● AAN" : "○ UIT";
+      timerEl.style.color = state.timerAan ? "#40c057" : "#ff6b6b";
+
+      var restMin = Math.max(0, Math.round(((state.ufGoal - state.ufVolume) / Math.max(1, state.ufRate)) * 60));
+      var uren = Math.floor(restMin / 60);
+      var min = restMin % 60;
+      var tijdStr = uren + ":" + String(min).padStart(2, "0");
+      document.getElementById("ufTimeWaarde").textContent = tijdStr;
+      document.getElementById("klokTijd").textContent = tijdStr;
+
+      var fractie = Math.max(0, Math.min(1, state.ufVolume / Math.max(1, state.ufGoal)));
+      var groenDeg = Math.round(fractie * 300);
+      var ring = document.getElementById("klokRing");
+      ring.style.setProperty("--geel-deg", "55deg");
+      ring.style.setProperty("--groen-deg", Math.max(55, groenDeg) + "deg");
+    }
+
+    function slaDialyseOp() {
+      var payload = Object.assign({}, state, {
+        preGewicht: parseFloat(document.getElementById("preGewicht").value) || 0,
+        dryGewicht: parseFloat(document.getElementById("dryGewicht").value) || 109,
+        startDatum: document.getElementById("startDatum").value,
+        eindDatum: document.getElementById("eindDatum").value,
+        bijgewerkt: new Date().toISOString()
+      });
+
+      try { localStorage.setItem("lwagt_dialyse_laatste_v1", JSON.stringify(payload)); } catch (e) {}
+
+      if (dialyseRef) {
+        dialyseRef.set(payload).then(function() {
+          toonToast("Dialyse opgeslagen in Firebase!");
+        }).catch(function() {
+          toonToast("Lokaal opgeslagen.");
+        });
+      } else {
+        toonToast("Lokaal opgeslagen.");
+      }
+    }
+
+    function init() {
+      var nu = new Date();
+      var morgen = new Date(nu.getTime() + 86400000);
+      document.getElementById("startDatum").value = nu.toISOString().slice(0, 10);
+      document.getElementById("eindDatum").value = morgen.toISOString().slice(0, 10);
+
+      try {
+        var raw = localStorage.getItem("lwagt_dialyse_laatste_v1");
+        if (raw) {
+          var saved = JSON.parse(raw);
+          Object.assign(state, saved);
+          if (saved.preGewicht !== undefined) document.getElementById("preGewicht").value = saved.preGewicht;
+          if (saved.dryGewicht !== undefined) document.getElementById("dryGewicht").value = saved.dryGewicht;
+          if (saved.startDatum) document.getElementById("startDatum").value = saved.startDatum;
+          if (saved.eindDatum) document.getElementById("eindDatum").value = saved.eindDatum;
+        }
+      } catch (e) {}
+
+      if (typeof firebase !== "undefined") {
+        try {
+          var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(STANDAARD_FIREBASE_CONFIG);
+          dialyseRef = firebase.database(app).ref("lwagt_os/dialyse/laatste");
+        } catch (e) {}
+      }
+
+      herberekenDialyse();
+      renderConsole();
+    }
+
+    init();
+  </script>
+</body>
+</html>
