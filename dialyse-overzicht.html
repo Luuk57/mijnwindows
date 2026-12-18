@@ -13,6 +13,7 @@
     .btn-nav.groen { background: #1e8e3e; color: #ffffff; }
     .btn-nav.blauw { background: #1971c2; color: #ffffff; }
     .btn-nav.geel  { background: #ffe600; color: #000000; }
+    .btn-nav.rood  { background: #c92a2a; color: #ffffff; }
     .sync-badge { font-size: 12px; font-weight: bold; padding: 6px 10px; border: 2px solid #7ec2f2; background: #09243d; color: #ffe600; }
     .sync-badge.ok { border-color: #99ff99; color: #99ff99; }
     .sync-badge.fout { border-color: #ff8787; color: #ff8787; }
@@ -70,6 +71,7 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <span id="syncStatus" class="sync-badge">🔄 Verbinden…</span>
+      <button type="button" class="btn-nav rood" onclick="wisAlles()">🗑 Alles wissen</button>
       <button type="button" class="btn-nav blauw" onclick="exportCsv()">⬇ CSV</button>
       <button type="button" class="btn-nav" onclick="exporteerVolledigPdf()">📄 PDF</button>
     </div>
@@ -284,6 +286,7 @@
     var sessies = [];
     var overzichtRef = null;
     var dialyseRef = null;
+    var cloudInitialLoaded = false;
 
     function zetSyncStatus(tekst, type) {
       var el = document.getElementById("syncStatus");
@@ -348,18 +351,29 @@
     }
 
     function bewaarLokaal() {
-      try { localStorage.setItem(OVERZICHT_KEY, JSON.stringify(sessies)); } catch (e) {}
+      try {
+        if (sessies.length === 0) {
+          localStorage.removeItem(OVERZICHT_KEY);
+        } else {
+          localStorage.setItem(OVERZICHT_KEY, JSON.stringify(sessies));
+        }
+      } catch (e) {}
     }
 
     function bewaarSessies() {
       bewaarLokaal();
-      if (overzichtRef) {
-        var map = {};
-        sessies.forEach(function(s) { map[s.id] = s; });
-        overzichtRef.set(map)
+      if (!overzichtRef) return;
+      if (sessies.length === 0) {
+        overzichtRef.remove()
           .then(function() { zetSyncStatus("🟢 Live gesynchroniseerd", "ok"); })
           .catch(function() { zetSyncStatus("🔴 Sync mislukt (lokaal)", "fout"); });
+        return;
       }
+      var map = {};
+      sessies.forEach(function(s) { map[s.id] = s; });
+      overzichtRef.set(map)
+        .then(function() { zetSyncStatus("🟢 Live gesynchroniseerd", "ok"); })
+        .catch(function() { zetSyncStatus("🔴 Sync mislukt (lokaal)", "fout"); });
     }
 
     function genereerHerhalingsDatums(startMs, mode, eindDatumStr) {
@@ -494,7 +508,30 @@
       sluitBewerkPopup(); bewaarSessies(); render(); toonToast("Regel bijgewerkt.");
     }
 
-    function deleteRegel(id) { sessies = sessies.filter(function(x) { return x.id !== id; }); bewaarSessies(); render(); toonToast("Regel verwijderd."); }
+    function deleteRegel(id) {
+      sessies = sessies.filter(function(x) { return x.id !== id; });
+      bewaarLokaal();
+      render();
+      if (overzichtRef) {
+        overzichtRef.child(id).remove()
+          .then(function() { zetSyncStatus("🟢 Live gesynchroniseerd", "ok"); })
+          .catch(function() { zetSyncStatus("🔴 Sync mislukt (lokaal)", "fout"); });
+      }
+      toonToast("Regel verwijderd.");
+    }
+
+    function wisAlles() {
+      if (!sessies.length) { toonToast("Overzicht is al leeg."); return; }
+      sessies = [];
+      bewaarLokaal();
+      render();
+      if (overzichtRef) {
+        overzichtRef.remove()
+          .then(function() { zetSyncStatus("🟢 Live gesynchroniseerd", "ok"); })
+          .catch(function() { zetSyncStatus("🔴 Sync mislukt (lokaal)", "fout"); });
+      }
+      toonToast("Alle sessies verwijderd.");
+    }
 
     function openKlok(id) {
       var s = sessies.find(function(x) { return x.id === id; }); if (!s) return;
@@ -602,19 +639,20 @@
           dialyseRef = db.ref("lwagt_os/dialyse/laatste");
           overzichtRef = db.ref("lwagt_os/dialyse/overzicht");
 
-          // LIVE sync: elke wijziging op welke tablet dan ook komt hier direct binnen
           overzichtRef.on("value", function(snap) {
             var val = snap.val();
             if (val && typeof val === "object") {
               sessies = Object.keys(val).map(function(k) { return val[k]; });
               bewaarLokaal();
               render();
+              cloudInitialLoaded = true;
               zetSyncStatus("🟢 Live gesynchroniseerd", "ok");
             } else {
-              // Cloud is nog leeg, maar lokaal staat er wel iets -> eenmalig uploaden
-              if (sessies.length > 0) {
+              if (!cloudInitialLoaded && sessies.length > 0) {
+                cloudInitialLoaded = true;
                 bewaarSessies();
               } else {
+                cloudInitialLoaded = true;
                 sessies = [];
                 bewaarLokaal();
                 render();
