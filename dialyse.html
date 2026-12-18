@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>Dialyse — Console</title>
   <style>
     * {
@@ -102,10 +103,7 @@
     .meter-kaart.uf-oranje .meter-label,
     .meter-kaart.uf-oranje .meter-sub,
     .meter-kaart.uf-rood .meter-label,
-    .meter-kaart.uf-rood .meter-sub {
-      color: #ffffff;
-    }
-
+    .meter-kaart.uf-rood .meter-sub,
     .meter-kaart.uf-groen .meter-waarde,
     .meter-kaart.uf-oranje .meter-waarde,
     .meter-kaart.uf-rood .meter-waarde {
@@ -140,15 +138,16 @@
       padding: 16px;
     }
 
+    /* Groen = verstreken (neemt geel in); Geel = resterend; rest = donkerblauw */
     .klok-ring {
       position: relative;
       width: 290px;
       height: 290px;
       border-radius: 50%;
       background: conic-gradient(
-        #ffe600 0deg var(--geel-deg, 55deg),
-        #2fb344 var(--geel-deg, 55deg) var(--groen-deg, 240deg),
-        rgba(12, 46, 80, 0.85) var(--groen-deg, 240deg) 360deg
+        #2fb344 0deg var(--groen-deg, 0deg),
+        #ffe600 var(--groen-deg, 0deg) var(--geel-eind-deg, 360deg),
+        rgba(12, 46, 80, 0.85) var(--geel-eind-deg, 360deg) 360deg
       );
       border: 6px solid #7ec2f2;
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
@@ -170,17 +169,18 @@
     }
 
     .klok-tijd {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 900;
       color: #ffe600;
+      font-variant-numeric: tabular-nums;
     }
 
     .klok-label {
-      font-size: 13px;
+      font-size: 12px;
       color: #d8efff;
       font-weight: bold;
       text-align: center;
-      padding: 0 8px;
+      padding: 2px 8px 0 8px;
     }
 
     .klok-cijfer {
@@ -200,7 +200,6 @@
       gap: 8px;
     }
 
-    /* Onderste balk in dezelfde blauwe console-kleuren */
     .console-onderbalk {
       max-width: 960px;
       margin: 12px auto 0 auto;
@@ -232,9 +231,7 @@
       padding: 8px;
     }
 
-    .blok-knop:active {
-      background: #1d5d96;
-    }
+    .blok-knop:active { background: #1d5d96; }
 
     .blok-sub {
       font-size: 12px;
@@ -276,7 +273,6 @@
       color: #ffe600;
     }
 
-    /* Popup voor Gewich/UF */
     .popup-backdrop {
       display: none;
       position: fixed;
@@ -307,9 +303,7 @@
       padding-bottom: 6px;
     }
 
-    .popup-veld {
-      margin-bottom: 10px;
-    }
+    .popup-veld { margin-bottom: 10px; }
 
     .popup-veld label {
       display: block;
@@ -356,17 +350,9 @@
       .top-meters, .onder-meters, .console-onderbalk {
         grid-template-columns: 1fr 1fr;
       }
-      .klok-ring {
-        width: 240px;
-        height: 240px;
-      }
-      .klok-binnen {
-        width: 150px;
-        height: 150px;
-      }
-      .klok-tijd {
-        font-size: 30px;
-      }
+      .klok-ring { width: 240px; height: 240px; }
+      .klok-binnen { width: 150px; height: 150px; }
+      .klok-tijd { font-size: 30px; }
     }
   </style>
 </head>
@@ -394,7 +380,7 @@
       <div class="meter-kaart">
         <div class="meter-label">UF time</div>
         <div class="meter-sub">h:min</div>
-        <div class="meter-waarde" id="ufTimeWaarde">1:20</div>
+        <div class="meter-waarde" id="ufTimeWaarde">4:00</div>
       </div>
       <div class="meter-kaart">
         <div class="meter-label">UF timer</div>
@@ -415,8 +401,8 @@
         <span class="klok-cijfer c-6">6</span>
         <span class="klok-cijfer c-9">9</span>
         <div class="klok-binnen">
-          <div class="klok-tijd" id="klokTijd">1:20</div>
-          <div class="klok-label" id="nachtDatums">RES. TIME</div>
+          <div class="klok-tijd" id="klokTijd">4:00:00</div>
+          <div class="klok-label" id="nachtDatums">COUNTDOWN</div>
         </div>
       </div>
     </div>
@@ -428,12 +414,11 @@
       </div>
       <div class="meter-kaart">
         <div class="meter-label">UF volume <span class="meter-sub">ml</span></div>
-        <div class="meter-waarde" id="ufVolumeWaarde">2000</div>
+        <div class="meter-waarde" id="ufVolumeWaarde">0</div>
       </div>
     </div>
   </div>
 
-  <!-- Onderste balk in dezelfde blauwe console-kleuren -->
   <div class="console-onderbalk">
     <button type="button" class="blok-knop" onclick="openGewichtPopup()">
       <span>Gewich/UF</span>
@@ -441,8 +426,8 @@
     </button>
 
     <div class="sessie-badge" id="sessieBadge">
-      <span id="sessieTypeLabel">Nachtdialyse</span>
-      <span class="blok-sub" id="sessieToeslagLabel">+0,3 L</span>
+      <span id="sessieTypeLabel">Dagdialyse</span>
+      <span class="blok-sub" id="sessieToeslagLabel">+0,6 L</span>
     </div>
 
     <div>
@@ -456,7 +441,6 @@
     </div>
   </div>
 
-  <!-- Popup Gewich/UF -->
   <div id="gewichtPopup" class="popup-backdrop" onclick="if(event.target===this) sluitGewichtPopup()">
     <div class="popup-venster">
       <div class="popup-titel">Gewich/UF</div>
@@ -494,20 +478,21 @@
       appId: "1:252947278224:web:94931928686134337bab15"
     };
 
-    var STORAGE_KEY = "lwagt_dialyse_laatste_v3";
+    var STORAGE_KEY = "lwagt_dialyse_laatste_v4";
     var DRY_KEY = "lwagt_dialyse_drooggewicht_v1";
 
     var state = {
       ufGoal: 3000,
-      ufVolume: 2000,
+      ufVolume: 0,
       ufRate: 750,
       timerAan: true,
       preGewicht: 118.0,
       postGewicht: 118.0,
       dryGewicht: 118.0,
-      sessieType: "nacht",
+      sessieType: "dag",
       startDatumTijd: "",
-      eindDatumTijd: ""
+      eindDatumTijd: "",
+      pauzeResterendMs: null
     };
 
     var dialyseRef = null;
@@ -519,8 +504,59 @@
       setTimeout(function() { t.classList.remove("toon"); }, 2600);
     }
 
+    function parseDtLocal(str) {
+      if (!str) return null;
+      var m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0).getTime();
+    }
+
+    function toInputDt(d) {
+      return d.getFullYear() + "-"
+        + String(d.getMonth() + 1).padStart(2, "0") + "-"
+        + String(d.getDate()).padStart(2, "0") + "T"
+        + String(d.getHours()).padStart(2, "0") + ":"
+        + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    function datumDeel(dtStr) {
+      var m = String(dtStr || "").trim().match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : "";
+    }
+
+    function bepaalNachtOfDag(startDt, eindDt) {
+      var sDag = datumDeel(startDt);
+      var eDag = datumDeel(eindDt);
+      if (sDag && eDag && eDag > sDag) return "nacht";
+      return "dag";
+    }
+
+    function formatDtKort(dtStr) {
+      var m = String(dtStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})/);
+      if (!m) return dtStr || "";
+      return m[3] + "-" + m[2] + " " + m[4];
+    }
+
     function toggleTimer() {
-      state.timerAan = !state.timerAan;
+      var startMs = parseDtLocal(state.startDatumTijd);
+      var eindMs = parseDtLocal(state.eindDatumTijd);
+      var totaalMs = (startMs !== null && eindMs !== null && eindMs > startMs) ? (eindMs - startMs) : (4 * 3600 * 1000);
+
+      if (state.timerAan) {
+        var nuMs = Date.now();
+        var restMs = (eindMs !== null) ? Math.max(0, Math.min(totaalMs, eindMs - nuMs)) : totaalMs;
+        state.pauzeResterendMs = restMs;
+        state.timerAan = false;
+      } else {
+        if (state.pauzeResterendMs !== null && eindMs !== null) {
+          var nieuweEind = new Date(Date.now() + state.pauzeResterendMs);
+          state.eindDatumTijd = toInputDt(nieuweEind);
+          document.getElementById("eindDatumTijd").value = state.eindDatumTijd;
+        }
+        state.pauzeResterendMs = null;
+        state.timerAan = true;
+      }
+      herberekenDialyse();
       renderConsole();
     }
 
@@ -552,26 +588,6 @@
       slaDialyseOp(true);
     }
 
-    function datumDeel(dtStr) {
-      var s = String(dtStr || "").trim();
-      var m = s.match(/^(\d{4}-\d{2}-\d{2})/);
-      return m ? m[1] : "";
-    }
-
-    function bepaalNachtOfDag(startDt, eindDt) {
-      var sDag = datumDeel(startDt);
-      var eDag = datumDeel(eindDt);
-      if (sDag && eDag && eDag > sDag) return "nacht";
-      return "dag";
-    }
-
-    function formatDtKort(dtStr) {
-      var s = String(dtStr || "").trim();
-      var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})/);
-      if (!m) return s;
-      return m[3] + "-" + m[2] + " " + m[4];
-    }
-
     function herberekenDialyse() {
       state.startDatumTijd = document.getElementById("startDatumTijd").value || "";
       state.eindDatumTijd = document.getElementById("eindDatumTijd").value || "";
@@ -583,59 +599,79 @@
 
       document.getElementById("sessieTypeLabel").textContent = isNacht ? "Nachtdialyse" : "Dagdialyse";
       document.getElementById("sessieToeslagLabel").textContent = isNacht ? "+0,3 L" : "+0,6 L";
-
-      document.getElementById("ufAdviesFormule").textContent =
-        isNacht ? "L (nacht +0,3)" : "L (dag +0,6)";
+      document.getElementById("ufAdviesFormule").textContent = isNacht ? "L (nacht +0,3)" : "L (dag +0,6)";
       document.getElementById("ufAdviesWaarde").textContent = advies.toFixed(1);
-
       document.getElementById("gewichtSamenvatting").textContent =
         "Pre " + Number(state.preGewicht).toFixed(1) + " • Droog " + Number(state.dryGewicht).toFixed(1);
 
       var kaart = document.getElementById("ufAdviesKaart");
       kaart.className = "meter-kaart ";
-      if (advies >= 4.5) {
-        kaart.className += "uf-rood";
-      } else if (advies >= 4.0) {
-        kaart.className += "uf-oranje";
+      if (advies >= 4.5) kaart.className += "uf-rood";
+      else if (advies >= 4.0) kaart.className += "uf-oranje";
+      else kaart.className += "uf-groen";
+    }
+
+    function formatHms(ms) {
+      var totaalSec = Math.max(0, Math.floor(ms / 1000));
+      var uren = Math.floor(totaalSec / 3600);
+      var min = Math.floor((totaalSec % 3600) / 60);
+      var sec = totaalSec % 60;
+      return uren + ":" + String(min).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+    }
+
+    function formatHm(ms) {
+      var totaalMin = Math.max(0, Math.ceil(ms / 60000));
+      var uren = Math.floor(totaalMin / 60);
+      var min = totaalMin % 60;
+      return uren + ":" + String(min).padStart(2, "0");
+    }
+
+    function renderConsole() {
+      var startMs = parseDtLocal(state.startDatumTijd);
+      var eindMs = parseDtLocal(state.eindDatumTijd);
+      var totaalMs = (startMs !== null && eindMs !== null && eindMs > startMs) ? (eindMs - startMs) : (4 * 3600 * 1000);
+
+      var restMs;
+      if (!state.timerAan && state.pauzeResterendMs !== null) {
+        restMs = Math.max(0, Math.min(totaalMs, state.pauzeResterendMs));
+      } else if (eindMs !== null) {
+        restMs = Math.max(0, Math.min(totaalMs, eindMs - Date.now()));
       } else {
-        kaart.className += "uf-groen";
+        restMs = totaalMs;
       }
+
+      var verstrekenMs = Math.max(0, totaalMs - restMs);
+      var fractieVerstreken = totaalMs > 0 ? Math.min(1, verstrekenMs / totaalMs) : 0;
+
+      // Groen neemt het gele vlak in naarmate de countdown loopt
+      var groenDeg = Math.round(fractieVerstreken * 360);
+      var ring = document.getElementById("klokRing");
+      ring.style.setProperty("--groen-deg", groenDeg + "deg");
+      ring.style.setProperty("--geel-eind-deg", "360deg");
+
+      document.getElementById("klokTijd").textContent = formatHms(restMs);
+      document.getElementById("ufTimeWaarde").textContent = formatHm(restMs);
 
       var sKort = formatDtKort(state.startDatumTijd);
       var eKort = formatDtKort(state.eindDatumTijd);
       document.getElementById("nachtDatums").textContent =
-        (sKort || eKort) ? ((sKort || "-") + " → " + (eKort || "-")) : "RES. TIME";
-    }
-
-    function renderConsole() {
-      document.getElementById("ufGoalWaarde").textContent = state.ufGoal;
-      document.getElementById("ufVolumeWaarde").textContent = state.ufVolume;
-      document.getElementById("ufRateWaarde").textContent = state.ufRate;
+        (sKort || eKort) ? ((sKort || "-") + " → " + (eKort || "-")) : "COUNTDOWN";
 
       var timerEl = document.getElementById("ufTimerStatus");
       timerEl.textContent = state.timerAan ? "● AAN" : "○ UIT";
       timerEl.style.color = state.timerAan ? "#40c057" : "#ff6b6b";
 
-      var restMin = Math.max(0, Math.round(((state.ufGoal - state.ufVolume) / Math.max(1, state.ufRate)) * 60));
-      var uren = Math.floor(restMin / 60);
-      var min = restMin % 60;
-      var tijdStr = uren + ":" + String(min).padStart(2, "0");
-      document.getElementById("ufTimeWaarde").textContent = tijdStr;
-      document.getElementById("klokTijd").textContent = tijdStr;
+      var urenVerstreken = verstrekenMs / 3600000;
+      state.ufVolume = Math.min(state.ufGoal, Math.round(urenVerstreken * state.ufRate));
 
-      var fractie = Math.max(0, Math.min(1, state.ufVolume / Math.max(1, state.ufGoal)));
-      var groenDeg = Math.round(fractie * 300);
-      var ring = document.getElementById("klokRing");
-      ring.style.setProperty("--geel-deg", "55deg");
-      ring.style.setProperty("--groen-deg", Math.max(55, groenDeg) + "deg");
+      document.getElementById("ufGoalWaarde").textContent = state.ufGoal;
+      document.getElementById("ufRateWaarde").textContent = state.ufRate;
+      document.getElementById("ufVolumeWaarde").textContent = state.ufVolume;
     }
 
     function slaDialyseOp(stil) {
       herberekenDialyse();
-      var payload = Object.assign({}, state, {
-        bijgewerkt: new Date().toISOString()
-      });
-
+      var payload = Object.assign({}, state, { bijgewerkt: new Date().toISOString() });
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         localStorage.setItem(DRY_KEY, String(state.dryGewicht));
@@ -643,8 +679,7 @@
 
       if (dialyseRef) {
         dialyseRef.set(payload).then(function() {
-          if (!stil) toonToast("Dialyse opgeslagen in Firebase!");
-          else toonToast("Gewich/UF opgeslagen!");
+          toonToast(stil ? "Gewich/UF opgeslagen!" : "Dialyse opgeslagen in Firebase!");
         }).catch(function() {
           toonToast("Lokaal opgeslagen.");
         });
@@ -653,19 +688,11 @@
       }
     }
 
-    function toInputDt(d) {
-      return d.getFullYear() + "-"
-        + String(d.getMonth() + 1).padStart(2, "0") + "-"
-        + String(d.getDate()).padStart(2, "0") + "T"
-        + String(d.getHours()).padStart(2, "0") + ":"
-        + String(d.getMinutes()).padStart(2, "0");
-    }
-
     function init() {
       var nu = new Date();
-      var morgen = new Date(nu.getTime() + 86400000);
+      var plus4u = new Date(nu.getTime() + 4 * 3600 * 1000);
       state.startDatumTijd = toInputDt(nu);
-      state.eindDatumTijd = toInputDt(morgen);
+      state.eindDatumTijd = toInputDt(plus4u);
 
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
@@ -691,6 +718,7 @@
 
       herberekenDialyse();
       renderConsole();
+      setInterval(renderConsole, 1000);
     }
 
     init();
