@@ -1203,11 +1203,11 @@
         var bron = bronnen[i];
         if (!bron) continue;
         var min = parseDatumTijdNaarMinuten(bron);
-        if (min !== null) return min;
+        if (min !== null) return min * 60000;
         var s = String(formatWeergaveDatumTijd(bron) || '').trim();
         var nlDag = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
         if (nlDag) {
-          return Math.floor(new Date(Number(nlDag[3]), Number(nlDag[2]) - 1, Number(nlDag[1]), 0, 0, 0, 0).getTime() / 60000);
+          return new Date(Number(nlDag[3]), Number(nlDag[2]) - 1, Number(nlDag[1]), 0, 0, 0, 0).getTime();
         }
       }
       return Number.MAX_SAFE_INTEGER;
