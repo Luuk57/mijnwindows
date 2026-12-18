@@ -126,6 +126,7 @@
       font-weight: 900;
       color: #ffe600;
       margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
     .klok-gebied {
@@ -381,13 +382,13 @@
     <div class="top-meters">
       <div class="meter-kaart">
         <div class="meter-label">UF goal</div>
-        <div class="meter-sub">ml</div>
-        <div class="meter-waarde" id="ufGoalWaarde">3000</div>
+        <div class="meter-sub">ml (uit advies)</div>
+        <div class="meter-waarde" id="ufGoalWaarde">2300</div>
       </div>
       <div class="meter-kaart">
         <div class="meter-label">UF time</div>
-        <div class="meter-sub">h:min</div>
-        <div class="meter-waarde" id="ufTimeWaarde">2:00</div>
+        <div class="meter-sub">ml (UF volume)</div>
+        <div class="meter-waarde" id="ufTimeWaarde">0</div>
       </div>
       <div class="meter-kaart">
         <div class="meter-label">UF timer</div>
@@ -397,7 +398,7 @@
       <div class="meter-kaart uf-groen" id="ufAdviesKaart">
         <div class="meter-label">UF advies</div>
         <div class="meter-sub" id="ufAdviesFormule">L (dag +0,6)</div>
-        <div class="meter-waarde" id="ufAdviesWaarde">0.0</div>
+        <div class="meter-waarde" id="ufAdviesWaarde">2.3</div>
       </div>
     </div>
 
@@ -433,7 +434,7 @@
   <div class="console-onderbalk">
     <button type="button" class="blok-knop" onclick="openGewichtPopup()">
       <span>Gewich/UF</span>
-      <span class="blok-sub" id="gewichtSamenvatting">Pre 118,0 • Droog 118,0</span>
+      <span class="blok-sub" id="gewichtSamenvatting">Pre 119,7 • Droog 118,0</span>
     </button>
 
     <div class="sessie-badge" id="sessieBadge">
@@ -457,7 +458,7 @@
       <div class="popup-titel">Gewich/UF</div>
       <div class="popup-veld">
         <label for="popupPreGewicht">Pre gewicht (kg)</label>
-        <input type="number" step="0.1" id="popupPreGewicht" value="118.0">
+        <input type="number" step="0.1" id="popupPreGewicht" value="119.7">
       </div>
       <div class="popup-veld">
         <label for="popupPostGewicht">Post gewicht (kg)</label>
@@ -489,15 +490,15 @@
       appId: "1:252947278224:web:94931928686134337bab15"
     };
 
-    var STORAGE_KEY = "lwagt_dialyse_laatste_v5";
+    var STORAGE_KEY = "lwagt_dialyse_laatste_v6";
     var DRY_KEY = "lwagt_dialyse_drooggewicht_v1";
 
     var state = {
-      ufGoal: 3000,
+      ufGoal: 2300,
       ufVolume: 0,
       ufRate: 750,
       timerAan: true,
-      preGewicht: 118.0,
+      preGewicht: 119.7,
       postGewicht: 118.0,
       dryGewicht: 118.0,
       sessieType: "dag",
@@ -556,10 +557,7 @@
 
     function polarToCartesian(cx, cy, r, angleDeg) {
       var rad = (angleDeg * Math.PI) / 180;
-      return {
-        x: cx + r * Math.cos(rad),
-        y: cy + r * Math.sin(rad)
-      };
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
     }
 
     function sectorPath(cx, cy, r, startDeg, endDeg) {
@@ -643,10 +641,14 @@
       var toeslag = isNacht ? 0.3 : 0.6;
       var advies = Math.max(0, (state.preGewicht - state.dryGewicht) + toeslag);
 
+      // UF goal wordt gevuld door UF advies (L -> ml)
+      state.ufGoal = Math.round(advies * 1000);
+
       document.getElementById("sessieTypeLabel").textContent = isNacht ? "Nachtdialyse" : "Dagdialyse";
       document.getElementById("sessieToeslagLabel").textContent = isNacht ? "+0,3 L" : "+0,6 L";
       document.getElementById("ufAdviesFormule").textContent = isNacht ? "L (nacht +0,3)" : "L (dag +0,6)";
       document.getElementById("ufAdviesWaarde").textContent = advies.toFixed(1);
+      document.getElementById("ufGoalWaarde").textContent = state.ufGoal;
       document.getElementById("gewichtSamenvatting").textContent =
         "Pre " + Number(state.preGewicht).toFixed(1) + " • Droog " + Number(state.dryGewicht).toFixed(1);
 
@@ -663,13 +665,6 @@
       var min = Math.floor((totaalSec % 3600) / 60);
       var sec = totaalSec % 60;
       return uren + ":" + String(min).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
-    }
-
-    function formatHm(ms) {
-      var totaalMin = Math.max(0, Math.ceil(ms / 60000));
-      var uren = Math.floor(totaalMin / 60);
-      var min = totaalMin % 60;
-      return uren + ":" + String(min).padStart(2, "0");
     }
 
     function renderConsole() {
@@ -689,16 +684,17 @@
       }
 
       var verstrekenMs = Math.max(0, totaalMs - restMs);
+      var fractieVerstreken = totaalMs > 0 ? Math.min(1, verstrekenMs / totaalMs) : 0;
+
       var spanDeg = Math.min(360, (totaalMs / (12 * 3600 * 1000)) * 360);
       var startDeg = uurWijzerHoekDeg(startMs);
       var endDeg = startDeg + spanDeg;
-      var groenEndDeg = startDeg + (spanDeg * (verstrekenMs / Math.max(1, totaalMs)));
+      var groenEndDeg = startDeg + (spanDeg * fractieVerstreken);
 
       document.getElementById("boogGeel").setAttribute("d", sectorPath(145, 145, 139, startDeg, endDeg));
       document.getElementById("boogGroen").setAttribute("d", sectorPath(145, 145, 139, startDeg, groenEndDeg));
 
       document.getElementById("klokTijd").textContent = formatHms(restMs);
-      document.getElementById("ufTimeWaarde").textContent = formatHm(restMs);
 
       var sKort = formatDtKort(state.startDatumTijd);
       var eKort = formatDtKort(state.eindDatumTijd);
@@ -709,10 +705,11 @@
       timerEl.textContent = state.timerAan ? "● AAN" : "○ UIT";
       timerEl.style.color = state.timerAan ? "#40c057" : "#ff6b6b";
 
-      var urenVerstreken = verstrekenMs / 3600000;
-      state.ufVolume = Math.min(state.ufGoal, Math.round(urenVerstreken * state.ufRate));
+      // UF volume op basis van fractie van UF goal; UF time toont UF volume
+      state.ufVolume = Math.min(state.ufGoal, Math.round(fractieVerstreken * state.ufGoal));
 
       document.getElementById("ufGoalWaarde").textContent = state.ufGoal;
+      document.getElementById("ufTimeWaarde").textContent = state.ufVolume;
       document.getElementById("ufRateWaarde").textContent = state.ufRate;
       document.getElementById("ufVolumeWaarde").textContent = state.ufVolume;
     }
