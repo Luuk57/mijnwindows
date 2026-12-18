@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vervoer — Overzicht, Planning &amp; Archief</title>
+  <title>Vervoer — Overzicht, Planning, Archief &amp; Grafiek</title>
   <style>
     * {
       box-sizing: border-box;
@@ -281,6 +281,141 @@
       color: #000080;
     }
 
+    .grafiek-kaarten {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .grafiek-kaarten { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .g-kaart {
+      background: #dfdfdf;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 8px;
+    }
+
+    .g-kaart-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #333333;
+      margin-bottom: 4px;
+    }
+
+    .g-kaart-waarde {
+      font-size: 18px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .g-kaart-sub {
+      font-size: 11px;
+      color: #404040;
+      margin-top: 2px;
+    }
+
+    .grafiek-panel {
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0px #000000;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .grafiek-legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .legenda-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legenda-blok {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      border: 1px solid #000000;
+    }
+
+    .grafiek-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .grafiek-rij {
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #dfdfdf;
+    }
+
+    .grafiek-rij:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .grafiek-rit-titel {
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #000080;
+    }
+
+    .balk-lijn {
+      display: grid;
+      grid-template-columns: 125px 1fr 60px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .balk-label {
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .balk-track {
+      width: 100%;
+      height: 16px;
+      background: #eeeeee;
+      border: 1px solid #808080;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .balk-fill {
+      height: 100%;
+      min-width: 0;
+    }
+
+    .balk-waarde {
+      text-align: right;
+      font-weight: bold;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .kleur-duur { background: #0066cc; }
+    .kleur-lang { background: #cc0000; }
+    .kleur-laat { background: #ff8800; }
+    .kleur-vroeg { background: #008000; }
+
     .status-strip {
       margin-top: 8px;
       padding: 6px 8px;
@@ -340,11 +475,12 @@
 </head>
 <body>
 
-  <!-- 3 Tabs: 1. Overzicht, 2. Planning, 3. Archief -->
+  <!-- 4 Tabs: 1. Overzicht, 2. Planning, 3. Archief, 4. Grafiek -->
   <div class="tabs">
     <button type="button" id="tabBtnOverzicht" class="tab-btn active" onclick="wisselTab('overzicht')">1. Overzicht</button>
     <button type="button" id="tabBtnPlanning" class="tab-btn" onclick="wisselTab('planning')">2. Planning</button>
     <button type="button" id="tabBtnArchief" class="tab-btn" onclick="wisselTab('archief')">3. Archief</button>
+    <button type="button" id="tabBtnGrafiek" class="tab-btn" onclick="wisselTab('grafiek')">4. Grafiek</button>
   </div>
 
   <!-- Tab 1: Overzicht (zonder regels met status Gereed) -->
@@ -501,7 +637,7 @@
         </div>
 
         <div>
-          <label for="pTeVroeg">Hoeveel te vroeg (uu:mm voor Afspraak - 15m)</label>
+          <label for="pTeVroeg">Hoeveel te vroeg ((Afspraak - 15m) - Start)</label>
           <input type="text" id="pTeVroeg" readonly>
         </div>
       </div>
@@ -544,6 +680,54 @@
           <tr><td colspan="14">Archief laden...</td></tr>
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- Tab 4: Grafiek -->
+  <div id="paneGrafiek" class="tab-pane">
+    <div class="werkbalk">
+      <label for="gFilter" style="margin:0;">Toon ritten:</label>
+      <select id="gFilter" style="width:auto;" onchange="renderGrafiek()">
+        <option value="alle">Alle ritten</option>
+        <option value="overzicht">Alleen Overzicht</option>
+        <option value="archief">Alleen Archief (Gereed)</option>
+      </select>
+      <button type="button" class="btn" onclick="renderGrafiek()">↻ Ververs grafiek</button>
+    </div>
+
+    <div class="grafiek-kaarten">
+      <div class="g-kaart">
+        <div class="g-kaart-label">Duur rit (totaal / gem.)</div>
+        <div class="g-kaart-waarde" id="gStatDuur">00:00</div>
+        <div class="g-kaart-sub" id="gStatDuurGem">Gem: 00:00</div>
+      </div>
+      <div class="g-kaart">
+        <div class="g-kaart-label">Hoeveel te lang (totaal / gem.)</div>
+        <div class="g-kaart-waarde" id="gStatLang" style="color:#cc0000;">00:00</div>
+        <div class="g-kaart-sub" id="gStatLangGem">Gem: 00:00</div>
+      </div>
+      <div class="g-kaart">
+        <div class="g-kaart-label">Hoeveel te laat (totaal / gem.)</div>
+        <div class="g-kaart-waarde" id="gStatLaat" style="color:#cc6600;">00:00</div>
+        <div class="g-kaart-sub" id="gStatLaatGem">Gem: 00:00</div>
+      </div>
+      <div class="g-kaart">
+        <div class="g-kaart-label">Hoeveel te vroeg (totaal / gem.)</div>
+        <div class="g-kaart-waarde" id="gStatVroeg" style="color:#008000;">00:00</div>
+        <div class="g-kaart-sub" id="gStatVroegGem">Gem: 00:00</div>
+      </div>
+    </div>
+
+    <div class="grafiek-panel">
+      <div class="grafiek-legenda">
+        <span class="legenda-item"><span class="legenda-blok kleur-duur"></span>Duur rit (Stop - Start)</span>
+        <span class="legenda-item"><span class="legenda-blok kleur-lang"></span>Hoeveel te lang (48m - Duur rit)</span>
+        <span class="legenda-item"><span class="legenda-blok kleur-laat"></span>Hoeveel te laat (Start - (Afspraak + 15m))</span>
+        <span class="legenda-item"><span class="legenda-blok kleur-vroeg"></span>Hoeveel te vroeg ((Afspraak - 15m) - Start)</span>
+      </div>
+      <div id="grafiekContainer" class="grafiek-scroll">
+        Geen ritten om weer te geven.
+      </div>
     </div>
   </div>
 
@@ -696,7 +880,7 @@
           </div>
 
           <div>
-            <label for="bTeVroeg">Hoeveel te vroeg (uu:mm voor Afspraak - 15m)</label>
+            <label for="bTeVroeg">Hoeveel te vroeg ((Afspraak - 15m) - Start)</label>
             <input type="text" id="bTeVroeg" readonly>
           </div>
         </div>
@@ -747,10 +931,16 @@
       document.getElementById('tabBtnOverzicht').classList.toggle('active', tabNaam === 'overzicht');
       document.getElementById('tabBtnPlanning').classList.toggle('active', tabNaam === 'planning');
       document.getElementById('tabBtnArchief').classList.toggle('active', tabNaam === 'archief');
+      document.getElementById('tabBtnGrafiek').classList.toggle('active', tabNaam === 'grafiek');
 
       document.getElementById('paneOverzicht').classList.toggle('active', tabNaam === 'overzicht');
       document.getElementById('panePlanning').classList.toggle('active', tabNaam === 'planning');
       document.getElementById('paneArchief').classList.toggle('active', tabNaam === 'archief');
+      document.getElementById('paneGrafiek').classList.toggle('active', tabNaam === 'grafiek');
+
+      if (tabNaam === 'grafiek') {
+        renderGrafiek();
+      }
     }
 
     function bijHerhalingJnWijziging() {
@@ -896,39 +1086,44 @@
       var duurRit = (duurMin !== null) ? formatMinutenUurMin(duurMin) : '';
 
       // 2. Hoeveel te lang = 48 min - Duur rit (wanneer duur > 48 min, anders 00:00)
+      var teLangMin = null;
       var hoeveelTeLang = '';
       if (duurMin !== null) {
         var extraLang = duurMin - 48;
-        hoeveelTeLang = formatMinutenUurMin(extraLang > 0 ? extraLang : 0);
+        teLangMin = extraLang > 0 ? extraLang : 0;
+        hoeveelTeLang = formatMinutenUurMin(teLangMin);
       }
 
-      // 3. Hoeveel te laat = Start - (Afspraak + 15 min)
+      // 3. Hoeveel te laat = Start datum/tijd - (Afspraak datum/tijd + 15 min)
       var afspraakMin = parseDatumTijdNaarMinuten(afspraakVal, afspraakDatum || startDatum);
+      var teLaatMin = null;
       var hoeveelTeLaat = '';
       if (startMin !== null && afspraakMin !== null) {
         var grensLaat = afspraakMin + 15;
-        var teLaatMin = startMin - grensLaat;
-        hoeveelTeLaat = formatMinutenUurMin(teLaatMin > 0 ? teLaatMin : 0);
+        var diffLaat = startMin - grensLaat;
+        teLaatMin = diffLaat > 0 ? diffLaat : 0;
+        hoeveelTeLaat = formatMinutenUurMin(teLaatMin);
       }
 
-      // 4. Hoeveel te vroeg = uu:mm voor (Afspraak - 15 min)
+      // 4. Hoeveel te vroeg = (Afspraak datum/tijd - 15 min) - Start datum/tijd
+      var teVroegMin = null;
       var hoeveelTeVroeg = '';
-      if (afspraakMin !== null) {
+      if (startMin !== null && afspraakMin !== null) {
         var grensVroeg = afspraakMin - 15;
-        var referentieMin = (startMin !== null) ? startMin : stopMin;
-        if (referentieMin !== null) {
-          var vroegMin = grensVroeg - referentieMin;
-          hoeveelTeVroeg = formatMinutenUurMin(vroegMin > 0 ? vroegMin : 0);
-        } else {
-          hoeveelTeVroeg = formatMinutenUurMin(grensVroeg);
-        }
+        var diffVroeg = grensVroeg - startMin;
+        teVroegMin = diffVroeg > 0 ? diffVroeg : 0;
+        hoeveelTeVroeg = formatMinutenUurMin(teVroegMin);
       }
 
       return {
         duurRit: duurRit,
         teLang: hoeveelTeLang,
         teLaat: hoeveelTeLaat,
-        teVroeg: hoeveelTeVroeg
+        teVroeg: hoeveelTeVroeg,
+        duurMin: duurMin !== null ? duurMin : 0,
+        teLangMin: teLangMin !== null ? teLangMin : 0,
+        teLaatMin: teLaatMin !== null ? teLaatMin : 0,
+        teVroegMin: teVroegMin !== null ? teVroegMin : 0
       };
     }
 
@@ -968,6 +1163,99 @@
       if (teLangEl) teLangEl.value = berekend.teLang;
       if (teLaatEl) teLaatEl.value = berekend.teLaat;
       if (teVroegEl) teVroegEl.value = berekend.teVroeg;
+    }
+
+    function renderGrafiek() {
+      var container = document.getElementById('grafiekContainer');
+      if (!container) return;
+
+      var filter = document.getElementById('gFilter')?.value || 'alle';
+      var lijst = rittenLijst.filter(function(r) {
+        var st = bepaalStatus(r.status || 'Open', r.start || '', r.stop || '');
+        if (filter === 'overzicht') return st !== 'Gereed';
+        if (filter === 'archief') return st === 'Gereed';
+        return true;
+      });
+
+      var totDuur = 0, totLang = 0, totLaat = 0, totVroeg = 0;
+      var maxMin = 60;
+
+      var items = lijst.map(function(r) {
+        var b = berekenRitTijden({
+          afspraak: r.afspraak || '',
+          start: r.start || '',
+          stop: r.stop || ''
+        });
+        totDuur += b.duurMin;
+        totLang += b.teLangMin;
+        totLaat += b.teLaatMin;
+        totVroeg += b.teVroegMin;
+
+        var lokaalMax = Math.max(b.duurMin, b.teLangMin, b.teLaatMin, b.teVroegMin);
+        if (lokaalMax > maxMin) maxMin = lokaalMax;
+
+        return { rit: r, b: b };
+      });
+
+      var aantal = items.length || 1;
+      document.getElementById('gStatDuur').textContent = formatMinutenUurMin(totDuur);
+      document.getElementById('gStatDuurGem').textContent = 'Gem: ' + formatMinutenUurMin(items.length ? (totDuur / aantal) : 0);
+
+      document.getElementById('gStatLang').textContent = formatMinutenUurMin(totLang);
+      document.getElementById('gStatLangGem').textContent = 'Gem: ' + formatMinutenUurMin(items.length ? (totLang / aantal) : 0);
+
+      document.getElementById('gStatLaat').textContent = formatMinutenUurMin(totLaat);
+      document.getElementById('gStatLaatGem').textContent = 'Gem: ' + formatMinutenUurMin(items.length ? (totLaat / aantal) : 0);
+
+      document.getElementById('gStatVroeg').textContent = formatMinutenUurMin(totVroeg);
+      document.getElementById('gStatVroegGem').textContent = 'Gem: ' + formatMinutenUurMin(items.length ? (totVroeg / aantal) : 0);
+
+      if (!items.length) {
+        container.innerHTML = '<div style="padding:12px;font-size:12px;">Geen ritten voor deze selectie.</div>';
+        return;
+      }
+
+      var html = items.map(function(entry) {
+        var r = entry.rit;
+        var b = entry.b;
+        var titel = [
+          formatWeergaveDatumTijd(r.afspraak || r.start || ''),
+          (r.van || r.naar) ? ((r.van || '?') + ' → ' + (r.naar || '?')) : '',
+          r.chauffeur || '',
+          '(' + (r.status || 'Open') + ')'
+        ].filter(Boolean).join(' • ');
+
+        function pct(val) {
+          if (!val || val <= 0) return 0;
+          return Math.min(100, Math.max(2, Math.round((val / maxMin) * 100)));
+        }
+
+        return '<div class="grafiek-rij">'
+          + '<div class="grafiek-rit-titel">' + escapeHtml(titel || 'Rit') + '</div>'
+          + '<div class="balk-lijn">'
+            + '<span class="balk-label">Duur rit</span>'
+            + '<div class="balk-track"><div class="balk-fill kleur-duur" style="width:' + pct(b.duurMin) + '%;"></div></div>'
+            + '<span class="balk-waarde">' + escapeHtml(b.duurRit || '00:00') + '</span>'
+          + '</div>'
+          + '<div class="balk-lijn">'
+            + '<span class="balk-label">Hoeveel te lang</span>'
+            + '<div class="balk-track"><div class="balk-fill kleur-lang" style="width:' + pct(b.teLangMin) + '%;"></div></div>'
+            + '<span class="balk-waarde">' + escapeHtml(b.teLang || '00:00') + '</span>'
+          + '</div>'
+          + '<div class="balk-lijn">'
+            + '<span class="balk-label">Hoeveel te laat</span>'
+            + '<div class="balk-track"><div class="balk-fill kleur-laat" style="width:' + pct(b.teLaatMin) + '%;"></div></div>'
+            + '<span class="balk-waarde">' + escapeHtml(b.teLaat || '00:00') + '</span>'
+          + '</div>'
+          + '<div class="balk-lijn">'
+            + '<span class="balk-label">Hoeveel te vroeg</span>'
+            + '<div class="balk-track"><div class="balk-fill kleur-vroeg" style="width:' + pct(b.teVroegMin) + '%;"></div></div>'
+            + '<span class="balk-waarde">' + escapeHtml(b.teVroeg || '00:00') + '</span>'
+          + '</div>'
+        + '</div>';
+      }).join('');
+
+      container.innerHTML = html;
     }
 
     function zetMelding(tekst) {
@@ -1612,6 +1900,8 @@
           return maakRijHtml(rit);
         }).join('');
       }
+
+      renderGrafiek();
     }
 
     function vindRitById(id) {
