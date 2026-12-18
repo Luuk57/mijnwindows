@@ -8,563 +8,468 @@
   <style>
     * {
       box-sizing: border-box;
-      font-family: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       user-select: none;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background-color: #008080;
+      padding: 14px;
+      min-height: 100vh;
+      background: #0d1f33;
       color: #ffffff;
-      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
-    .desktop {
-      position: relative;
+    .desktop-frame {
+      max-width: 1120px;
       width: 100%;
-      height: calc(100vh - 42px);
+      margin: 0 auto;
+      background: linear-gradient(180deg, #2d79b8 0%, #164873 100%);
+      border: 4px solid #7ec2f2;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
       padding: 18px;
       display: flex;
       flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .header-balk {
+      display: flex;
       flex-wrap: wrap;
-      align-content: flex-start;
-      gap: 18px;
-      overflow: hidden;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 40, 70, 0.72);
+      border: 2px solid #7ec2f2;
+      padding: 12px 16px;
     }
 
-    .desktop-icon {
-      width: 110px;
-      padding: 8px 6px;
+    .systeem-titel {
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffe600;
+      letter-spacing: 0.4px;
+    }
+
+    .systeem-sub {
+      font-size: 13px;
+      color: #d8efff;
+      font-weight: bold;
+    }
+
+    .klok-chip {
+      background: #09243d;
+      border: 2px solid #9ed4ff;
+      padding: 8px 14px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .klok-chip .tijd {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffe600;
+    }
+
+    .klok-chip .datum {
+      font-size: 12px;
+      color: #d8efff;
+      font-weight: bold;
+    }
+
+    .beurt-banner {
+      background: rgba(9, 36, 61, 0.85);
+      border: 2px solid #ffe600;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .beurt-banner .label {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #ffe600;
+      letter-spacing: 0.6px;
+    }
+
+    .beurt-banner .tekst {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .btn-actie {
+      background: #ffe600;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
       display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .tile {
+      position: relative;
+      min-height: 156px;
+      background: rgba(10, 40, 70, 0.82);
+      border: 2px solid #9ed4ff;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 18px 14px;
+      display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: #ffffff;
+      justify-content: center;
       text-align: center;
-      font-size: 14px;
-      font-weight: bold;
-      text-shadow: 1px 1px 2px #000000;
-      cursor: pointer;
-    }
-
-    .desktop-icon:hover,
-    .desktop-icon:active {
-      background-color: rgba(0, 0, 128, 0.55);
-      border: 1px dotted #ffffff;
-    }
-
-    .icon-box {
-      width: 66px;
-      height: 54px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 0, 0, 0.18);
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-    }
-
-    /* Programma-vensters binnen de Windows-schil */
-    .app-window {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      width: calc(100% - 28px);
-      height: calc(100% - 28px);
-      background-color: #c0c0c0;
-      color: #000000;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      box-shadow: 3px 3px 0px #000000;
-      display: none;
-      flex-direction: column;
-      padding: 3px;
-      z-index: 100;
-    }
-
-    .app-window.open {
-      display: flex;
-    }
-
-    .app-window.minimized {
-      display: none;
-    }
-
-    .app-window.maximized {
-      top: 0 !important;
-      left: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-    }
-
-    .win-titlebar {
-      background: #808080;
-      color: #dfdfdf;
-      padding: 5px 7px;
-      font-size: 14px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
     }
 
-    .app-window.active .win-titlebar {
-      background: linear-gradient(90deg, #000080, #1084d0);
-      color: #ffffff;
+    .tile:hover {
+      transform: translateY(-2px);
+      border-color: #ffe600;
+      background: rgba(16, 60, 102, 0.94);
     }
 
-    .win-title-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .tile.dialyse-overzicht {
+      background: linear-gradient(180deg, #1971c2 0%, #12528f 100%);
+      border-color: #ffe600;
     }
 
-    .win-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
+    .tile.dialyse-console {
+      background: linear-gradient(180deg, #1e8e3e 0%, #14632b 100%);
+      border-color: #99ff99;
     }
 
-    .win-ctrl-btn {
-      min-width: 28px;
-      height: 24px;
-      padding: 0 6px;
-      background-color: #c0c0c0;
-      color: #000000;
-      font-size: 13px;
-      font-weight: bold;
+    .tile.vervoer {
+      background: linear-gradient(180deg, #2468a1 0%, #154773 100%);
+    }
+
+    .tile-icoon {
+      font-size: 38px;
       line-height: 1;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      cursor: pointer;
     }
 
-    .win-ctrl-btn:active {
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      background-color: #dfdfdf;
-    }
-
-    .win-content {
-      flex: 1;
-      background: #ffffff;
-      border-top: 2px solid #808080;
-      border-left: 2px solid #808080;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      overflow: hidden;
-    }
-
-    .win-content iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: #ffffff;
-    }
-
-    /* Taakbalk */
-    .taskbar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 42px;
-      background-color: #c0c0c0;
-      color: #000000;
-      border-top: 2px solid #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 6px;
-      gap: 6px;
-      z-index: 500;
-    }
-
-    .taskbar-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .taskbar-apps {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .taskbar-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .win-btn {
-      background-color: #c0c0c0;
-      color: #000000;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: bold;
-      padding: 5px 11px;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      box-shadow: 1px 1px 0px #000000;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-    }
-
-    .win-btn:active,
-    .win-btn.active {
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      background-color: #dfdfdf;
-    }
-
-    .clock-box {
-      background-color: #c0c0c0;
-      color: #000000;
-      font-size: 13px;
-      font-weight: bold;
-      padding: 6px 10px;
-      border-top: 2px solid #808080;
-      border-left: 2px solid #808080;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      white-space: nowrap;
-    }
-
-    /* Startmenu */
-    .start-menu {
-      display: none;
-      position: fixed;
-      left: 6px;
-      bottom: 46px;
-      width: 240px;
-      background-color: #c0c0c0;
-      color: #000000;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      box-shadow: 2px 2px 0px #000000;
-      padding: 3px;
-      z-index: 600;
-    }
-
-    .start-menu.open {
-      display: block;
-    }
-
-    .start-banner {
-      background: linear-gradient(180deg, #000080, #1084d0);
+    .tile-titel {
+      font-size: 19px;
+      font-weight: 900;
       color: #ffffff;
-      font-weight: bold;
-      padding: 8px;
-      font-size: 14px;
-      margin-bottom: 3px;
     }
 
-    .start-item {
+    .tile-sub {
+      font-size: 12px;
+      font-weight: bold;
+      color: #ffe600;
+    }
+
+    .tile-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #ffe600;
+      color: #000000;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border: 1px solid #000000;
+    }
+
+    .onder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .status-kaart {
+      background: rgba(10, 40, 70, 0.72);
+      border: 2px solid #7ec2f2;
+      padding: 12px;
+    }
+
+    .status-kaart .k {
+      font-size: 12px;
+      color: #9ed4ff;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .status-kaart .v {
+      font-size: 22px;
+      color: #ffe600;
+      font-weight: 900;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-kaart .d {
+      font-size: 12px;
+      color: #d8efff;
+      margin-top: 2px;
+    }
+
+    .taskbar {
+      max-width: 1120px;
       width: 100%;
-      background: transparent;
-      border: 0;
+      margin: 12px auto 0 auto;
+      background: linear-gradient(180deg, #2468a1 0%, #10385c 100%);
+      border: 3px solid #7ec2f2;
+      padding: 8px 12px;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 9px 10px;
-      text-decoration: none;
-      color: #000000;
-      font-size: 14px;
-      font-weight: bold;
-      text-align: left;
-      cursor: pointer;
     }
 
-    .start-item:hover {
-      background-color: #000080;
-      color: #ffffff;
+    .task-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .task-btn {
+      background: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    @media (max-width: 920px) {
+      .tiles-grid { grid-template-columns: repeat(2, 1fr); }
+      .onder-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .tiles-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <main class="desktop" aria-label="Bureaublad">
-    <!-- Bureaublad-icoon: Dialyse -->
-    <button type="button" class="desktop-icon" onclick="openApp('dialyse')" title="Open Dialyse">
-      <span class="icon-box">
-        <svg width="56" height="44" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="2" y="2" width="60" height="48" rx="4" fill="#1d5d96" stroke="#7ec2f2" stroke-width="3"/>
-          <rect x="6" y="7" width="10" height="38" fill="#0d3559" stroke="#7ec2f2" stroke-width="1.5"/>
-          <rect x="50" y="7" width="8" height="38" fill="#1fa39c" stroke="#9df5ef" stroke-width="1.5"/>
-          <circle cx="33" cy="26" r="13" fill="#0d3559" stroke="#7ec2f2" stroke-width="2"/>
-          <path d="M33 26 L33 13 A13 13 0 0 1 44 20 Z" fill="#ffe600"/>
-          <path d="M33 26 L44 20 A13 13 0 1 1 20 26 Z" fill="#2fb344"/>
-          <circle cx="33" cy="26" r="5" fill="#1d5d96" stroke="#ffffff" stroke-width="1.5"/>
-        </svg>
-      </span>
-      <span>Dialyse</span>
-    </button>
-
-    <!-- Bureaublad-icoon: Vervoer -->
-    <button type="button" class="desktop-icon" onclick="openApp('vervoer')" title="Open Vervoer">
-      <span class="icon-box">
-        <svg width="56" height="44" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="4" y="12" width="56" height="24" rx="4" fill="#000080" stroke="#ffffff" stroke-width="2"/>
-          <rect x="10" y="16" width="16" height="9" fill="#99d6ff"/>
-          <rect x="30" y="16" width="18" height="9" fill="#99d6ff"/>
-          <circle cx="17" cy="39" r="6" fill="#222222" stroke="#c0c0c0" stroke-width="2"/>
-          <circle cx="47" cy="39" r="6" fill="#222222" stroke="#c0c0c0" stroke-width="2"/>
-        </svg>
-      </span>
-      <span>Vervoer</span>
-    </button>
-
-    <!-- Venster: Dialyse -->
-    <section id="win-dialyse" class="app-window" onmousedown="focusApp('dialyse')">
-      <div class="win-titlebar">
-        <span class="win-title-left">🩺 Dialyse</span>
-        <div class="win-controls">
-          <a class="win-ctrl-btn" href="dialyse.html" target="_blank" title="Open in los tabblad">↗</a>
-          <button type="button" class="win-ctrl-btn" onclick="minimizeApp('dialyse')" title="Minimaliseren">_</button>
-          <button type="button" class="win-ctrl-btn" onclick="toggleMaximize('dialyse')" title="Maximaliseren">□</button>
-          <button type="button" class="win-ctrl-btn" onclick="closeApp('dialyse')" title="Sluiten">×</button>
-        </div>
+  <div class="desktop-frame">
+    <div class="header-balk">
+      <div>
+        <div class="systeem-titel">L. Wagt Systems — Windows-schil</div>
+        <div class="systeem-sub">Dialyse • Planning &amp; Herhaling • Vervoer • Cloud-sync</div>
       </div>
-      <div class="win-content">
-        <iframe id="frame-dialyse" data-src="dialyse.html" title="Dialyse"></iframe>
+      <div class="klok-chip">
+        <div class="tijd" id="sysTijd">--:--:--</div>
+        <div class="datum" id="sysDatum">-- -- ----</div>
       </div>
-    </section>
+    </div>
 
-    <!-- Venster: Vervoer -->
-    <section id="win-vervoer" class="app-window" onmousedown="focusApp('vervoer')">
-      <div class="win-titlebar">
-        <span class="win-title-left">🚐 Vervoer</span>
-        <div class="win-controls">
-          <a class="win-ctrl-btn" href="vervoer.html" target="_blank" title="Open in los tabblad">↗</a>
-          <button type="button" class="win-ctrl-btn" onclick="minimizeApp('vervoer')" title="Minimaliseren">_</button>
-          <button type="button" class="win-ctrl-btn" onclick="toggleMaximize('vervoer')" title="Maximaliseren">□</button>
-          <button type="button" class="win-ctrl-btn" onclick="closeApp('vervoer')" title="Sluiten">×</button>
-        </div>
+    <div class="beurt-banner">
+      <div>
+        <div class="label">★ Eerst aan de beurt — Dialyse overzicht</div>
+        <div class="tekst" id="beurtTekst">Geen openstaande sessie gepland</div>
       </div>
-      <div class="win-content">
-        <iframe id="frame-vervoer" data-src="vervoer.html" title="Vervoer"></iframe>
-      </div>
-    </section>
-  </main>
+      <a class="btn-actie" href="dialyse-overzicht.html">📅 Open Dialyse overzicht</a>
+    </div>
 
-  <!-- Startmenu -->
-  <div id="startMenu" class="start-menu">
-    <div class="start-banner">L. Wagt Systems</div>
-    <button type="button" class="start-item" onclick="openApp('dialyse')">🩺 Dialyse</button>
-    <button type="button" class="start-item" onclick="openApp('vervoer')">🚐 Vervoer</button>
-    <a class="start-item" href="index.html">🏠 Startmenu</a>
+    <div class="tiles-grid">
+      <a class="tile dialyse-overzicht" href="dialyse-overzicht.html">
+        <span class="tile-badge" id="badgeOverzicht">0</span>
+        <span class="tile-icoon">📅</span>
+        <span class="tile-titel">Dialyse overzicht</span>
+        <span class="tile-sub">Planning • Herhaling • PDF</span>
+      </a>
+
+      <a class="tile dialyse-console" href="dialyse.html">
+        <span class="tile-icoon">⏱️</span>
+        <span class="tile-titel">Dialyse console</span>
+        <span class="tile-sub">UF goal • Rate • Klok</span>
+      </a>
+
+      <a class="tile vervoer" href="vervoer.html">
+        <span class="tile-icoon">🚕</span>
+        <span class="tile-titel">Vervoer</span>
+        <span class="tile-sub">Privé • Comtax • Bluecab</span>
+      </a>
+
+      <a class="tile" href="index.html">
+        <span class="tile-icoon">🏠</span>
+        <span class="tile-titel">Start</span>
+        <span class="tile-sub">Portal &amp; snelkoppelingen</span>
+      </a>
+    </div>
+
+    <div class="onder-grid">
+      <div class="status-kaart">
+        <div class="k">Laatste UF advies / goal</div>
+        <div class="v" id="statusUf">—</div>
+        <div class="d" id="statusUfSub">Geen sessie geladen</div>
+      </div>
+      <div class="status-kaart">
+        <div class="k">Drooggewicht</div>
+        <div class="v" id="statusDroog">—</div>
+        <div class="d">Lokaal &amp; Firebase gekoppeld</div>
+      </div>
+      <div class="status-kaart">
+        <div class="k">Firebase status</div>
+        <div class="v" id="statusFirebase">Verbinden…</div>
+        <div class="d">lwagt_os/dialyse</div>
+      </div>
+    </div>
   </div>
 
-  <!-- Taakbalk -->
-  <footer class="taskbar">
-    <div class="taskbar-left">
-      <button type="button" id="startBtn" class="win-btn" onclick="toggleStartMenu()">⊞ Start</button>
-      <div id="taskbarApps" class="taskbar-apps"></div>
+  <div class="taskbar">
+    <div class="task-links">
+      <a class="task-btn" href="index.html">Start</a>
+      <a class="task-btn" href="dialyse-overzicht.html">Dialyse overzicht</a>
+      <a class="task-btn" href="dialyse.html">Dialyse console</a>
+      <a class="task-btn" href="vervoer.html">Vervoer</a>
     </div>
-    <div class="taskbar-right">
-      <button type="button" id="fullscreenBtn" class="win-btn" onclick="toggleFullscreen()" title="Volledig beeld">⛶ Volledig beeld</button>
-      <button type="button" class="win-btn" onclick="refreshSchil()" title="Vernieuwen">↻ Refresh</button>
-      <div id="klok" class="clock-box">--:--</div>
-    </div>
-  </footer>
+    <div style="font-size:12px;font-weight:bold;color:#d8efff;">L. Wagt Systems</div>
+  </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-    var apps = {
-      dialyse: { title: "🩺 Dialyse", open: false, minimized: false },
-      vervoer: { title: "🚐 Vervoer", open: false, minimized: false }
+    var STANDAARD_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+      authDomain: "mijnwindows.firebaseapp.com",
+      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mijnwindows",
+      storageBucket: "mijnwindows.firebasestorage.app",
+      messagingSenderId: "252947278224",
+      appId: "1:252947278224:web:94931928686134337bab15"
     };
-    var topZ = 100;
-    var activeApp = null;
 
-    function toggleStartMenu() {
-      document.getElementById("startMenu").classList.toggle("open");
-    }
-
-    document.addEventListener("click", function(e) {
-      var menu = document.getElementById("startMenu");
-      var btn = document.getElementById("startBtn");
-      if (!menu.contains(e.target) && !btn.contains(e.target)) {
-        menu.classList.remove("open");
-      }
-    });
-
-    function openApp(id) {
-      var win = document.getElementById("win-" + id);
-      var frame = document.getElementById("frame-" + id);
-      if (!win || !apps[id]) return;
-
-      document.getElementById("startMenu").classList.remove("open");
-
-      if (!frame.getAttribute("src")) {
-        frame.setAttribute("src", frame.getAttribute("data-src"));
-      }
-
-      apps[id].open = true;
-      apps[id].minimized = false;
-      win.classList.add("open");
-      win.classList.remove("minimized");
-
-      focusApp(id);
-    }
-
-    function focusApp(id) {
-      if (!apps[id] || !apps[id].open) return;
-      topZ += 1;
-      activeApp = id;
-
-      Object.keys(apps).forEach(function(key) {
-        var win = document.getElementById("win-" + key);
-        if (key === id) {
-          win.style.zIndex = topZ;
-          win.classList.add("active");
-        } else {
-          win.classList.remove("active");
-        }
-      });
-
-      renderTaskbar();
-    }
-
-    function minimizeApp(id) {
-      var win = document.getElementById("win-" + id);
-      if (!win || !apps[id]) return;
-      apps[id].minimized = true;
-      win.classList.add("minimized");
-      win.classList.remove("active");
-      if (activeApp === id) activeApp = null;
-      renderTaskbar();
-    }
-
-    function toggleMaximize(id) {
-      var win = document.getElementById("win-" + id);
-      if (!win) return;
-      win.classList.toggle("maximized");
-      focusApp(id);
-    }
-
-    function closeApp(id) {
-      var win = document.getElementById("win-" + id);
-      var frame = document.getElementById("frame-" + id);
-      if (!win || !apps[id]) return;
-      apps[id].open = false;
-      apps[id].minimized = false;
-      win.classList.remove("open", "minimized", "maximized", "active");
-      if (frame) frame.removeAttribute("src");
-      if (activeApp === id) activeApp = null;
-      renderTaskbar();
-    }
-
-    function toggleFromTaskbar(id) {
-      if (!apps[id] || !apps[id].open) return;
-      if (apps[id].minimized || activeApp !== id) {
-        apps[id].minimized = false;
-        document.getElementById("win-" + id).classList.remove("minimized");
-        focusApp(id);
-      } else {
-        minimizeApp(id);
-      }
-    }
-
-    function renderTaskbar() {
-      var container = document.getElementById("taskbarApps");
-      container.innerHTML = "";
-
-      Object.keys(apps).forEach(function(id) {
-        if (!apps[id].open) return;
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "win-btn" + (activeApp === id && !apps[id].minimized ? " active" : "");
-        btn.textContent = apps[id].title;
-        btn.onclick = function() { toggleFromTaskbar(id); };
-        container.appendChild(btn);
-      });
-    }
-
-    function updateFullscreenButton() {
-      var btn = document.getElementById("fullscreenBtn");
-      if (!btn) return;
-      var actief = !!document.fullscreenElement;
-      btn.classList.toggle("active", actief);
-      btn.textContent = actief ? "🗗 Venster" : "⛶ Volledig beeld";
-    }
-
-    function toggleFullscreen() {
-      var doc = document;
-      var el = doc.documentElement;
-      if (!doc.fullscreenElement) {
-        var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-        if (req) {
-          req.call(el).catch(function() {});
-        }
-      } else {
-        var exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
-        if (exit) {
-          exit.call(doc).catch(function() {});
-        }
-      }
-    }
-
-    function refreshSchil() {
-      var actiefFrame = activeApp ? document.getElementById("frame-" + activeApp) : null;
-      if (actiefFrame && actiefFrame.contentWindow && apps[activeApp] && apps[activeApp].open && !apps[activeApp].minimized) {
-        try {
-          actiefFrame.contentWindow.location.reload();
-          return;
-        } catch (e) {}
-      }
-      window.location.reload();
-    }
-
-    document.addEventListener("fullscreenchange", updateFullscreenButton);
-    document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+    var STORAGE_KEY = "lwagt_dialyse_laatste_v10";
+    var OVERZICHT_KEY = "lwagt_dialyse_overzicht_v1";
+    var DRY_KEY = "lwagt_dialyse_drooggewicht_v1";
 
     function updateKlok() {
       var nu = new Date();
-      document.getElementById("klok").textContent =
-        String(nu.getHours()).padStart(2, "0") + ":" + String(nu.getMinutes()).padStart(2, "0");
+      document.getElementById("sysTijd").textContent = nu.toLocaleTimeString("nl-NL");
+      document.getElementById("sysDatum").textContent = nu.toLocaleDateString("nl-NL", {
+        weekday: "short",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
     }
 
-    updateKlok();
-    setInterval(updateKlok, 15000);
+    function parseDtMs(str) {
+      var m = String(str || "").match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+      if (!m) return Number.MAX_SAFE_INTEGER;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0).getTime();
+    }
+
+    function formatKort(str) {
+      var m = String(str || "").match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})/);
+      if (!m) return str || "—";
+      return m[3] + "-" + m[2] + " " + m[4];
+    }
+
+    function renderOverzichtSamenvatting(lijst) {
+      var openstaand = (lijst || []).filter(function(s) { return !s.afgerond; });
+      openstaand.sort(function(a, b) { return parseDtMs(a.startDatumTijd) - parseDtMs(b.startDatumTijd); });
+
+      document.getElementById("badgeOverzicht").textContent = openstaand.length;
+
+      var eerste = openstaand[0] || null;
+      if (eerste) {
+        var typeLabel = eerste.sessieType === "nacht" ? "Nachtdialyse" : "Dagdialyse";
+        document.getElementById("beurtTekst").textContent =
+          typeLabel + " • " + formatKort(eerste.startDatumTijd)
+          + " • UF goal " + (eerste.ufGoal || 0) + " ml • Rate " + (eerste.ufRate || 0) + " ml/h";
+      } else {
+        document.getElementById("beurtTekst").textContent = "Geen openstaande sessie gepland";
+      }
+    }
+
+    function renderLaatsteState(state, dry) {
+      if (state) {
+        var advies = Number(state.preGewicht || 0) - Number(dry || state.dryGewicht || 0) + (state.sessieType === "nacht" ? 0.3 : 0.6);
+        advies = Math.max(0, advies);
+        document.getElementById("statusUf").textContent = advies.toFixed(1) + " L / " + (state.ufGoal || 0) + " ml";
+        document.getElementById("statusUfSub").textContent =
+          (state.sessieType === "nacht" ? "Nachtdialyse" : "Dagdialyse") + " • Rate " + (state.ufRate || 0) + " ml/h";
+      }
+      if (dry !== null && dry !== undefined && !isNaN(parseFloat(dry))) {
+        document.getElementById("statusDroog").textContent = Number(dry).toFixed(1) + " kg";
+      }
+    }
+
+    function init() {
+      updateKlok();
+      setInterval(updateKlok, 1000);
+
+      var dry = null;
+      var state = null;
+      var lijst = [];
+
+      try {
+        var dryRaw = localStorage.getItem(DRY_KEY);
+        if (dryRaw) dry = parseFloat(dryRaw);
+        var stateRaw = localStorage.getItem(STORAGE_KEY);
+        if (stateRaw) state = JSON.parse(stateRaw);
+        var ovRaw = localStorage.getItem(OVERZICHT_KEY);
+        if (ovRaw) {
+          var parsed = JSON.parse(ovRaw);
+          if (Array.isArray(parsed)) lijst = parsed;
+        }
+      } catch (e) {}
+
+      renderLaatsteState(state, dry);
+      renderOverzichtSamenvatting(lijst);
+
+      if (typeof firebase !== "undefined") {
+        try {
+          var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(STANDAARD_FIREBASE_CONFIG);
+          var db = firebase.database(app);
+          document.getElementById("statusFirebase").textContent = "Verbonden";
+
+          db.ref("lwagt_os/dialyse/laatste").once("value", function(snap) {
+            var val = snap.val();
+            if (val) renderLaatsteState(val, val.dryGewicht !== undefined ? val.dryGewicht : dry);
+          });
+
+          db.ref("lwagt_os/dialyse/overzicht").once("value", function(snap) {
+            var val = snap.val();
+            if (val && typeof val === "object") {
+              var remoteList = Object.keys(val).map(function(k) { return val[k]; });
+              if (remoteList.length) renderOverzichtSamenvatting(remoteList);
+            }
+          });
+        } catch (e) {
+          document.getElementById("statusFirebase").textContent = "Lokaal";
+        }
+      } else {
+        document.getElementById("statusFirebase").textContent = "Lokaal";
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>
