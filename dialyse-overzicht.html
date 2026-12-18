@@ -13,6 +13,9 @@
     .btn-nav.groen { background: #1e8e3e; color: #ffffff; }
     .btn-nav.blauw { background: #1971c2; color: #ffffff; }
     .btn-nav.geel  { background: #ffe600; color: #000000; }
+    .sync-badge { font-size: 12px; font-weight: bold; padding: 6px 10px; border: 2px solid #7ec2f2; background: #09243d; color: #ffe600; }
+    .sync-badge.ok { border-color: #99ff99; color: #99ff99; }
+    .sync-badge.fout { border-color: #ff8787; color: #ff8787; }
     .console-frame { max-width: 1180px; margin: 0 auto; background: linear-gradient(180deg, #2d79b8 0%, #1d5d96 100%); border: 4px solid #7ec2f2; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); padding: 14px; display: flex; flex-direction: column; gap: 14px; }
     .tab-balk { display: flex; gap: 8px; border-bottom: 3px solid #7ec2f2; padding-bottom: 8px; flex-wrap: wrap; }
     .tab-btn { background: #0b2c4a; color: #d8efff; border: 2px solid #7ec2f2; padding: 10px 20px; font-size: 16px; font-weight: 900; cursor: pointer; }
@@ -60,12 +63,13 @@
 <body>
 
   <div class="top-balk">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <a class="btn-nav" href="./windows.html">← Windows</a>
       <a class="btn-nav groen" href="./dialyse.html">⏱️ Dialyse</a>
       <a class="btn-nav" href="./vervoer.html">Vervoer</a>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span id="syncStatus" class="sync-badge">🔄 Verbinden…</span>
       <button type="button" class="btn-nav blauw" onclick="exportCsv()">⬇ CSV</button>
       <button type="button" class="btn-nav" onclick="exporteerVolledigPdf()">📄 PDF</button>
     </div>
@@ -281,6 +285,13 @@
     var overzichtRef = null;
     var dialyseRef = null;
 
+    function zetSyncStatus(tekst, type) {
+      var el = document.getElementById("syncStatus");
+      if (!el) return;
+      el.textContent = tekst;
+      el.className = "sync-badge" + (type ? " " + type : "");
+    }
+
     function toonToast(tekst) {
       var t = document.getElementById("toast");
       t.textContent = "✔ " + tekst;
@@ -336,12 +347,18 @@
       return openstaand.concat(afgerond);
     }
 
-    function bewaarSessies() {
+    function bewaarLokaal() {
       try { localStorage.setItem(OVERZICHT_KEY, JSON.stringify(sessies)); } catch (e) {}
+    }
+
+    function bewaarSessies() {
+      bewaarLokaal();
       if (overzichtRef) {
         var map = {};
         sessies.forEach(function(s) { map[s.id] = s; });
-        overzichtRef.set(map).catch(function() {});
+        overzichtRef.set(map)
+          .then(function() { zetSyncStatus("🟢 Live gesynchroniseerd", "ok"); })
+          .catch(function() { zetSyncStatus("🔴 Sync mislukt (lokaal)", "fout"); });
       }
     }
 
@@ -568,7 +585,15 @@
       document.getElementById("planEind").value = toInputDt(new Date(nu.getTime() + 4 * 3600 * 1000));
       document.getElementById("planEindDatum").value = toInputDate(new Date(nu.getTime() + 14 * 86400000));
 
-      try { var raw = localStorage.getItem(OVERZICHT_KEY); if (raw) { var p = JSON.parse(raw); if (Array.isArray(p)) sessies = p; } } catch (e) {}
+      try {
+        var raw = localStorage.getItem(OVERZICHT_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (Array.isArray(p)) sessies = p;
+        }
+      } catch (e) {}
+
+      render();
 
       if (typeof firebase !== "undefined") {
         try {
@@ -576,16 +601,35 @@
           var db = firebase.database(app);
           dialyseRef = db.ref("lwagt_os/dialyse/laatste");
           overzichtRef = db.ref("lwagt_os/dialyse/overzicht");
-          overzichtRef.once("value", function(snap) {
+
+          // LIVE sync: elke wijziging op welke tablet dan ook komt hier direct binnen
+          overzichtRef.on("value", function(snap) {
             var val = snap.val();
             if (val && typeof val === "object") {
-              var remoteList = Object.keys(val).map(function(k) { return val[k]; });
-              if (remoteList.length && !sessies.length) { sessies = remoteList; render(); }
+              sessies = Object.keys(val).map(function(k) { return val[k]; });
+              bewaarLokaal();
+              render();
+              zetSyncStatus("🟢 Live gesynchroniseerd", "ok");
+            } else {
+              // Cloud is nog leeg, maar lokaal staat er wel iets -> eenmalig uploaden
+              if (sessies.length > 0) {
+                bewaarSessies();
+              } else {
+                sessies = [];
+                bewaarLokaal();
+                render();
+                zetSyncStatus("🟢 Live (leeg)", "ok");
+              }
             }
+          }, function() {
+            zetSyncStatus("🔴 Geen cloud-verbinding", "fout");
           });
-        } catch (e) {}
+        } catch (e) {
+          zetSyncStatus("🔴 Firebase fout", "fout");
+        }
+      } else {
+        zetSyncStatus("🔴 Offline (lokaal)", "fout");
       }
-      render();
     }
     init();
   </script>
