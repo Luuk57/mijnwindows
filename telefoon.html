@@ -283,6 +283,44 @@
       border-right: 1px solid #ffffff;
       border-bottom: 1px solid #ffffff;
     }
+
+    /* Windows OS Toast-melding */
+    .toast-box {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(30px);
+      width: calc(100% - 24px);
+      max-width: 520px;
+      background-color: #008000;
+      color: #ffffff;
+      border-top: 3px solid #99ff99;
+      border-left: 3px solid #99ff99;
+      border-right: 3px solid #003300;
+      border-bottom: 3px solid #003300;
+      box-shadow: 3px 3px 0px #000000;
+      padding: 14px 16px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-box.toon {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-box.fout {
+      background-color: #cc0000;
+      border-top-color: #ff9999;
+      border-left-color: #ff9999;
+      border-right-color: #440000;
+      border-bottom-color: #440000;
+    }
   </style>
 </head>
 <body>
@@ -351,6 +389,9 @@
     </div>
   </div>
 
+  <!-- Toast melding -->
+  <div id="toastBox" class="toast-box"></div>
+
   <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -375,6 +416,18 @@
     var rittenLijst = [];
     var zelflerendeKeuzes = { van: [], naar: [], chauffeur: [], bedrijf: [] };
     var actieveRitId = null;
+    var toastTimer = null;
+
+    function toonToast(tekst, isFout) {
+      var box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = (isFout ? "✖ " : "✔ ") + tekst;
+      box.className = "toast-box toon" + (isFout ? " fout" : "");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        box.className = "toast-box" + (isFout ? " fout" : "");
+      }, 3000);
+    }
 
     function zetMelding(tekst) {
       document.getElementById("statusMelding").textContent = tekst;
@@ -535,11 +588,14 @@
       if (rittenRef) {
         rittenRef.child(rit.id).set(rit).then(function() {
           zetMelding(melding);
+          toonToast(melding, false);
         }).catch(function(err) {
           zetMelding("Fout bij opslaan: " + err.message);
+          toonToast("Fout bij opslaan: " + err.message, true);
         });
       } else {
         zetMelding(melding + " (lokaal opgeslagen)");
+        toonToast(melding + " (lokaal)", false);
       }
     }
 
@@ -549,7 +605,7 @@
       var nu = nuIsoDatumTijd();
       rit.start = nu;
       rit.status = bepaalStatus(rit);
-      slaRitOpInFirebase(rit, "Start ingevuld: " + formatWeergaveDatumTijd(nu));
+      slaRitOpInFirebase(rit, "Start opgeslagen: " + formatWeergaveDatumTijd(nu));
     }
 
     function zetStopNu() {
@@ -558,7 +614,7 @@
       var nu = nuIsoDatumTijd();
       rit.stop = nu;
       rit.status = bepaalStatus(rit);
-      slaRitOpInFirebase(rit, "Stop ingevuld: " + formatWeergaveDatumTijd(nu));
+      slaRitOpInFirebase(rit, "Stop opgeslagen: " + formatWeergaveDatumTijd(nu));
     }
 
     function formatAdresUitNominatim(data, fallbackCoords) {
@@ -605,12 +661,12 @@
             });
           },
           function() {
-            slaRitOpInFirebase(rit, "Tijd opgeslagen (GPS niet beschikbaar of geweigerd).");
+            slaRitOpInFirebase(rit, "Tijd opgeslagen (geen GPS-signaal).");
           },
           { enableHighAccuracy: true, timeout: 10000 }
         );
       } else {
-        slaRitOpInFirebase(rit, "Tijd opgeslagen (geen GPS op dit apparaat).");
+        slaRitOpInFirebase(rit, "Tijd opgeslagen (geen GPS op apparaat).");
       }
     }
 
@@ -720,8 +776,10 @@
         renderLijst();
         if (actieveRitId) renderDetail();
         zetMelding("Opgehaald: " + new Date().toLocaleTimeString("nl-NL"));
+        toonToast("Ritten opgehaald!", false);
       }).catch(function(err) {
         zetMelding("Leesfout: " + err.message);
+        toonToast("Fout bij ophalen: " + err.message, true);
       });
     }
 
