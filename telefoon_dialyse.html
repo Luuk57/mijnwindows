@@ -46,6 +46,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      padding-bottom: 70px;
     }
 
     fieldset {
@@ -117,6 +118,33 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    .vink-rij {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .vink-kaart {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #808080;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .vink-kaart input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
     }
 
     .btn {
@@ -216,6 +244,7 @@
       padding: 8px;
       margin-bottom: 8px;
       font-size: 13px;
+      line-height: 1.45;
     }
 
     .lijst-kop {
@@ -227,11 +256,56 @@
       color: #000080;
     }
 
+    .lijst-regel-1,
+    .lijst-regel-2 {
+      word-break: break-word;
+    }
+
+    .lijst-regel-2 {
+      margin-top: 3px;
+      padding-top: 3px;
+      border-top: 1px dashed #cccccc;
+      color: #222222;
+    }
+
     .status-strip {
       padding: 6px 10px;
       font-size: 12px;
       background: #dfdfdf;
       border-top: 1px solid #808080;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a1a1a;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    #toast.zichtbaar {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.ok {
+      background: #006600;
+    }
+
+    #toast.fout {
+      background: #990000;
     }
   </style>
 </head>
@@ -297,6 +371,31 @@
       <label for="hartslag">Hartslag (bpm)</label>
       <input type="number" id="hartslag" placeholder="bijv. 72">
 
+      <div class="twee-kol">
+        <div>
+          <label for="fragmin2500">Fragmin 2500</label>
+          <input type="number" step="0.1" id="fragmin2500" placeholder="0">
+        </div>
+        <div>
+          <label for="fragmin5000">Fragmin 5000</label>
+          <input type="number" step="0.1" id="fragmin5000" placeholder="0">
+        </div>
+      </div>
+
+      <div class="vink-rij">
+        <label class="vink-kaart" for="epoIjzer">
+          <input type="checkbox" id="epoIjzer">
+          <span>Epo/Ijzer</span>
+        </label>
+        <label class="vink-kaart" for="shuntFlowmeting">
+          <input type="checkbox" id="shuntFlowmeting">
+          <span>Shuntflowmeting</span>
+        </label>
+      </div>
+
+      <label for="flowResultaat">Resultaat flowmeting</label>
+      <input type="number" step="0.1" id="flowResultaat" placeholder="bijv. 1250">
+
       <label for="opmerking">Opmerking</label>
       <textarea id="opmerking" placeholder="Bijv. kramp, moe, etc."></textarea>
 
@@ -307,12 +406,13 @@
     </fieldset>
 
     <fieldset>
-      <legend>Laatste metingen</legend>
+      <legend>Overzicht dialyse (laatste metingen)</legend>
       <div id="metingenLijst">Laden...</div>
     </fieldset>
   </div>
 
   <div class="status-strip" id="statusMelding">Gereed.</div>
+  <div id="toast"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -332,6 +432,18 @@
 
     var metingenRef = null;
     var metingen = [];
+    var toastTimer = null;
+
+    function toonToast(tekst, type) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = tekst;
+      el.className = 'zichtbaar ' + (type === 'fout' ? 'fout' : 'ok');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        el.className = '';
+      }, 2800);
+    }
 
     function zetMelding(t) {
       var el = document.getElementById('statusMelding');
@@ -349,6 +461,7 @@
       var nu = new Date();
       document.getElementById(dId).value = nu.getFullYear() + '-' + String(nu.getMonth() + 1).padStart(2, '0') + '-' + String(nu.getDate()).padStart(2, '0');
       document.getElementById(tId).value = String(nu.getHours()).padStart(2, '0') + ':' + String(nu.getMinutes()).padStart(2, '0');
+      toonToast('✓ Tijd ingevuld: ' + document.getElementById(tId).value, 'ok');
     }
 
     function berekenUf() {
@@ -384,11 +497,14 @@
     }
 
     function maakLeeg() {
-      ['startDatum', 'startTijd', 'eindDatum', 'eindTijd', 'voorGewicht', 'naGewicht', 'bpBoven', 'bpOnder', 'hartslag', 'opmerking'].forEach(function(id) {
+      ['startDatum', 'startTijd', 'eindDatum', 'eindTijd', 'voorGewicht', 'naGewicht', 'bpBoven', 'bpOnder', 'hartslag', 'fragmin2500', 'fragmin5000', 'flowResultaat', 'opmerking'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.value = '';
       });
+      document.getElementById('epoIjzer').checked = false;
+      document.getElementById('shuntFlowmeting').checked = false;
       berekenUf();
+      toonToast('✓ Velden leeggemaakt', 'ok');
     }
 
     function slaMetingOp() {
@@ -407,6 +523,11 @@
         bpBoven: document.getElementById('bpBoven').value,
         bpOnder: document.getElementById('bpOnder').value,
         hartslag: document.getElementById('hartslag').value,
+        fragmin2500: document.getElementById('fragmin2500').value,
+        fragmin5000: document.getElementById('fragmin5000').value,
+        epoIjzer: document.getElementById('epoIjzer').checked,
+        shuntFlowmeting: document.getElementById('shuntFlowmeting').checked,
+        flowResultaat: document.getElementById('flowResultaat').value,
         opmerking: document.getElementById('opmerking').value.trim()
       };
 
@@ -417,12 +538,15 @@
       if (metingenRef) {
         metingenRef.child(id).set(item).then(function() {
           zetMelding('Dialyse opgeslagen in Firebase.');
+          toonToast('✓ Dialyse opgeslagen in Firebase', 'ok');
           maakLeeg();
         }).catch(function(err) {
           zetMelding('Lokaal opgeslagen; Firebase fout: ' + err.message);
+          toonToast('Fout bij opslaan: ' + err.message, 'fout');
         });
       } else {
         zetMelding('Lokaal opgeslagen.');
+        toonToast('✓ Dialyse lokaal opgeslagen', 'ok');
         maakLeeg();
       }
     }
@@ -433,11 +557,16 @@
       slaLokaalOp(metingen);
       renderLijst();
       if (metingenRef) metingenRef.child(id).remove();
+      toonToast('✓ Meting verwijderd', 'ok');
     }
 
     function formatNlDatum(iso) {
       var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
       return m ? (m[3] + '-' + m[2] + '-' + m[1]) : (iso || '-');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function renderLijst() {
@@ -452,14 +581,32 @@
           ? (String(m.ufAdvies).replace('.', ',') + ' L')
           : '—';
         var bpTekst = (m.bpBoven || m.bpOnder) ? ((m.bpBoven || '?') + '/' + (m.bpOnder || '?')) : '—';
+        var f2500 = (m.fragmin2500 !== '' && m.fragmin2500 !== undefined) ? m.fragmin2500 : '—';
+        var f5000 = (m.fragmin5000 !== '' && m.fragmin5000 !== undefined) ? m.fragmin5000 : '—';
+        var epoTekst = m.epoIjzer ? '☑' : '☐';
+        var shuntTekst = m.shuntFlowmeting ? '☑' : '☐';
+        var flowTekst = (m.flowResultaat !== '' && m.flowResultaat !== undefined) ? m.flowResultaat : '—';
+
         return '<div class="lijst-item">'
           + '<div class="lijst-kop">'
-            + '<span>' + formatNlDatum(m.startDatum) + ' ' + (m.startTijd || '') + (m.eindDatum ? (' → ' + formatNlDatum(m.eindDatum) + ' ' + (m.eindTijd || '')) : '') + '</span>'
-            + '<button type="button" class="btn btn-mini btn-rood" onclick="verwijderMeting(\'' + m.id + '\')">Del</button>'
+            + '<span>' + escapeHtml(formatNlDatum(m.startDatum) + ' ' + (m.startTijd || '') + (m.eindDatum ? (' → ' + formatNlDatum(m.eindDatum) + ' ' + (m.eindTijd || '')) : '')) + '</span>'
+            + '<button type="button" class="btn btn-mini btn-rood" onclick="verwijderMeting(\'' + escapeHtml(m.id) + '\')">Del</button>'
           + '</div>'
-          + '<div>Voor: <strong>' + (m.voorGewicht || '—') + ' kg</strong> | Na: <strong>' + (m.naGewicht || '—') + ' kg</strong> | UF: <strong>' + ufTekst + '</strong></div>'
-          + '<div>BD: <strong>' + bpTekst + '</strong> | Hartslag: <strong>' + (m.hartslag || '—') + ' bpm</strong></div>'
-          + (m.opmerking ? ('<div>Opmerking: ' + m.opmerking + '</div>') : '')
+          + '<div class="lijst-regel-1">'
+            + 'Voor: <strong>' + escapeHtml(m.voorGewicht || '—') + ' kg</strong> | '
+            + 'Na: <strong>' + escapeHtml(m.naGewicht || '—') + ' kg</strong> | '
+            + 'UF: <strong>' + escapeHtml(ufTekst) + '</strong> | '
+            + 'BD: <strong>' + escapeHtml(bpTekst) + '</strong> | '
+            + 'HS: <strong>' + escapeHtml(m.hartslag || '—') + '</strong>'
+          + '</div>'
+          + '<div class="lijst-regel-2">'
+            + 'Fragmin 2500: <strong>' + escapeHtml(f2500) + '</strong> | '
+            + 'Fragmin 5000: <strong>' + escapeHtml(f5000) + '</strong> | '
+            + 'Epo/Ijzer: <strong>' + epoTekst + '</strong> | '
+            + 'Shuntflow: <strong>' + shuntTekst + '</strong> | '
+            + 'Flow: <strong>' + escapeHtml(flowTekst) + '</strong>'
+            + (m.opmerking ? (' | <em>' + escapeHtml(m.opmerking) + '</em>') : '')
+          + '</div>'
           + '</div>';
       }).join('');
     }
