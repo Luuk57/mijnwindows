@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Windows 98 — Tablet Schil</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
@@ -13,7 +13,7 @@
       background: #008080;
     }
     .bureaublad {
-      height: calc(100% - 42px);
+      height: calc(100% - 46px);
       padding: 18px;
       position: relative;
     }
@@ -55,7 +55,7 @@
     .venster {
       display: none;
       position: absolute;
-      inset: 14px 14px 14px 142px;
+      inset: 12px 12px 12px 138px;
       background: #c0c0c0;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
@@ -76,8 +76,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
-    .venster-knoppen { display: flex; gap: 6px; }
+    .venster-knoppen { display: flex; gap: 6px; flex-wrap: wrap; }
     .win-btn {
       background: #c0c0c0;
       color: #000000;
@@ -85,11 +86,18 @@
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      padding: 2px 8px;
-      font-size: 12px;
+      padding: 4px 10px;
+      font-size: 13px;
       font-weight: bold;
       cursor: pointer;
       text-decoration: none;
+    }
+    .win-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      background: #dfdfdf;
     }
     iframe {
       flex: 1;
@@ -98,13 +106,14 @@
       background: #ffffff;
     }
     .taakbalk {
-      height: 42px;
+      height: 46px;
       background: #c0c0c0;
       border-top: 2px solid #ffffff;
       padding: 4px 8px;
       display: flex;
       align-items: center;
       gap: 8px;
+      overflow-x: auto;
     }
     .start-btn {
       background: #c0c0c0;
@@ -112,21 +121,30 @@
       text-decoration: none;
       font-weight: bold;
       font-size: 15px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .taak-rechts {
+      margin-left: auto;
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
     .taak-item {
       background: #dfdfdf;
-      padding: 5px 12px;
+      padding: 6px 12px;
       font-size: 13px;
       font-weight: bold;
       border-top: 2px solid #404040;
       border-left: 2px solid #404040;
       border-right: 2px solid #ffffff;
       border-bottom: 2px solid #ffffff;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -141,7 +159,8 @@
       <div class="venster-balk">
         <span>L. Wagt — vervoer.html</span>
         <div class="venster-knoppen">
-          <a class="win-btn" href="vervoer.html">Volledig</a>
+          <button type="button" class="win-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
+          <a class="win-btn" href="vervoer.html">Volledig openen</a>
           <button type="button" class="win-btn" onclick="sluitVervoer()">X</button>
         </div>
       </div>
@@ -152,23 +171,73 @@
   <div class="taakbalk">
     <a class="start-btn" href="index.html">Start</a>
     <div id="taakItem" class="taak-item" style="display:none;">L. Wagt — Vervoer</div>
+    <div class="taak-rechts">
+      <button type="button" class="start-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
+      <button type="button" class="start-btn" onclick="wisselVolledigBeeld()">⛶ Volledig beeld</button>
+    </div>
   </div>
 
   <script>
+    function gaVolledigBeeld() {
+      var el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch(function() {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    }
+
+    function wisselVolledigBeeld() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function() {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } else {
+        gaVolledigBeeld();
+      }
+    }
+
     function openVervoer() {
       var frame = document.getElementById('vervoerFrame');
       if (frame.getAttribute('src') === 'about:blank') {
-        frame.setAttribute('src', 'vervoer.html');
+        frame.setAttribute('src', 'vervoer.html?r=' + Date.now());
       }
       document.getElementById('vervoerVenster').classList.add('open');
       document.getElementById('icoonLWagt').classList.add('geselecteerd');
       document.getElementById('taakItem').style.display = 'inline-block';
     }
+
     function sluitVervoer() {
       document.getElementById('vervoerVenster').classList.remove('open');
       document.getElementById('icoonLWagt').classList.remove('geselecteerd');
       document.getElementById('taakItem').style.display = 'none';
     }
+
+    function refreshEnVolledig() {
+      gaVolledigBeeld();
+      var venster = document.getElementById('vervoerVenster');
+      var frame = document.getElementById('vervoerFrame');
+      if (venster.classList.contains('open')) {
+        frame.setAttribute('src', 'vervoer.html?r=' + Date.now());
+      } else {
+        try { sessionStorage.setItem('lwagt_auto_fs', '1'); } catch (e) {}
+        window.location.replace(window.location.pathname + '?r=' + Date.now() + '&fs=1');
+      }
+    }
+
+    window.addEventListener('load', function() {
+      var wilFs = false;
+      try {
+        wilFs = sessionStorage.getItem('lwagt_auto_fs') === '1' || window.location.search.indexOf('fs=1') !== -1;
+        sessionStorage.removeItem('lwagt_auto_fs');
+      } catch (e) {}
+      if (wilFs) {
+        gaVolledigBeeld();
+      }
+    });
   </script>
 </body>
 </html>
