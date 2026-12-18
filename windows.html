@@ -3,248 +3,284 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Windows 98 — Tablet Schil</title>
+  <title>L. Wagt Systems — Windows-schil</title>
   <style>
-    * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
+      user-select: none;
+    }
+
     html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
       height: 100%;
-      overflow: hidden;
-      background: #008080;
-    }
-    .bureaublad {
-      height: calc(100% - 46px);
-      padding: 18px;
-      position: relative;
-    }
-    .icoon {
-      width: 112px;
-      background: transparent;
-      border: 1px solid transparent;
+      background-color: #008080;
       color: #ffffff;
-      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .desktop {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 42px);
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 8px;
-      font-size: 15px;
-      font-weight: bold;
-      text-shadow: 1px 1px 0 #000000;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 18px;
     }
-    .icoon:active, .icoon.geselecteerd {
-      background: rgba(0, 0, 128, 0.55);
+
+    .desktop-icon {
+      width: 108px;
+      padding: 8px 6px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      color: #ffffff;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      text-shadow: 1px 1px 2px #000000;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .desktop-icon:hover,
+    .desktop-icon:active {
+      background-color: rgba(0, 0, 128, 0.55);
       border: 1px dotted #ffffff;
     }
-    .icoon-box {
-      width: 60px;
-      height: 60px;
-      background: #c0c0c0;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
+
+    .icon-box {
+      width: 66px;
+      height: 54px;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-    .venster {
-      display: none;
-      position: absolute;
-      inset: 12px 12px 12px 138px;
-      background: #c0c0c0;
+      background: rgba(0, 0, 0, 0.18);
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      box-shadow: 3px 3px 0 #000000;
-      flex-direction: column;
     }
-    .venster.open { display: flex; }
-    @media (max-width: 720px) {
-      .venster { inset: 86px 8px 8px 8px; }
-    }
-    .venster-balk {
-      background: linear-gradient(90deg, #000080, #1084d0);
-      color: #ffffff;
-      padding: 5px 8px;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .venster-knoppen { display: flex; gap: 6px; flex-wrap: wrap; }
-    .win-btn {
-      background: #c0c0c0;
+
+    /* Taakbalk */
+    .taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42px;
+      background-color: #c0c0c0;
       color: #000000;
       border-top: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      gap: 8px;
+      z-index: 500;
+    }
+
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .win-btn {
+      background-color: #c0c0c0;
+      color: #000000;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 5px 12px;
+      border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      padding: 4px 10px;
-      font-size: 13px;
-      font-weight: bold;
+      box-shadow: 1px 1px 0px #000000;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       cursor: pointer;
-      text-decoration: none;
     }
+
     .win-btn:active {
       border-top: 2px solid #404040;
       border-left: 2px solid #404040;
       border-right: 2px solid #ffffff;
       border-bottom: 2px solid #ffffff;
-      background: #dfdfdf;
+      background-color: #dfdfdf;
     }
-    iframe {
-      flex: 1;
-      width: 100%;
-      border: none;
-      background: #ffffff;
-    }
-    .taakbalk {
-      height: 46px;
-      background: #c0c0c0;
-      border-top: 2px solid #ffffff;
-      padding: 4px 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-    }
-    .start-btn {
-      background: #c0c0c0;
+
+    .clock-box {
+      background-color: #c0c0c0;
       color: #000000;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 15px;
-      padding: 6px 12px;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .taak-rechts {
-      margin-left: auto;
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .taak-item {
-      background: #dfdfdf;
-      padding: 6px 12px;
       font-size: 13px;
       font-weight: bold;
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
+      padding: 6px 10px;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
       border-right: 2px solid #ffffff;
       border-bottom: 2px solid #ffffff;
       white-space: nowrap;
     }
+
+    /* Startmenu */
+    .start-menu {
+      display: none;
+      position: fixed;
+      left: 6px;
+      bottom: 46px;
+      width: 240px;
+      background-color: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 2px 2px 0px #000000;
+      padding: 3px;
+      z-index: 600;
+    }
+
+    .start-menu.open {
+      display: block;
+    }
+
+    .start-banner {
+      background: linear-gradient(180deg, #000080, #1084d0);
+      color: #ffffff;
+      font-weight: bold;
+      padding: 8px;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .start-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      text-decoration: none;
+      color: #000000;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .start-item:hover {
+      background-color: #000080;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
-  <div class="bureaublad">
-    <button type="button" id="icoonVervoer" class="icoon" onclick="openVervoer()">
-      <span class="icoon-box" aria-hidden="true">
-        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="6" y="18" width="36" height="14" rx="3" fill="#000080" stroke="#000000" stroke-width="2.5"/>
-          <path d="M12 18L16 10H32L36 18H12Z" fill="#1084d0" stroke="#000000" stroke-width="2.5"/>
-          <rect x="17" y="12.5" width="5.5" height="4.5" fill="#ffffff"/>
-          <rect x="25.5" y="12.5" width="5.5" height="4.5" fill="#ffffff"/>
-          <circle cx="14.5" cy="33" r="5" fill="#333333" stroke="#000000" stroke-width="2.5"/>
-          <circle cx="33.5" cy="33" r="5" fill="#333333" stroke="#000000" stroke-width="2.5"/>
-          <circle cx="14.5" cy="33" r="1.8" fill="#c0c0c0"/>
-          <circle cx="33.5" cy="33" r="1.8" fill="#c0c0c0"/>
+
+  <main class="desktop" aria-label="Bureaublad">
+    <!-- Dialyse icoon (console-afbeelding) -->
+    <a href="dialyse.html" class="desktop-icon" title="Open Dialyse console">
+      <span class="icon-box">
+        <svg width="56" height="44" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="48" rx="4" fill="#1d5d96" stroke="#7ec2f2" stroke-width="3"/>
+          <rect x="6" y="7" width="10" height="38" fill="#0d3559" stroke="#7ec2f2" stroke-width="1.5"/>
+          <rect x="50" y="7" width="8" height="38" fill="#1fa39c" stroke="#9df5ef" stroke-width="1.5"/>
+          <circle cx="33" cy="26" r="13" fill="#0d3559" stroke="#7ec2f2" stroke-width="2"/>
+          <path d="M33 26 L33 13 A13 13 0 0 1 44 20 Z" fill="#ffe600"/>
+          <path d="M33 26 L44 20 A13 13 0 1 1 20 26 Z" fill="#2fb344"/>
+          <circle cx="33" cy="26" r="5" fill="#1d5d96" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span>Dialyse</span>
+    </a>
+
+    <!-- Vervoer icoon -->
+    <a href="vervoer.html" class="desktop-icon" title="Open Vervoer (Tablet / PC)">
+      <span class="icon-box">
+        <svg width="56" height="44" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="4" y="12" width="56" height="24" rx="4" fill="#000080" stroke="#ffffff" stroke-width="2"/>
+          <rect x="10" y="16" width="16" height="9" fill="#99d6ff"/>
+          <rect x="30" y="16" width="18" height="9" fill="#99d6ff"/>
+          <circle cx="17" cy="39" r="6" fill="#222222" stroke="#c0c0c0" stroke-width="2"/>
+          <circle cx="47" cy="39" r="6" fill="#222222" stroke="#c0c0c0" stroke-width="2"/>
         </svg>
       </span>
       <span>Vervoer</span>
-    </button>
+    </a>
 
-    <div id="vervoerVenster" class="venster">
-      <div class="venster-balk">
-        <span>Vervoer — vervoer.html</span>
-        <div class="venster-knoppen">
-          <button type="button" class="win-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
-          <a class="win-btn" href="vervoer.html">Volledig openen</a>
-          <button type="button" class="win-btn" onclick="sluitVervoer()">X</button>
-        </div>
-      </div>
-      <iframe id="vervoerFrame" src="about:blank" title="Vervoer"></iframe>
-    </div>
+    <!-- Telefoon icoon -->
+    <a href="telefoon.html" class="desktop-icon" title="Open Vervoer Telefoon">
+      <span class="icon-box">
+        <svg width="44" height="44" viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="10" y="3" width="28" height="46" rx="4" fill="#2b3540" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="14" y="8" width="20" height="30" fill="#008080"/>
+          <circle cx="24" cy="43" r="2.5" fill="#ffffff"/>
+        </svg>
+      </span>
+      <span>Telefoon</span>
+    </a>
+
+    <!-- Start / Keuzemenu icoon -->
+    <a href="index.html" class="desktop-icon" title="Terug naar hoofdmenu">
+      <span class="icon-box">
+        <svg width="52" height="44" viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="6" y="6" width="20" height="16" fill="#ff0000"/>
+          <rect x="30" y="6" width="20" height="16" fill="#00aa00"/>
+          <rect x="6" y="26" width="20" height="16" fill="#0000cc"/>
+          <rect x="30" y="26" width="20" height="16" fill="#ffaa00"/>
+        </svg>
+      </span>
+      <span>Startmenu</span>
+    </a>
+  </main>
+
+  <!-- Startmenu -->
+  <div id="startMenu" class="start-menu">
+    <div class="start-banner">L. Wagt Systems</div>
+    <a class="start-item" href="dialyse.html">🩺 Dialyse</a>
+    <a class="start-item" href="vervoer.html">🚐 Vervoer (Tablet/PC)</a>
+    <a class="start-item" href="telefoon.html">📱 Telefoon</a>
+    <a class="start-item" href="index.html">🏠 Startmenu</a>
   </div>
 
-  <div class="taakbalk">
-    <a class="start-btn" href="index.html">Start</a>
-    <div id="taakItem" class="taak-item" style="display:none;">Vervoer</div>
-    <div class="taak-rechts">
-      <button type="button" class="start-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
-      <button type="button" class="start-btn" onclick="wisselVolledigBeeld()">⛶ Volledig beeld</button>
+  <!-- Taakbalk -->
+  <footer class="taskbar">
+    <div class="taskbar-left">
+      <button type="button" class="win-btn" onclick="toggleStartMenu()">⊞ Start</button>
+      <a class="win-btn" href="dialyse.html">Dialyse</a>
+      <a class="win-btn" href="vervoer.html">Vervoer</a>
+      <a class="win-btn" href="telefoon.html">Telefoon</a>
     </div>
-  </div>
+    <div id="klok" class="clock-box">--:--</div>
+  </footer>
 
   <script>
-    function gaVolledigBeeld() {
-      var el = document.documentElement;
-      if (document.fullscreenElement || document.webkitFullscreenElement) return;
-      if (el.requestFullscreen) {
-        el.requestFullscreen().catch(function() {});
-      } else if (el.webkitRequestFullscreen) {
-        el.webkitRequestFullscreen();
-      }
+    function toggleStartMenu() {
+      document.getElementById("startMenu").classList.toggle("open");
     }
 
-    function wisselVolledigBeeld() {
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(function() {});
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-      } else {
-        gaVolledigBeeld();
-      }
-    }
-
-    function openVervoer() {
-      var frame = document.getElementById('vervoerFrame');
-      if (frame.getAttribute('src') === 'about:blank') {
-        frame.setAttribute('src', 'vervoer.html?r=' + Date.now());
-      }
-      document.getElementById('vervoerVenster').classList.add('open');
-      document.getElementById('icoonVervoer').classList.add('geselecteerd');
-      document.getElementById('taakItem').style.display = 'inline-block';
-    }
-
-    function sluitVervoer() {
-      document.getElementById('vervoerVenster').classList.remove('open');
-      document.getElementById('icoonVervoer').classList.remove('geselecteerd');
-      document.getElementById('taakItem').style.display = 'none';
-    }
-
-    function refreshEnVolledig() {
-      gaVolledigBeeld();
-      var venster = document.getElementById('vervoerVenster');
-      var frame = document.getElementById('vervoerFrame');
-      if (venster.classList.contains('open')) {
-        frame.setAttribute('src', 'vervoer.html?r=' + Date.now());
-      } else {
-        try { sessionStorage.setItem('lwagt_auto_fs', '1'); } catch (e) {}
-        window.location.replace(window.location.pathname + '?r=' + Date.now() + '&fs=1');
-      }
-    }
-
-    window.addEventListener('load', function() {
-      var wilFs = false;
-      try {
-        wilFs = sessionStorage.getItem('lwagt_auto_fs') === '1' || window.location.search.indexOf('fs=1') !== -1;
-        sessionStorage.removeItem('lwagt_auto_fs');
-      } catch (e) {}
-      if (wilFs) {
-        gaVolledigBeeld();
+    document.addEventListener("click", function(e) {
+      var menu = document.getElementById("startMenu");
+      if (!menu.contains(e.target) && !e.target.closest(".win-btn")) {
+        menu.classList.remove("open");
       }
     });
+
+    function updateKlok() {
+      var nu = new Date();
+      document.getElementById("klok").textContent =
+        String(nu.getHours()).padStart(2, "0") + ":" + String(nu.getMinutes()).padStart(2, "0");
+    }
+
+    updateKlok();
+    setInterval(updateKlok, 15000);
   </script>
 </body>
 </html>
