@@ -5,335 +5,111 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Telefoon — Vervoer</title>
   <style>
-    * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
     body {
       margin: 0;
-      min-height: 100vh;
-      background: #c0c0c0;
-      color: #000000;
       padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: #1c2228;
+      color: #f3f6f9;
     }
-    .toast {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      left: 12px;
-      max-width: 460px;
-      margin: 0 auto;
-      background: #008000;
-      color: #ffffff;
-      border-top: 2px solid #90ee90;
-      border-left: 2px solid #90ee90;
-      border-right: 2px solid #004000;
-      border-bottom: 2px solid #004000;
-      box-shadow: 2px 2px 0 #000000;
-      padding: 10px 14px;
-      font-size: 16px;
-      font-weight: bold;
-      z-index: 999;
-      opacity: 0;
-      transform: translateY(-10px);
-      transition: opacity 0.18s ease, transform 0.18s ease;
-      pointer-events: none;
-      text-align: center;
-    }
-    .toast.zichtbaar {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .toast.fout {
-      background: #cc0000;
-      border-top-color: #ff9999;
-      border-left-color: #ff9999;
-      border-right-color: #660000;
-      border-bottom-color: #660000;
-    }
+
     .balk {
-      background: #000080;
-      color: #ffffff;
-      padding: 10px;
-      font-size: 18px;
-      font-weight: bold;
       display: flex;
+      gap: 6px;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      margin-bottom: 10px;
     }
-    .balk-knoppen {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .win-btn {
-      color: #000000;
-      background: #c0c0c0;
-      text-decoration: none;
-      padding: 7px 10px;
+
+    .btn {
+      background: #2e3842;
+      color: #ffffff;
+      border: 1px solid #5a6b7c;
+      padding: 8px 12px;
       font-size: 13px;
       font-weight: bold;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
       cursor: pointer;
     }
-    .win-btn:active {
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      background: #dfdfdf;
+
+    .btn.actief {
+      background: #0078d7;
+      border-color: #66b8ff;
     }
-    .paneel {
-      background: #dfdfdf;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      padding: 12px;
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .paneel.actief {
-      display: flex;
-    }
-    h2 {
-      margin: 0;
-      font-size: 20px;
-    }
-    .rit-lijst {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 62vh;
-      overflow-y: auto;
-    }
-    .rit-keuze {
-      width: 100%;
-      text-align: left;
-      background: #ffffff;
-      color: #000000;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      padding: 14px;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .rit-keuze:active {
-      background: #d8e8ff;
-    }
-    .rit-sub {
-      font-size: 14px;
-      font-weight: normal;
-      color: #333333;
-    }
-    .badge-bron {
-      display: inline-block;
-      padding: 1px 6px;
+
+    .badge {
+      padding: 4px 8px;
       font-size: 12px;
       font-weight: bold;
-      background: #000080;
-      color: #ffffff;
-      margin-right: 6px;
+      background: #b35a00;
+      color: #fff;
     }
-    .badge-archief {
-      background: #008000;
+
+    .badge.ok {
+      background: #1e7e34;
     }
-    .actie-knoppen {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+
+    .rit-kaart {
+      background: #262f38;
+      border: 1px solid #445363;
+      border-left: 5px solid #00a2e8;
+      padding: 10px 12px;
+      margin-bottom: 8px;
     }
-    .groot-btn {
-      width: 100%;
-      padding: 24px 16px;
-      font-size: 30px;
-      font-weight: bold;
-      text-align: center;
-      cursor: pointer;
-      border-radius: 0;
+
+    .rit-kaart.eerst {
+      border-left-color: #28a745;
+      background: #23382b;
     }
-    .btn-start {
-      background: #008000;
-      color: #ffffff;
-      border-top: 4px solid #70d070;
-      border-left: 4px solid #70d070;
-      border-right: 4px solid #004000;
-      border-bottom: 4px solid #004000;
-    }
-    .btn-stop {
-      background: #cc0000;
-      color: #ffffff;
-      border-top: 4px solid #ff7070;
-      border-left: 4px solid #ff7070;
-      border-right: 4px solid #660000;
-      border-bottom: 4px solid #660000;
-    }
-    .btn-gps {
-      background: #000080;
-      color: #ffffff;
-      border-top: 4px solid #6699ff;
-      border-left: 4px solid #6699ff;
-      border-right: 4px solid #000040;
-      border-bottom: 4px solid #000040;
-    }
-    .groot-btn:active {
-      filter: brightness(0.9);
-      transform: translateY(1px);
-    }
-    .veld-blok {
+
+    .rit-kop {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    label {
-      font-size: 18px;
-      font-weight: bold;
-    }
-    .dropdown-rij {
-      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      align-items: stretch;
-    }
-    select.groot-select {
-      flex: 1;
-      height: 58px;
-      font-size: 22px;
       font-weight: bold;
-      padding: 6px 10px;
-      background: #ffffff;
-      color: #000000;
-      border-top: 2px solid #808080;
-      border-left: 2px solid #808080;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-    }
-    .btn-nieuw {
-      padding: 0 16px;
-      font-size: 18px;
-      font-weight: bold;
-      background: #c0c0c0;
-      color: #000000;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .info-rooster {
-      background: #ffffff;
-      border: 2px solid #808080;
-      padding: 10px;
-      display: grid;
-      gap: 6px;
-      font-size: 16px;
-    }
-    .info-regel strong {
-      display: inline-block;
-      min-width: 155px;
-    }
-    .sync-hint {
       font-size: 14px;
-      font-weight: bold;
-      color: #004000;
-      background: #e2f5e2;
-      border: 1px solid #008000;
-      padding: 8px 10px;
+      margin-bottom: 4px;
     }
-    .status-balk {
-      background: #dfdfdf;
-      border: 2px solid #808080;
-      padding: 8px 10px;
-      font-size: 15px;
-      font-weight: bold;
-      transition: background-color 0.25s ease;
+
+    .status {
+      font-size: 11px;
+      padding: 2px 6px;
+      background: #000080;
+      color: #fff;
+      text-transform: uppercase;
     }
-    .status-balk.gelukt {
-      background: #b8f0b8;
+
+    .status.Onderweg { background: #00a2e8; color: #000; }
+    .status.Gereed { background: #1e7e34; color: #fff; }
+    .status.Loos { background: #c82333; color: #fff; }
+
+    .rit-regel {
+      font-size: 13px;
+      margin-top: 3px;
+      color: #dce4ec;
+    }
+
+    .melding {
+      font-size: 12px;
+      color: #9fb0c2;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div id="toastMelding" class="toast" role="status" aria-live="polite">Gelukt</div>
-
   <div class="balk">
-    <span>Telefoon — Vervoer</span>
-    <div class="balk-knoppen">
-      <button type="button" class="win-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
-      <button type="button" class="win-btn" onclick="wisselVolledigBeeld()">⛶ Volledig beeld</button>
-      <a class="win-btn" href="index.html">Start</a>
-    </div>
+    <button type="button" id="btnOverzicht" class="btn actief" onclick="wisselLijst('overzicht')">Overzicht</button>
+    <button type="button" id="btnArchief" class="btn" onclick="wisselLijst('archief')">Archief</button>
+    <button type="button" class="btn" onclick="laadRittenUitFirebase()">↻ Ophalen</button>
+    <span id="fbBadge" class="badge">Verbinden...</span>
   </div>
 
-  <!-- Stap 1: Datum/tijd kiezen uit Overzicht / Archief -->
-  <section id="paneelKeuze" class="paneel actief">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <h2>1. Kies rit uit Overzicht / Archief</h2>
-      <button type="button" class="btn-nieuw" onclick="laadData()">↻ Ophalen</button>
-    </div>
-    <div id="ritLijst" class="rit-lijst">Ritten laden...</div>
-  </section>
-
-  <!-- Stap 2: Ritbediening (directe update in dezelfde regel) -->
-  <section id="paneelRit" class="paneel">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <h2 id="ritTitel">Rit</h2>
-      <button type="button" class="win-btn" onclick="terugNaarKeuze()">← Andere rit</button>
-    </div>
-
-    <div class="sync-hint">
-      Elke druk op START, STOP, GPS of wijziging in Chauffeur/Bedrijf wordt direct in dezelfde regel doorgegeven.
-    </div>
-
-    <div class="actie-knoppen">
-      <button type="button" class="groot-btn btn-start" onclick="zetStartNu()">START</button>
-      <button type="button" class="groot-btn btn-stop" onclick="zetStopNu()">STOP</button>
-      <button type="button" class="groot-btn btn-gps" onclick="vulGpsNu()">GPS</button>
-    </div>
-
-    <div class="veld-blok">
-      <label for="selChauffeur">Chauffeur</label>
-      <div class="dropdown-rij">
-        <select id="selChauffeur" class="groot-select" onchange="onDropdownWijzig('chauffeur', this.value)"></select>
-        <button type="button" class="btn-nieuw" onclick="voegNieuweKeuzeToe('chauffeur', 'selChauffeur')">+ Nieuw</button>
-      </div>
-    </div>
-
-    <div class="veld-blok">
-      <label for="selBedrijf">Bedrijf</label>
-      <div class="dropdown-rij">
-        <select id="selBedrijf" class="groot-select" onchange="onDropdownWijzig('bedrijf', this.value)"></select>
-        <button type="button" class="btn-nieuw" onclick="voegNieuweKeuzeToe('bedrijf', 'selBedrijf')">+ Nieuw</button>
-      </div>
-    </div>
-
-    <div class="info-rooster">
-      <div class="info-regel"><strong>Status:</strong> <span id="infoStatus">Open</span></div>
-      <div class="info-regel"><strong>Afspraak:</strong> <span id="infoAfspraak">-</span></div>
-      <div class="info-regel"><strong>Start datum/tijd.:</strong> <span id="infoStart">-</span></div>
-      <div class="info-regel"><strong>Stop datum/tijd:</strong> <span id="infoStop">-</span></div>
-      <div class="info-regel"><strong>Tussen adres GPS:</strong> <span id="infoGps">-</span></div>
-      <div class="info-regel"><strong>Tussen adres tijd:</strong> <span id="infoGpsTijd">-</span></div>
-      <div class="info-regel"><strong>Duur rit:</strong> <span id="infoDuur">-</span></div>
-      <div class="info-regel"><strong>Hoeveel te lang:</strong> <span id="infoTeLang">-</span></div>
-      <div class="info-regel"><strong>Hoeveel te laat:</strong> <span id="infoTeLaat">-</span></div>
-      <div class="info-regel"><strong>Hoeveel te vroeg:</strong> <span id="infoTeVroeg">-</span></div>
-    </div>
-  </section>
-
-  <div id="statusBalk" class="status-balk">Gereed.</div>
+  <div id="lijstContainer">Laden...</div>
+  <div id="melding" class="melding">Gereed.</div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -347,415 +123,224 @@
       messagingSenderId: "252947278224",
       appId: "1:252947278224:web:94931928686134337bab15"
     };
+
     var CFG_STORAGE_KEY = "lwagt_firebase_cfg_mijnwindows_eu_v1";
     var RITTEN_STORAGE_KEY = "lwagt_vervoer_ritten_mijnwindows_eu_v1";
-    var KEUR_STORAGE_KEY = "lwagt_vervoer_keuzes_mijnwindows_eu_v1";
 
     var rittenRef = null;
-    var keuzesRef = null;
     var rittenLijst = [];
-    var keuzes = { van: [], naar: [], chauffeur: [], bedrijf: [] };
-    var actieveRitId = null;
-    var toastTimer = null;
+    var actieveLijst = "overzicht";
 
-    function toonMelding(tekst, isFout) {
-      var balk = document.getElementById('statusBalk');
-      balk.textContent = tekst;
-      balk.classList.remove('gelukt');
-      if (!isFout) {
-        balk.classList.add('gelukt');
-        setTimeout(function() { balk.classList.remove('gelukt'); }, 1200);
-      }
-
-      var toast = document.getElementById('toastMelding');
-      toast.textContent = (isFout ? '✕ ' : '✓ ') + tekst;
-      toast.classList.toggle('fout', !!isFout);
-      toast.classList.add('zichtbaar');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function() {
-        toast.classList.remove('zichtbaar');
-      }, 2200);
+    function wisselLijst(naam) {
+      actieveLijst = naam;
+      document.getElementById("btnOverzicht").classList.toggle("actief", naam === "overzicht");
+      document.getElementById("btnArchief").classList.toggle("actief", naam === "archief");
+      renderLijst();
     }
 
-    function nuDatumTijd() {
-      var nu = new Date();
-      var j = nu.getFullYear();
-      var m = String(nu.getMonth() + 1).padStart(2, '0');
-      var d = String(nu.getDate()).padStart(2, '0');
-      var u = String(nu.getHours()).padStart(2, '0');
-      var min = String(nu.getMinutes()).padStart(2, '0');
-      return j + '-' + m + '-' + d + ' ' + u + ':' + min;
+    function zetMelding(tekst) {
+      document.getElementById("melding").textContent = tekst;
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function zetBadge(ok, tekst) {
+      var el = document.getElementById("fbBadge");
+      el.className = ok ? "badge ok" : "badge";
+      el.textContent = tekst;
     }
 
-    function formatMinutenUurMin(totaalMinuten) {
-      var min = Math.max(0, Math.round(totaalMinuten));
-      var uren = Math.floor(min / 60);
-      var rest = min % 60;
-      return String(uren).padStart(2, '0') + ':' + String(rest).padStart(2, '0');
+    function getActieveConfig() {
+      try {
+        var raw = localStorage.getItem(CFG_STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey) return Object.assign({}, STANDAARD_FIREBASE_CONFIG, parsed);
+        }
+      } catch (e) {}
+      return STANDAARD_FIREBASE_CONFIG;
     }
 
-    function parseDatumTijdNaarMinuten(waarde) {
-      var s = String(waarde || '').trim();
+    function formatWeergaveDatumTijd(waarde) {
+      var s = String(waarde || "").trim();
+      if (!s) return "";
+      var stuk = s.match(/(?:^|\D)(\d{2}:\d{2})-(\d{4})-(\d{2})-(\d{2})(?:\D|$)/);
+      if (stuk) return stuk[4] + "-" + stuk[3] + "-" + stuk[2] + " " + stuk[1];
+      var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}:\d{2})/);
+      if (iso) return iso[3] + "-" + iso[2] + "-" + iso[1] + " " + iso[4];
+      var dag = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (dag) return dag[3] + "-" + dag[2] + "-" + dag[1];
+      return s;
+    }
+
+    function parseNaarMs(waarde) {
+      var norm = formatWeergaveDatumTijd(waarde);
+      var s = String(norm || "").trim();
       if (!s) return null;
-      var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})/);
-      if (iso) {
-        return Math.floor(new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), Number(iso[4]), Number(iso[5]), 0, 0).getTime() / 60000);
-      }
-      var nl = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})[T\s]+(\d{1,2}):(\d{2})/);
+
+      var nl = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
       if (nl) {
-        return Math.floor(new Date(Number(nl[3]), Number(nl[2]) - 1, Number(nl[1]), Number(nl[4]), Number(nl[5]), 0, 0).getTime() / 60000);
+        return new Date(
+          Number(nl[3]),
+          Number(nl[2]) - 1,
+          Number(nl[1]),
+          Number(nl[4] || 0),
+          Number(nl[5] || 0),
+          0,
+          0
+        ).getTime();
+      }
+
+      var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+      if (iso) {
+        return new Date(
+          Number(iso[1]),
+          Number(iso[2]) - 1,
+          Number(iso[3]),
+          Number(iso[4] || 0),
+          Number(iso[5] || 0),
+          0,
+          0
+        ).getTime();
       }
       return null;
     }
 
-    function berekenTijden(rit) {
-      var afspraakMin = parseDatumTijdNaarMinuten(rit.afspraak);
-      var startMin = parseDatumTijdNaarMinuten(rit.start);
-      var stopMin = parseDatumTijdNaarMinuten(rit.stop);
-
-      var duurRit = '';
-      var teLang = '';
-      if (startMin !== null && stopMin !== null) {
-        var duurMin = Math.max(0, stopMin - startMin);
-        duurRit = formatMinutenUurMin(duurMin);
-        teLang = formatMinutenUurMin(duurMin > 48 ? (duurMin - 48) : 0);
+    function ritSorteerSleutel(r) {
+      var bronnen = [r.afspraak, r.start, r.stop, r.tussenTijd];
+      for (var i = 0; i < bronnen.length; i++) {
+        var ms = parseNaarMs(bronnen[i]);
+        if (ms !== null) return ms;
       }
-
-      var teLaat = '';
-      var teVroeg = '';
-      if (startMin !== null && afspraakMin !== null) {
-        teLaat = formatMinutenUurMin(Math.max(0, startMin - (afspraakMin + 15)));
-        teVroeg = formatMinutenUurMin(Math.max(0, (afspraakMin - 15) - startMin));
-      }
-
-      return { duurRit: duurRit, teLang: teLang, teLaat: teLaat, teVroeg: teVroeg };
+      return Number.MAX_SAFE_INTEGER;
     }
 
-    function bepaalStatus(huidige, startVal, stopVal) {
-      if (String(stopVal || '').trim()) return 'Gereed';
-      if (String(startVal || '').trim()) return 'Onderweg';
-      return huidige || 'Open';
+    function sorteerRittenChronologisch(lijst) {
+      return (lijst || []).slice().sort(function(a, b) {
+        var ka = ritSorteerSleutel(a);
+        var kb = ritSorteerSleutel(b);
+        if (ka !== kb) return ka - kb;
+        return String(a.id || "").localeCompare(String(b.id || ""));
+      });
     }
 
-    function getActieveRit() {
-      if (!actieveRitId) return null;
-      return rittenLijst.find(function(r) { return r.id === actieveRitId; }) || null;
+    function bepaalStatus(r) {
+      if (String(r.stop || "").trim()) return "Gereed";
+      if (String(r.start || "").trim()) return "Onderweg";
+      return r.status || "Open";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderLijst() {
+      var container = document.getElementById("lijstContainer");
+      var gesorteerd = sorteerRittenChronologisch(rittenLijst);
+
+      var gefilterd = gesorteerd.filter(function(r) {
+        var st = bepaalStatus(r);
+        return actieveLijst === "archief" ? st === "Gereed" : st !== "Gereed";
+      });
+
+      if (!gefilterd.length) {
+        container.innerHTML = '<div class="rit-kaart">Geen ritten in ' + actieveLijst + '.</div>';
+        return;
+      }
+
+      container.innerHTML = gefilterd.map(function(r, idx) {
+        var st = bepaalStatus(r);
+        var afspraak = formatWeergaveDatumTijd(r.afspraak || r.start || "");
+        var vanNaar = [r.van, r.naar].filter(Boolean).join(" → ");
+        var extra = [r.chauffeur, r.bedrijf].filter(Boolean).join(" • ");
+        var kopLabel = (actieveLijst === "overzicht" && idx === 0) ? ("EERST AAN DE BEURT • " + afspraak) : afspraak;
+
+        return '<div class="rit-kaart ' + (actieveLijst === "overzicht" && idx === 0 ? "eerst" : "") + '">'
+          + '<div class="rit-kop"><span>' + escapeHtml(kopLabel || "Rit") + '</span><span class="status ' + escapeHtml(st) + '">' + escapeHtml(st) + '</span></div>'
+          + (vanNaar ? '<div class="rit-regel"><strong>Route:</strong> ' + escapeHtml(vanNaar) + '</div>' : '')
+          + (r.start ? '<div class="rit-regel"><strong>Start:</strong> ' + escapeHtml(formatWeergaveDatumTijd(r.start)) + '</div>' : '')
+          + (extra ? '<div class="rit-regel">' + escapeHtml(extra) + '</div>' : '')
+          + '</div>';
+      }).join("");
+    }
+
+    function slaLokaal(lijst) {
+      try { localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(lijst)); } catch (e) {}
     }
 
     function laadLokaal() {
       try {
-        var r = JSON.parse(localStorage.getItem(RITTEN_STORAGE_KEY) || '[]');
-        if (Array.isArray(r)) rittenLijst = r;
-      } catch (e) {}
-      try {
-        var k = JSON.parse(localStorage.getItem(KEUR_STORAGE_KEY) || '{}');
-        ['van', 'naar', 'chauffeur', 'bedrijf'].forEach(function(key) {
-          if (Array.isArray(k[key])) keuzes[key] = k[key];
-        });
-      } catch (e) {}
-    }
-
-    function slaLokaal() {
-      try { localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(rittenLijst)); } catch (e) {}
-      try { localStorage.setItem(KEUR_STORAGE_KEY, JSON.stringify(keuzes)); } catch (e) {}
-    }
-
-    function voegUniek(arr, val) {
-      var s = String(val || '').trim();
-      if (!s) return;
-      if (!arr.some(function(x) { return String(x).toLowerCase() === s.toLowerCase(); })) {
-        arr.push(s);
-        arr.sort(function(a, b) { return String(a).localeCompare(String(b), 'nl'); });
-      }
-    }
-
-    function herbouwKeuzes() {
-      rittenLijst.forEach(function(r) {
-        voegUniek(keuzes.van, r.van);
-        voegUniek(keuzes.naar, r.naar);
-        voegUniek(keuzes.chauffeur, r.chauffeur);
-        voegUniek(keuzes.bedrijf, r.bedrijf);
-      });
-      slaLokaal();
-      vulDropdowns();
-    }
-
-    function vulDropdowns() {
-      var rit = getActieveRit();
-      vulSelect('selChauffeur', keuzes.chauffeur, rit ? rit.chauffeur : '');
-      vulSelect('selBedrijf', keuzes.bedrijf, rit ? rit.bedrijf : '');
-    }
-
-    function vulSelect(id, lijst, waarde) {
-      var sel = document.getElementById(id);
-      var items = (lijst || []).slice();
-      if (waarde && !items.some(function(x) { return String(x).toLowerCase() === String(waarde).toLowerCase(); })) {
-        items.unshift(waarde);
-      }
-      var html = '<option value="">-- Kies --</option>';
-      items.forEach(function(item) {
-        var s = (String(item) === String(waarde)) ? ' selected' : '';
-        html += '<option value="' + escapeHtml(item) + '"' + s + '>' + escapeHtml(item) + '</option>';
-      });
-      sel.innerHTML = html;
-      if (waarde) sel.value = waarde;
-    }
-
-    function voegNieuweKeuzeToe(cat, selectId) {
-      var naam = prompt('Nieuwe ' + cat + ':');
-      if (!naam || !naam.trim()) return;
-      var s = naam.trim();
-      voegUniek(keuzes[cat], s);
-      slaLokaal();
-      vulDropdowns();
-      document.getElementById(selectId).value = s;
-      onDropdownWijzig(cat, s);
-      if (keuzesRef) keuzesRef.set(keuzes).catch(function() {});
-    }
-
-    function onDropdownWijzig(cat, waarde) {
-      var rit = getActieveRit();
-      if (!rit) return;
-      var patch = {};
-      patch[cat] = waarde;
-      if (waarde) {
-        voegUniek(keuzes[cat], waarde);
-        slaLokaal();
-        if (keuzesRef) keuzesRef.set(keuzes).catch(function() {});
-      }
-      pasRegelDirectAan(rit.id, patch, cat + ' opgeslagen: ' + (waarde || '-'));
-    }
-
-    function pasRegelDirectAan(id, patch, melding) {
-      var idx = rittenLijst.findIndex(function(r) { return r.id === id; });
-      if (idx < 0) return;
-
-      var huidig = rittenLijst[idx];
-      var nieuwStart = (patch.start !== undefined) ? patch.start : (huidig.start || '');
-      var nieuwStop = (patch.stop !== undefined) ? patch.stop : (huidig.stop || '');
-      var nieuweStatus = bepaalStatus(patch.status || huidig.status, nieuwStart, nieuwStop);
-
-      var volledigPatch = Object.assign({}, patch, {
-        status: nieuweStatus,
-        laatstBijgewerkt: Date.now()
-      });
-      var kandidaat = Object.assign({}, huidig, volledigPatch);
-      var berekend = berekenTijden(kandidaat);
-
-      volledigPatch.duurRit = berekend.duurRit;
-      volledigPatch.teLang = berekend.teLang;
-      volledigPatch.teLaat = berekend.teLaat;
-      volledigPatch.teVroeg = berekend.teVroeg;
-
-      rittenLijst[idx] = Object.assign({}, huidig, volledigPatch);
-      slaLokaal();
-      werkInfoBij();
-
-      if (rittenRef) {
-        rittenRef.child(id).update(volledigPatch).then(function() {
-          toonMelding('Gelukt — ' + melding, false);
-        }).catch(function(err) {
-          toonMelding('Sync fout: ' + err.message, true);
-        });
-      } else {
-        toonMelding('Gelukt (lokaal) — ' + melding, false);
-      }
-    }
-
-    function renderRitLijst() {
-      var el = document.getElementById('ritLijst');
-      if (!rittenLijst.length) {
-        el.innerHTML = '<div style="padding:12px;">Geen ritten in Overzicht / Archief gevonden.</div>';
-        return;
-      }
-      var gesorteerd = rittenLijst.slice().sort(function(a, b) {
-        var da = String(a.afspraak || a.start || '');
-        var db = String(b.afspraak || b.start || '');
-        return db.localeCompare(da);
-      });
-      el.innerHTML = gesorteerd.map(function(r) {
-        var st = bepaalStatus(r.status || 'Open', r.start || '', r.stop || '');
-        var isArchief = st === 'Gereed';
-        var dt = r.afspraak || r.start || r.stop || 'Geen datum/tijd';
-        var sub = [st, r.van || '', r.naar ? ('→ ' + r.naar) : '', r.chauffeur || ''].filter(Boolean).join(' • ');
-        return '<button type="button" class="rit-keuze" onclick="openRitById(\'' + escapeHtml(r.id) + '\')">'
-          + '<span><span class="badge-bron ' + (isArchief ? 'badge-archief' : '') + '">' + (isArchief ? 'Archief' : 'Overzicht') + '</span>' + escapeHtml(dt) + '</span>'
-          + '<span class="rit-sub">' + escapeHtml(sub) + '</span>'
-          + '</button>';
-      }).join('');
-    }
-
-    function openRitById(id) {
-      actieveRitId = id;
-      document.getElementById('paneelKeuze').classList.remove('actief');
-      document.getElementById('paneelRit').classList.add('actief');
-      vulDropdowns();
-      werkInfoBij();
-    }
-
-    function terugNaarKeuze() {
-      actieveRitId = null;
-      document.getElementById('paneelRit').classList.remove('actief');
-      document.getElementById('paneelKeuze').classList.add('actief');
-      renderRitLijst();
-    }
-
-    function werkInfoBij() {
-      var rit = getActieveRit();
-      if (!rit) return;
-      var b = berekenTijden(rit);
-      document.getElementById('ritTitel').textContent = 'Rit: ' + (rit.afspraak || rit.start || rit.id);
-      document.getElementById('infoStatus').textContent = rit.status || 'Open';
-      document.getElementById('infoAfspraak').textContent = rit.afspraak || '-';
-      document.getElementById('infoStart').textContent = rit.start || '-';
-      document.getElementById('infoStop').textContent = rit.stop || '-';
-      document.getElementById('infoGps').textContent = rit.tussenGps || '-';
-      document.getElementById('infoGpsTijd').textContent = rit.tussenTijd || '-';
-      document.getElementById('infoDuur').textContent = b.duurRit || '-';
-      document.getElementById('infoTeLang').textContent = b.teLang || '-';
-      document.getElementById('infoTeLaat').textContent = b.teLaat || '-';
-      document.getElementById('infoTeVroeg').textContent = b.teVroeg || '-';
-    }
-
-    function zetStartNu() {
-      var rit = getActieveRit();
-      if (!rit) return;
-      var nu = nuDatumTijd();
-      pasRegelDirectAan(rit.id, { start: nu }, 'Start gevuld: ' + nu);
-    }
-
-    function zetStopNu() {
-      var rit = getActieveRit();
-      if (!rit) return;
-      var nu = nuDatumTijd();
-      pasRegelDirectAan(rit.id, { stop: nu, status: 'Gereed' }, 'Stop gevuld: ' + nu);
-    }
-
-    function vulGpsNu() {
-      var rit = getActieveRit();
-      if (!rit) return;
-      if (!navigator.geolocation) {
-        toonMelding('GPS niet ondersteund op dit apparaat.', true);
-        return;
-      }
-      toonMelding('GPS ophalen...', false);
-      navigator.geolocation.getCurrentPosition(function(pos) {
-        var lat = pos.coords.latitude.toFixed(6);
-        var lon = pos.coords.longitude.toFixed(6);
-        var tijd = nuDatumTijd();
-        var adres = lat + ', ' + lon;
-
-        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lon)
-          .then(function(res) { return res.ok ? res.json() : null; })
-          .then(function(data) {
-            if (data && data.display_name) adres = data.display_name;
-          })
-          .catch(function() {})
-          .finally(function() {
-            pasRegelDirectAan(rit.id, { tussenGps: adres, tussenTijd: tijd }, 'GPS gevuld: ' + adres);
-          });
-      }, function(err) {
-        toonMelding('GPS fout: ' + err.message, true);
-      }, { enableHighAccuracy: true, timeout: 12000 });
-    }
-
-    function laadData() {
-      laadLokaal();
-      herbouwKeuzes();
-      renderRitLijst();
-
-      var cfg = STANDAARD_FIREBASE_CONFIG;
-      try {
-        var raw = localStorage.getItem(CFG_STORAGE_KEY);
+        var raw = localStorage.getItem(RITTEN_STORAGE_KEY);
         if (raw) {
-          var p = JSON.parse(raw);
-          if (p && p.apiKey) cfg = p;
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
         }
       } catch (e) {}
+      return [];
+    }
 
-      if (typeof firebase !== 'undefined') {
-        try {
-          var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
-          var db = firebase.database(app, cfg.databaseURL || undefined);
-          rittenRef = db.ref('lwagt_os/vervoer/ritten');
-          keuzesRef = db.ref('lwagt_os/vervoer/keuzes');
-
-          rittenRef.on('value', function(snap) {
-            var val = snap.val();
-            var lijst = [];
-            if (val && typeof val === 'object') {
-              Object.keys(val).forEach(function(k) {
-                var item = val[k] || {};
-                item.id = item.id || k;
-                lijst.push(item);
-              });
-            }
-            rittenLijst = lijst;
-            slaLokaal();
-            herbouwKeuzes();
-            if (actieveRitId) {
-              vulDropdowns();
-              werkInfoBij();
-            } else {
-              renderRitLijst();
-            }
-          });
-
-          keuzesRef.on('value', function(snap) {
-            var val = snap.val();
-            if (val && typeof val === 'object') {
-              ['van', 'naar', 'chauffeur', 'bedrijf'].forEach(function(k) {
-                if (Array.isArray(val[k])) val[k].forEach(function(x) { voegUniek(keuzes[k], x); });
-              });
-              slaLokaal();
-              vulDropdowns();
-            }
-          });
-        } catch (e) {
-          toonMelding('Lokale modus actief.', true);
-        }
+    function laadRittenUitFirebase() {
+      if (!rittenRef) {
+        rittenLijst = sorteerRittenChronologisch(laadLokaal());
+        renderLijst();
+        return;
       }
+      rittenRef.once("value").then(function(snap) {
+        var val = snap.val() || {};
+        var lijst = Object.keys(val).map(function(key) {
+          var item = val[key] || {};
+          item.id = item.id || key;
+          return item;
+        });
+        rittenLijst = sorteerRittenChronologisch(lijst);
+        slaLokaal(rittenLijst);
+        renderLijst();
+        zetMelding("Bijgewerkt: " + new Date().toLocaleTimeString("nl-NL"));
+      }).catch(function(err) {
+        zetMelding("Fout bij ophalen: " + err.message);
+      });
     }
 
-    function gaVolledigBeeld() {
-      var el = document.documentElement;
-      if (document.fullscreenElement || document.webkitFullscreenElement) return;
-      if (el.requestFullscreen) el.requestFullscreen().catch(function() {});
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    }
+    function start() {
+      rittenLijst = sorteerRittenChronologisch(laadLokaal());
+      renderLijst();
 
-    function wisselVolledigBeeld() {
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-      } else {
-        gaVolledigBeeld();
+      var cfg = getActieveConfig();
+      if (typeof firebase === "undefined") {
+        zetBadge(false, "Geen SDK");
+        return;
       }
-    }
 
-    function refreshEnVolledig() {
-      try { sessionStorage.setItem('lwagt_auto_fs', '1'); } catch (e) {}
-      gaVolledigBeeld();
-      window.location.replace(window.location.pathname + '?r=' + Date.now() + '&fs=1');
-    }
-
-    window.addEventListener('load', function() {
-      var wilFs = false;
       try {
-        wilFs = sessionStorage.getItem('lwagt_auto_fs') === '1' || window.location.search.indexOf('fs=1') !== -1;
-        sessionStorage.removeItem('lwagt_auto_fs');
-      } catch (e) {}
-      if (wilFs) gaVolledigBeeld();
-      laadData();
-    });
+        var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
+        var db = firebase.database(app, cfg.databaseURL || undefined);
+        rittenRef = db.ref("lwagt_os/vervoer/ritten");
+        zetBadge(true, "Verbonden");
+
+        rittenRef.on("value", function(snap) {
+          var val = snap.val() || {};
+          var lijst = Object.keys(val).map(function(key) {
+            var item = val[key] || {};
+            item.id = item.id || key;
+            return item;
+          });
+          rittenLijst = sorteerRittenChronologisch(lijst);
+          slaLokaal(rittenLijst);
+          renderLijst();
+          zetMelding("Live sync actief (" + new Date().toLocaleTimeString("nl-NL") + ")");
+        }, function(err) {
+          zetBadge(false, "Leesfout");
+          zetMelding("Firebase fout: " + err.message);
+        });
+      } catch (err) {
+        zetBadge(false, "Fout");
+        zetMelding("Verbindingsfout: " + err.message);
+      }
+    }
+
+    start();
   </script>
 </body>
 </html>
