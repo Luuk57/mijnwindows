@@ -4,23 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>Dialyse overzicht — Planning &amp; Herhaling</title>
+  <title>Dialyse — Console</title>
   <style>
     * {
       box-sizing: border-box;
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      user-select: none;
     }
 
     body {
       margin: 0;
-      padding: 12px;
+      padding: 10px;
       background: #0d1f33;
       color: #ffffff;
     }
 
     .top-balk {
-      max-width: 1180px;
-      margin: 0 auto 12px auto;
+      max-width: 1040px;
+      margin: 0 auto 10px auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -45,12 +46,29 @@
       gap: 6px;
     }
 
-    .btn-nav.groen { background: #1e8e3e; color: #ffffff; }
-    .btn-nav.blauw { background: #1971c2; color: #ffffff; }
-    .btn-nav.geel  { background: #ffe600; color: #000000; }
+    .btn-nav.groen {
+      background: #1e8e3e;
+      color: #ffffff;
+    }
+
+    .btn-nav.blauw {
+      background: #1971c2;
+      color: #ffffff;
+    }
+
+    .btn-nav.klaar-pulse {
+      background: #e67700;
+      color: #ffffff;
+      animation: pulse 1.2s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { box-shadow: 0 0 0 0 rgba(255, 230, 0, 0.85); }
+      to   { box-shadow: 0 0 14px 4px rgba(255, 230, 0, 0.95); }
+    }
 
     .console-frame {
-      max-width: 1180px;
+      max-width: 1040px;
       margin: 0 auto;
       background: linear-gradient(180deg, #2d79b8 0%, #1d5d96 100%);
       border: 4px solid #7ec2f2;
@@ -58,189 +76,329 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .beurt-kaart {
-      background: linear-gradient(90deg, #0b3a66 0%, #14538a 100%);
-      border: 3px solid #ffe600;
-      box-shadow: 0 0 18px rgba(255, 230, 0, 0.25);
-      padding: 14px;
+    .panel-box {
+      background: rgba(12, 46, 80, 0.55);
+      border: 2px solid #7ec2f2;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45);
+      padding: 10px;
+    }
+
+    .top-meters {
       display: grid;
-      grid-template-columns: 1.4fr 1fr auto;
-      gap: 14px;
-      align-items: center;
-    }
-
-    .beurt-label {
-      font-size: 12px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #ffe600;
-    }
-
-    .beurt-titel {
-      font-size: 25px;
-      font-weight: 900;
-      margin: 4px 0;
-    }
-
-    .beurt-sub {
-      font-size: 14px;
-      color: #d8efff;
-    }
-
-    .beurt-meters {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
     }
 
-    .mini-meter {
-      background: rgba(9, 36, 61, 0.85);
+    .meter-kaart {
+      background: rgba(10, 40, 70, 0.72);
       border: 2px solid #7ec2f2;
       padding: 8px;
       text-align: center;
     }
 
-    .mini-meter .k { font-size: 11px; color: #9ed4ff; font-weight: bold; }
-    .mini-meter .v { font-size: 22px; color: #ffe600; font-weight: 900; font-variant-numeric: tabular-nums; }
-
-    .paneel {
-      background: rgba(12, 46, 80, 0.65);
-      border: 2px solid #7ec2f2;
-      padding: 12px;
+    .meter-kaart.uf-groen {
+      background: #1e8e3e;
+      border-color: #99ff99;
     }
 
-    .paneel-titel {
-      font-size: 16px;
+    .meter-kaart.uf-oranje {
+      background: #e67700;
+      border-color: #ffd8a8;
+    }
+
+    .meter-kaart.uf-rood {
+      background: #c92a2a;
+      border-color: #ffc9c9;
+    }
+
+    .meter-kaart.uf-groen .meter-label,
+    .meter-kaart.uf-groen .meter-sub,
+    .meter-kaart.uf-oranje .meter-label,
+    .meter-kaart.uf-oranje .meter-sub,
+    .meter-kaart.uf-rood .meter-label,
+    .meter-kaart.uf-rood .meter-sub,
+    .meter-kaart.uf-groen .meter-waarde,
+    .meter-kaart.uf-oranje .meter-waarde,
+    .meter-kaart.uf-rood .meter-waarde {
+      color: #ffffff;
+    }
+
+    .meter-label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #d8efff;
+    }
+
+    .meter-sub {
+      font-size: 11px;
+      color: #9ed4ff;
+    }
+
+    .meter-waarde {
+      font-size: 28px;
       font-weight: 900;
       color: #ffe600;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .plan-grid {
+    .midden-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      align-items: end;
+      grid-template-columns: 230px 1fr 250px;
+      gap: 12px;
+      align-items: center;
     }
 
-    .plan-grid label {
+    .zij-kolom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      justify-content: center;
+    }
+
+    .blok-knop {
+      width: 100%;
+      min-height: 82px;
+      background: rgba(10, 40, 70, 0.85);
+      border: 2px solid #9ed4ff;
+      color: #ffe600;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px;
+    }
+
+    .blok-knop:active { background: #1d5d96; }
+
+    .blok-sub {
+      font-size: 12px;
+      color: #d8efff;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .sessie-badge {
+      min-height: 82px;
+      background: rgba(10, 40, 70, 0.85);
+      border: 2px solid #7ec2f2;
+      color: #ffe600;
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 10px;
+    }
+
+    .datum-kaart {
+      background: rgba(10, 40, 70, 0.85);
+      border: 2px solid #7ec2f2;
+      padding: 10px;
+    }
+
+    .datum-kaart label {
       display: block;
       font-size: 12px;
       font-weight: bold;
       color: #d8efff;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
-    .plan-grid input,
-    .plan-grid select {
+    .datum-kaart input {
       width: 100%;
-      height: 40px;
+      height: 42px;
       padding: 6px 8px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
       border: 2px solid #7ec2f2;
       background: #09243d;
       color: #ffe600;
     }
 
-    .dagen-balk {
+    .klok-gebied {
+      min-height: 330px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 14px;
     }
 
-    .dag-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #09243d;
-      border: 1px solid #7ec2f2;
-      padding: 6px 10px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .vink-rij {
+    .klok-ring {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      border-radius: 50%;
+      background: #0c2e50;
+      border: 6px solid #7ec2f2;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 10px;
       align-items: center;
+      justify-content: center;
     }
 
-    .tabel-wrap {
-      overflow: auto;
-      background: #09243d;
-      border: 2px solid #7ec2f2;
-    }
-
-    table {
+    .klok-svg {
+      position: absolute;
+      inset: 0;
       width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
+      height: 100%;
+      transform: rotate(-90deg);
     }
 
-    th, td {
-      border: 1px solid #3f84b8;
-      padding: 8px;
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    th {
-      background: #144673;
-      color: #ffe600;
-      position: sticky;
-      top: 0;
-    }
-
-    tr.eerst-aan-de-beurt {
-      background: rgba(47, 179, 68, 0.28);
-      outline: 2px solid #ffe600;
-    }
-
-    .badge-beurt {
-      background: #ffe600;
-      color: #000000;
-      font-weight: 900;
-      padding: 2px 7px;
-      font-size: 11px;
-      border-radius: 2px;
-      margin-left: 6px;
-    }
-
-    .actie-groep {
+    .klok-binnen {
+      position: relative;
+      z-index: 2;
+      width: 182px;
+      height: 182px;
+      border-radius: 50%;
+      background: #1b5a91;
+      border: 4px solid #7ec2f2;
       display: flex;
-      gap: 5px;
-      flex-wrap: nowrap;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
-    .btn-actie {
-      padding: 5px 8px;
+    .klok-tijd {
+      font-size: 36px;
+      font-weight: 900;
+      color: #ffe600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .klok-label {
       font-size: 12px;
+      color: #d8efff;
       font-weight: bold;
-      border: 1px solid #ffffff;
+      text-align: center;
+      padding: 2px 8px 0 8px;
+    }
+
+    .klok-cijfer {
+      position: absolute;
+      z-index: 3;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+    .c-12 { top: 8px; left: 50%; transform: translateX(-50%); }
+    .c-3  { right: 12px; top: 50%; transform: translateY(-50%); }
+    .c-6  { bottom: 8px; left: 50%; transform: translateX(-50%); }
+    .c-9  { left: 12px; top: 50%; transform: translateY(-50%); }
+
+    .onder-paneel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sub-paneel {
+      background: rgba(10, 40, 70, 0.72);
+      border: 2px solid #7ec2f2;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-titel {
+      font-size: 13px;
+      font-weight: 900;
+      color: #9ed4ff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .fragmin-rij {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 46, 80, 0.65);
+      border: 1px solid #5ca7dc;
+      padding: 6px 8px;
+    }
+
+    .fragmin-rij label {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .fragmin-rij input[type="number"] {
+      width: 100%;
+      height: 38px;
+      padding: 4px 8px;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: right;
+      border: 2px solid #7ec2f2;
+      background: #09243d;
+      color: #ffe600;
+    }
+
+    .vink-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .vink-kaart {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 46, 80, 0.65);
+      border: 1px solid #5ca7dc;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 800;
       color: #ffffff;
       cursor: pointer;
-      background: #1971c2;
     }
 
-    .btn-actie.bewerk { background: #e67700; }
-    .btn-actie.delete { background: #c92a2a; }
-    .btn-actie.klok   { background: #1e8e3e; }
-    .btn-actie.pdf    { background: #5f3dc4; }
+    .vink-kaart input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #2fb344;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .flow-rij {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 46, 80, 0.65);
+      border: 1px solid #5ca7dc;
+      padding: 6px 8px;
+    }
+
+    .flow-rij input[type="number"] {
+      width: 100%;
+      height: 38px;
+      padding: 4px 8px;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: right;
+      border: 2px solid #7ec2f2;
+      background: #09243d;
+      color: #ffe600;
+    }
 
     .popup-backdrop {
       display: none;
@@ -256,35 +414,47 @@
 
     .popup-venster {
       width: 100%;
-      max-width: 520px;
+      max-width: 420px;
       background: linear-gradient(180deg, #2d79b8 0%, #164873 100%);
       border: 3px solid #9ed4ff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
       padding: 14px;
+      color: #ffffff;
     }
 
-    .popup-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .popup-titel {
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #7ec2f2;
+      padding-bottom: 6px;
     }
 
-    .popup-grid label {
+    .popup-veld { margin-bottom: 10px; }
+
+    .popup-veld label {
       display: block;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: bold;
       color: #d8efff;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
-    .popup-grid input,
-    .popup-grid select {
+    .popup-veld input {
       width: 100%;
-      height: 38px;
-      padding: 5px 8px;
+      padding: 10px;
+      font-size: 18px;
+      font-weight: bold;
       background: #09243d;
       color: #ffe600;
       border: 2px solid #7ec2f2;
-      font-weight: bold;
+    }
+
+    .popup-acties {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
     }
 
     .toast {
@@ -295,17 +465,22 @@
       background: #1e8e3e;
       color: #ffffff;
       border: 2px solid #ffffff;
-      padding: 10px 18px;
-      font-size: 15px;
+      padding: 12px 20px;
+      font-size: 17px;
       font-weight: bold;
       display: none;
       z-index: 1200;
     }
     .toast.toon { display: block; }
 
-    @media (max-width: 960px) {
-      .beurt-kaart { grid-template-columns: 1fr; }
-      .plan-grid { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 920px) {
+      .midden-grid { grid-template-columns: 1fr; }
+      .zij-kolom { display: grid; grid-template-columns: 1fr 1fr; }
+      .top-meters { grid-template-columns: repeat(2, 1fr); }
+      .onder-paneel { grid-template-columns: 1fr; }
+      .klok-ring { width: 240px; height: 240px; }
+      .klok-binnen { width: 150px; height: 150px; }
+      .klok-tijd { font-size: 30px; }
     }
   </style>
 </head>
@@ -314,187 +489,146 @@
   <div class="top-balk">
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="btn-nav" href="windows.html">← Windows-schil</a>
-      <a class="btn-nav" href="dialyse.html">Dialyse-console</a>
+      <a class="btn-nav blauw" href="dialyse-overzicht.html">📅 Dialyse overzicht</a>
       <a class="btn-nav" href="vervoer.html">Vervoer</a>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn-nav blauw" onclick="exportCsv()">⬇ CSV</button>
-      <button type="button" class="btn-nav" onclick="exporteerVolledigPdf()">📄 Alle PDF</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" id="btnNaarOverzicht" class="btn-nav groen" onclick="slaNaarOverzicht()">📋 Opslaan in overzicht</button>
+      <span id="statusTekst" style="font-size:14px;font-weight:bold;">Dialyse klaar</span>
     </div>
   </div>
 
   <div class="console-frame">
-    <!-- Eerst aan de beurt -->
-    <div class="beurt-kaart">
-      <div>
-        <div class="beurt-label">★ Eerst aan de beurt</div>
-        <div class="beurt-titel" id="beurtTitel">Geen sessie gepland</div>
-        <div class="beurt-sub" id="beurtSub">Maak hieronder een planning met herhaling aan.</div>
+    <div class="top-meters">
+      <div class="meter-kaart">
+        <div class="meter-label">UF goal</div>
+        <div class="meter-sub">ml (uit advies)</div>
+        <div class="meter-waarde" id="ufGoalWaarde">2300</div>
       </div>
-      <div class="beurt-meters">
-        <div class="mini-meter">
-          <div class="k">UF advies</div>
-          <div class="v" id="beurtAdvies">—</div>
-        </div>
-        <div class="mini-meter">
-          <div class="k">UF goal (ml)</div>
-          <div class="v" id="beurtGoal">—</div>
-        </div>
-        <div class="mini-meter">
-          <div class="k">UF rate</div>
-          <div class="v" id="beurtRate">—</div>
-        </div>
+      <div class="meter-kaart">
+        <div class="meter-label">UF time</div>
+        <div class="meter-sub">ml (UF volume)</div>
+        <div class="meter-waarde" id="ufTimeWaarde">0</div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <button type="button" class="btn-nav geel" id="btnStartBeurt" onclick="startEersteSessie()">▶ Open klok</button>
-        <button type="button" class="btn-nav groen" onclick="markeerAfgerond()">✔ Afgerond</button>
+      <div class="meter-kaart">
+        <div class="meter-label">UF rate</div>
+        <div class="meter-sub" id="ufRateSub">ml/h (goal ÷ uren)</div>
+        <div class="meter-waarde" id="ufRateWaarde">1150</div>
       </div>
-    </div>
-
-    <!-- Planning + Herhaling (zoals vervoer) -->
-    <div class="paneel">
-      <div class="paneel-titel">
-        <span>Dialyseplanning &amp; herhaling</span>
-        <span style="font-size:12px;color:#d8efff;font-weight:normal;">Nachtdialyse (2 datums) wordt automatisch herkend</span>
+      <div class="meter-kaart">
+        <div class="meter-label">UF timer</div>
+        <div class="meter-sub">I/O</div>
+        <div class="meter-waarde" id="ufTimerStatus" style="color:#40c057;cursor:pointer;" onclick="toggleTimer()">● AAN</div>
       </div>
-
-      <div class="plan-grid">
-        <div>
-          <label for="planStart">Start datum/tijd</label>
-          <input type="datetime-local" id="planStart">
-        </div>
-        <div>
-          <label for="planEind">Eind datum/tijd</label>
-          <input type="datetime-local" id="planEind">
-        </div>
-        <div>
-          <label for="planHerhaling">Herhaling</label>
-          <select id="planHerhaling" onchange="toggleDagKiezer()">
-            <option value="eenmalig">Eenmalig</option>
-            <option value="dagelijks">Dagelijks</option>
-            <option value="wekelijks">Wekelijks (gekozen dagen)</option>
-            <option value="tweewekelijks">Om de 2 weken</option>
-          </select>
-        </div>
-        <div>
-          <label for="planAantal">Aantal keren</label>
-          <input type="number" min="1" max="60" id="planAantal" value="4">
-        </div>
-
-        <div>
-          <label for="planPre">Pre gewicht (kg)</label>
-          <input type="number" step="0.1" id="planPre" value="119.7">
-        </div>
-        <div>
-          <label for="planDroog">Drooggewicht (kg)</label>
-          <input type="number" step="0.1" id="planDroog" value="118.0">
-        </div>
-        <div>
-          <label for="planFragmin2500">Fragmin 2500</label>
-          <input type="number" step="0.5" min="0" id="planFragmin2500" value="0">
-        </div>
-        <div>
-          <label for="planFragmin5000">Fragmin 5000</label>
-          <input type="number" step="0.5" min="0" id="planFragmin5000" value="0">
-        </div>
-      </div>
-
-      <div class="dagen-balk" id="dagenKiezer" style="display:none;">
-        <span style="font-size:12px;font-weight:bold;color:#9ed4ff;">Dagen:</span>
-        <label class="dag-chip"><input type="checkbox" value="1"> Ma</label>
-        <label class="dag-chip"><input type="checkbox" value="2"> Di</label>
-        <label class="dag-chip"><input type="checkbox" value="3"> Wo</label>
-        <label class="dag-chip"><input type="checkbox" value="4"> Do</label>
-        <label class="dag-chip"><input type="checkbox" value="5"> Vr</label>
-        <label class="dag-chip"><input type="checkbox" value="6"> Za</label>
-        <label class="dag-chip"><input type="checkbox" value="0"> Zo</label>
-      </div>
-
-      <div class="vink-rij">
-        <label class="dag-chip"><input type="checkbox" id="planEpo"> EPO</label>
-        <label class="dag-chip"><input type="checkbox" id="planIjzer"> Ijzer</label>
-        <label class="dag-chip"><input type="checkbox" id="planShunt"> Shuntflowmeting</label>
-        <label class="dag-chip"><input type="checkbox" id="planFlow"> Flow</label>
-        <input type="number" id="planFlowRes" placeholder="Flow (ml/min)" style="width:140px;height:34px;padding:4px 8px;background:#09243d;color:#ffe600;border:2px solid #7ec2f2;font-weight:bold;">
-        <button type="button" class="btn-nav groen" style="margin-left:auto;" onclick="maakPlanningMetHerhaling()">+ Planning opslaan</button>
+      <div class="meter-kaart uf-groen" id="ufAdviesKaart">
+        <div class="meter-label">UF advies</div>
+        <div class="meter-sub" id="ufAdviesFormule">L (dag +0,6)</div>
+        <div class="meter-waarde" id="ufAdviesWaarde">2.3</div>
       </div>
     </div>
 
-    <!-- Overzichtstabel -->
-    <div class="paneel">
-      <div class="paneel-titel">
-        <span>Overzicht dialyse (<span id="aantalSessies">0</span>)</span>
-        <span style="font-size:12px;color:#d8efff;font-weight:normal;">Eerst aan de beurt staat bovenaan</span>
+    <div class="midden-grid">
+      <div class="zij-kolom">
+        <button type="button" class="blok-knop" onclick="openGewichtPopup()">
+          <span>Gewicht/UF</span>
+          <span class="blok-sub" id="gewichtSamenvatting">Pre 119,7 • Droog 118,0</span>
+        </button>
+
+        <div class="sessie-badge" id="sessieBadge">
+          <span id="sessieTypeLabel">Dagdialyse</span>
+          <span class="blok-sub" id="sessieToeslagLabel">+0,6 L</span>
+        </div>
       </div>
-      <div class="tabel-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Volgorde</th>
-              <th>Type</th>
-              <th>Start</th>
-              <th>Eind</th>
-              <th>Herhaling</th>
-              <th>Advies</th>
-              <th>UF goal</th>
-              <th>UF rate</th>
-              <th>Acties</th>
-            </tr>
-          </thead>
-          <tbody id="overzichtBody"></tbody>
-        </table>
+
+      <div class="panel-box klok-gebied">
+        <div class="klok-ring" id="klokRing">
+          <svg class="klok-svg" viewBox="0 0 290 290" aria-hidden="true">
+            <path id="boogGeel" d="" fill="#ffe600"></path>
+            <path id="boogGroen" d="" fill="#2fb344"></path>
+          </svg>
+          <span class="klok-cijfer c-12">12</span>
+          <span class="klok-cijfer c-3">3</span>
+          <span class="klok-cijfer c-6">6</span>
+          <span class="klok-cijfer c-9">9</span>
+          <div class="klok-binnen">
+            <div class="klok-tijd" id="klokTijd">2:00:00</div>
+            <div class="klok-label" id="nachtDatums">COUNTDOWN</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="zij-kolom">
+        <div class="datum-kaart">
+          <label for="startDatumTijd">Start datum/tijd</label>
+          <input type="datetime-local" id="startDatumTijd" onchange="herberekenDialyse()">
+        </div>
+
+        <div class="datum-kaart">
+          <label for="eindDatumTijd">Eind datum/tijd</label>
+          <input type="datetime-local" id="eindDatumTijd" onchange="herberekenDialyse()">
+        </div>
+      </div>
+    </div>
+
+    <div class="onder-paneel">
+      <div class="sub-paneel">
+        <div class="sub-titel">Fragmin</div>
+        <div class="fragmin-rij">
+          <label for="fragmin2500">Fragmin 2500</label>
+          <input type="number" step="0.5" min="0" id="fragmin2500" value="0" oninput="syncExtraVelden()">
+        </div>
+        <div class="fragmin-rij">
+          <label for="fragmin5000">Fragmin 5000</label>
+          <input type="number" step="0.5" min="0" id="fragmin5000" value="0" oninput="syncExtraVelden()">
+        </div>
+      </div>
+
+      <div class="sub-paneel">
+        <div class="sub-titel">Medicatie &amp; metingen</div>
+        <div class="vink-grid">
+          <label class="vink-kaart">
+            <input type="checkbox" id="chkEpo" onchange="syncExtraVelden()">
+            <span>EPO</span>
+          </label>
+          <label class="vink-kaart">
+            <input type="checkbox" id="chkIjzer" onchange="syncExtraVelden()">
+            <span>Ijzer</span>
+          </label>
+          <label class="vink-kaart">
+            <input type="checkbox" id="chkShuntflow" onchange="syncExtraVelden()">
+            <span>Shuntflowmeting</span>
+          </label>
+          <label class="vink-kaart">
+            <input type="checkbox" id="chkFlow" onchange="syncExtraVelden()">
+            <span>Flow</span>
+          </label>
+        </div>
+        <div class="flow-rij">
+          <label for="flowResultaat">Resultaat flowmeting</label>
+          <input type="number" step="1" min="0" id="flowResultaat" placeholder="ml/min" oninput="syncExtraVelden()">
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Bewerken popup -->
-  <div id="bewerkPopup" class="popup-backdrop" onclick="if(event.target===this) sluitBewerkPopup()">
+  <div id="gewichtPopup" class="popup-backdrop" onclick="if(event.target===this) sluitGewichtPopup()">
     <div class="popup-venster">
-      <div class="paneel-titel"><span>Regel bewerken</span></div>
-      <input type="hidden" id="bewerkId">
-      <div class="popup-grid">
-        <div>
-          <label for="bewerkStart">Start datum/tijd</label>
-          <input type="datetime-local" id="bewerkStart">
-        </div>
-        <div>
-          <label for="bewerkEind">Eind datum/tijd</label>
-          <input type="datetime-local" id="bewerkEind">
-        </div>
-        <div>
-          <label for="bewerkPre">Pre (kg)</label>
-          <input type="number" step="0.1" id="bewerkPre">
-        </div>
-        <div>
-          <label for="bewerkDroog">Droog (kg)</label>
-          <input type="number" step="0.1" id="bewerkDroog">
-        </div>
-        <div>
-          <label for="bewerkF2500">Fragmin 2500</label>
-          <input type="number" step="0.5" id="bewerkF2500">
-        </div>
-        <div>
-          <label for="bewerkF5000">Fragmin 5000</label>
-          <input type="number" step="0.5" id="bewerkF5000">
-        </div>
-        <div>
-          <label for="bewerkFlowRes">Flow resultaat</label>
-          <input type="number" step="1" id="bewerkFlowRes">
-        </div>
-        <div>
-          <label for="bewerkHerhaling">Herhaling label</label>
-          <input type="text" id="bewerkHerhaling">
-        </div>
+      <div class="popup-titel">Gewicht/UF</div>
+      <div class="popup-veld">
+        <label for="popupPreGewicht">Pre gewicht (kg)</label>
+        <input type="number" step="0.1" id="popupPreGewicht" value="119.7">
       </div>
-      <div class="vink-rij">
-        <label class="dag-chip"><input type="checkbox" id="bewerkEpo"> EPO</label>
-        <label class="dag-chip"><input type="checkbox" id="bewerkIjzer"> Ijzer</label>
-        <label class="dag-chip"><input type="checkbox" id="bewerkShunt"> Shuntflowmeting</label>
-        <label class="dag-chip"><input type="checkbox" id="bewerkFlow"> Flow</label>
+      <div class="popup-veld">
+        <label for="popupPostGewicht">Post gewicht (kg)</label>
+        <input type="number" step="0.1" id="popupPostGewicht" value="118.0">
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
-        <button type="button" class="btn-nav" onclick="sluitBewerkPopup()">Annuleren</button>
-        <button type="button" class="btn-nav groen" onclick="slaBewerkingOp()">Opslaan</button>
+      <div class="popup-veld">
+        <label for="popupDryGewicht">Drooggewicht (kg)</label>
+        <input type="number" step="0.1" id="popupDryGewicht" value="118.0">
+      </div>
+      <div class="popup-acties">
+        <button type="button" class="btn-nav" onclick="sluitGewichtPopup()">Annuleren</button>
+        <button type="button" class="btn-nav groen" onclick="bevestigGewichtPopup()">OK</button>
       </div>
     </div>
   </div>
@@ -518,15 +652,44 @@
     var OVERZICHT_KEY = "lwagt_dialyse_overzicht_v1";
     var DRY_KEY = "lwagt_dialyse_drooggewicht_v1";
 
-    var sessies = [];
-    var overzichtRef = null;
+    var state = {
+      ufGoal: 2300,
+      ufVolume: 0,
+      ufRate: 1150,
+      timerAan: true,
+      klokKlaar: false,
+      preGewicht: 119.7,
+      postGewicht: 118.0,
+      dryGewicht: 118.0,
+      sessieType: "dag",
+      startDatumTijd: "",
+      eindDatumTijd: "",
+      pauzeResterendMs: null,
+      fragmin2500: 0,
+      fragmin5000: 0,
+      epo: false,
+      ijzer: false,
+      shuntflowmeting: false,
+      flow: false,
+      flowResultaat: ""
+    };
+
+    var overzichtLijst = [];
     var dialyseRef = null;
+    var overzichtRef = null;
 
     function toonToast(tekst) {
       var t = document.getElementById("toast");
       t.textContent = "✔ " + tekst;
       t.classList.add("toon");
-      setTimeout(function() { t.classList.remove("toon"); }, 2600);
+      setTimeout(function() { t.classList.remove("toon"); }, 2800);
+    }
+
+    function parseDtLocal(str) {
+      if (!str) return null;
+      var m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0).getTime();
     }
 
     function toInputDt(d) {
@@ -537,367 +700,313 @@
         + String(d.getMinutes()).padStart(2, "0");
     }
 
-    function parseDtMs(str) {
-      var m = String(str || "").match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
-      if (!m) return Number.MAX_SAFE_INTEGER;
-      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0).getTime();
+    function datumDeel(dtStr) {
+      var m = String(dtStr || "").trim().match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : "";
     }
 
-    function formatKort(str) {
-      var m = String(str || "").match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})/);
-      if (!m) return str || "—";
+    function bepaalNachtOfDag(startDt, eindDt) {
+      var sDag = datumDeel(startDt);
+      var eDag = datumDeel(eindDt);
+      if (sDag && eDag && eDag > sDag) return "nacht";
+      return "dag";
+    }
+
+    function formatDtKort(dtStr) {
+      var m = String(dtStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})/);
+      if (!m) return dtStr || "";
       return m[3] + "-" + m[2] + " " + m[4];
     }
 
-    function bepaalType(startStr, eindStr) {
-      var sDag = String(startStr || "").slice(0, 10);
-      var eDag = String(eindStr || "").slice(0, 10);
-      return (sDag && eDag && eDag > sDag) ? "nacht" : "dag";
+    function uurWijzerHoekDeg(ms) {
+      var d = new Date(ms);
+      var uren12 = (d.getHours() % 12) + (d.getMinutes() / 60) + (d.getSeconds() / 3600);
+      return (uren12 / 12) * 360;
     }
 
-    function berekenUf(pre, droog, startStr, eindStr) {
-      var type = bepaalType(startStr, eindStr);
-      var toeslag = type === "nacht" ? 0.3 : 0.6;
-      var advies = Math.max(0, (pre - droog) + toeslag);
-      var goal = Math.round(advies * 1000);
-      var duurUren = Math.max(0.1, (parseDtMs(eindStr) - parseDtMs(startStr)) / 3600000);
-      var rate = Math.round(goal / duurUren);
-      return { type: type, advies: Number(advies.toFixed(1)), goal: goal, rate: rate };
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      var rad = (angleDeg * Math.PI) / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
     }
 
-    function toggleDagKiezer() {
-      var mode = document.getElementById("planHerhaling").value;
-      document.getElementById("dagenKiezer").style.display = mode === "wekelijks" ? "flex" : "none";
-    }
-
-    function gesorteerdeSessies() {
-      var openstaand = sessies.filter(function(s) { return !s.afgerond; });
-      var afgerond = sessies.filter(function(s) { return !!s.afgerond; });
-      openstaand.sort(function(a, b) { return parseDtMs(a.startDatumTijd) - parseDtMs(b.startDatumTijd); });
-      afgerond.sort(function(a, b) { return parseDtMs(b.startDatumTijd) - parseDtMs(a.startDatumTijd); });
-      return openstaand.concat(afgerond);
-    }
-
-    function bewaarSessies() {
-      try { localStorage.setItem(OVERZICHT_KEY, JSON.stringify(sessies)); } catch (e) {}
-      if (overzichtRef) {
-        var map = {};
-        sessies.forEach(function(s) { map[s.id] = s; });
-        overzichtRef.set(map).catch(function() {});
+    function sectorPath(cx, cy, r, startDeg, endDeg) {
+      var span = endDeg - startDeg;
+      if (span <= 0.01) return "";
+      if (span >= 359.99) {
+        return [
+          "M", cx, cy - r,
+          "A", r, r, 0, 1, 0, cx, cy + r,
+          "A", r, r, 0, 1, 0, cx, cy - r,
+          "Z"
+        ].join(" ");
       }
+      var start = polarToCartesian(cx, cy, r, startDeg);
+      var end = polarToCartesian(cx, cy, r, endDeg);
+      var largeArc = span > 180 ? 1 : 0;
+      return [
+        "M", cx, cy,
+        "L", start.x.toFixed(2), start.y.toFixed(2),
+        "A", r, r, 0, largeArc, 1, end.x.toFixed(2), end.y.toFixed(2),
+        "Z"
+      ].join(" ");
     }
 
-    function maakPlanningMetHerhaling() {
-      var startStr = document.getElementById("planStart").value;
-      var eindStr = document.getElementById("planEind").value;
-      var mode = document.getElementById("planHerhaling").value;
-      var aantal = Math.max(1, Math.min(60, parseInt(document.getElementById("planAantal").value, 10) || 1));
-      var pre = parseFloat(document.getElementById("planPre").value) || 119.7;
-      var droog = parseFloat(document.getElementById("planDroog").value) || 118.0;
-      var f2500 = parseFloat(document.getElementById("planFragmin2500").value) || 0;
-      var f5000 = parseFloat(document.getElementById("planFragmin5000").value) || 0;
-      var epo = document.getElementById("planEpo").checked;
-      var ijzer = document.getElementById("planIjzer").checked;
-      var shunt = document.getElementById("planShunt").checked;
-      var flow = document.getElementById("planFlow").checked;
-      var flowRes = document.getElementById("planFlowRes").value;
+    function syncExtraVelden() {
+      state.fragmin2500 = parseFloat(document.getElementById("fragmin2500").value) || 0;
+      state.fragmin5000 = parseFloat(document.getElementById("fragmin5000").value) || 0;
+      state.epo = document.getElementById("chkEpo").checked;
+      state.ijzer = document.getElementById("chkIjzer").checked;
+      state.shuntflowmeting = document.getElementById("chkShuntflow").checked;
+      state.flow = document.getElementById("chkFlow").checked;
+      state.flowResultaat = document.getElementById("flowResultaat").value;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
 
-      var startMs = parseDtMs(startStr);
-      var eindMs = parseDtMs(eindStr);
-      if (!startStr || !eindStr || eindMs <= startMs) {
-        toonToast("Controleer start en eind.");
-        return;
+    function toggleTimer() {
+      var startMs = parseDtLocal(state.startDatumTijd);
+      var eindMs = parseDtLocal(state.eindDatumTijd);
+      var totaalMs = (startMs !== null && eindMs !== null && eindMs > startMs) ? (eindMs - startMs) : (2 * 3600 * 1000);
+
+      if (state.timerAan) {
+        var restMs = (eindMs !== null) ? Math.max(0, Math.min(totaalMs, eindMs - Date.now())) : totaalMs;
+        state.pauzeResterendMs = restMs;
+        state.timerAan = false;
+      } else {
+        if (state.pauzeResterendMs !== null && eindMs !== null) {
+          var nieuweEind = new Date(Date.now() + state.pauzeResterendMs);
+          state.eindDatumTijd = toInputDt(nieuweEind);
+          document.getElementById("eindDatumTijd").value = state.eindDatumTijd;
+        }
+        state.pauzeResterendMs = null;
+        state.klokKlaar = false;
+        state.timerAan = true;
+      }
+      herberekenDialyse();
+      renderConsole();
+    }
+
+    function openGewichtPopup() {
+      document.getElementById("popupPreGewicht").value = state.preGewicht;
+      document.getElementById("popupPostGewicht").value = state.postGewicht;
+      document.getElementById("popupDryGewicht").value = state.dryGewicht;
+      document.getElementById("gewichtPopup").classList.add("open");
+    }
+
+    function sluitGewichtPopup() {
+      document.getElementById("gewichtPopup").classList.remove("open");
+    }
+
+    function bevestigGewichtPopup() {
+      var pre = parseFloat(document.getElementById("popupPreGewicht").value);
+      var post = parseFloat(document.getElementById("popupPostGewicht").value);
+      var dry = parseFloat(document.getElementById("popupDryGewicht").value);
+
+      if (!isNaN(pre)) state.preGewicht = pre;
+      if (!isNaN(post)) state.postGewicht = post;
+      if (!isNaN(dry)) {
+        state.dryGewicht = dry;
+        try { localStorage.setItem(DRY_KEY, String(dry)); } catch (e) {}
       }
 
-      var duurMs = eindMs - startMs;
-      var gekozenDagen = Array.from(document.querySelectorAll("#dagenKiezer input:checked")).map(function(cb) {
-        return Number(cb.value);
-      });
+      sluitGewichtPopup();
+      herberekenDialyse();
+      slaHuidigeState(true);
+    }
 
-      var datums = [];
-      if (mode === "eenmalig") {
-        datums.push(startMs);
-      } else if (mode === "dagelijks") {
-        for (var i = 0; i < aantal; i++) datums.push(startMs + i * 86400000);
-      } else if (mode === "tweewekelijks") {
-        for (var j = 0; j < aantal; j++) datums.push(startMs + j * 14 * 86400000);
-      } else if (mode === "wekelijks") {
-        var dagen = gekozenDagen.length ? gekozenDagen : [new Date(startMs).getDay()];
-        var cursor = new Date(startMs);
-        var veiligheid = 0;
-        while (datums.length < aantal && veiligheid < 365) {
-          if (dagen.indexOf(cursor.getDay()) !== -1) {
-            datums.push(cursor.getTime());
-          }
-          cursor = new Date(cursor.getTime() + 86400000);
-          veiligheid++;
+    function herberekenDialyse() {
+      state.startDatumTijd = document.getElementById("startDatumTijd").value || "";
+      state.eindDatumTijd = document.getElementById("eindDatumTijd").value || "";
+      state.sessieType = bepaalNachtOfDag(state.startDatumTijd, state.eindDatumTijd);
+
+      var isNacht = state.sessieType === "nacht";
+      var toeslag = isNacht ? 0.3 : 0.6;
+      var advies = Math.max(0, (state.preGewicht - state.dryGewicht) + toeslag);
+
+      state.ufGoal = Math.round(advies * 1000);
+
+      var startMs = parseDtLocal(state.startDatumTijd);
+      var eindMs = parseDtLocal(state.eindDatumTijd);
+      var duurUren = (startMs !== null && eindMs !== null && eindMs > startMs)
+        ? ((eindMs - startMs) / 3600000)
+        : 2;
+
+      state.ufRate = Math.round(state.ufGoal / Math.max(0.1, duurUren));
+
+      document.getElementById("sessieTypeLabel").textContent = isNacht ? "Nachtdialyse" : "Dagdialyse";
+      document.getElementById("sessieToeslagLabel").textContent = isNacht ? "+0,3 L" : "+0,6 L";
+      document.getElementById("ufAdviesFormule").textContent = isNacht ? "L (nacht +0,3)" : "L (dag +0,6)";
+      document.getElementById("ufAdviesWaarde").textContent = advies.toFixed(1);
+      document.getElementById("ufGoalWaarde").textContent = state.ufGoal;
+      document.getElementById("ufRateWaarde").textContent = state.ufRate;
+      document.getElementById("ufRateSub").textContent = "ml/h (" + duurUren.toFixed(1).replace(".", ",") + "u)";
+      document.getElementById("gewichtSamenvatting").textContent =
+        "Pre " + Number(state.preGewicht).toFixed(1) + " • Droog " + Number(state.dryGewicht).toFixed(1);
+
+      var kaart = document.getElementById("ufAdviesKaart");
+      kaart.className = "meter-kaart ";
+      if (advies >= 4.5) kaart.className += "uf-rood";
+      else if (advies >= 4.0) kaart.className += "uf-oranje";
+      else kaart.className += "uf-groen";
+    }
+
+    function formatHms(ms) {
+      var totaalSec = Math.max(0, Math.floor(ms / 1000));
+      var uren = Math.floor(totaalSec / 3600);
+      var min = Math.floor((totaalSec % 3600) / 60);
+      var sec = totaalSec % 60;
+      return uren + ":" + String(min).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+    }
+
+    function renderConsole() {
+      var startMs = parseDtLocal(state.startDatumTijd);
+      var eindMs = parseDtLocal(state.eindDatumTijd);
+      var nuMs = Date.now();
+
+      var totaalMs = (startMs !== null && eindMs !== null && eindMs > startMs) ? (eindMs - startMs) : (2 * 3600 * 1000);
+      if (startMs === null) startMs = nuMs;
+      if (eindMs === null || eindMs <= startMs) eindMs = startMs + totaalMs;
+
+      var restMs;
+      if (state.klokKlaar) {
+        restMs = 0;
+      } else if (!state.timerAan && state.pauzeResterendMs !== null) {
+        restMs = Math.max(0, Math.min(totaalMs, state.pauzeResterendMs));
+      } else {
+        restMs = Math.max(0, Math.min(totaalMs, eindMs - nuMs));
+        if (restMs === 0) {
+          state.klokKlaar = true;
+          state.timerAan = false;
+          state.pauzeResterendMs = 0;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
       }
 
-      datums.forEach(function(dMs, idx) {
-        var sDt = toInputDt(new Date(dMs));
-        var eDt = toInputDt(new Date(dMs + duurMs));
-        var calc = berekenUf(pre, droog, sDt, eDt);
-        sessies.push({
-          id: "dialyse_" + Date.now() + "_" + idx,
-          afgerond: false,
-          herhalingLabel: mode === "eenmalig" ? "Eenmalig" : (mode + " (" + (idx + 1) + "/" + datums.length + ")"),
-          sessieType: calc.type,
-          startDatumTijd: sDt,
-          eindDatumTijd: eDt,
-          preGewicht: pre,
-          postGewicht: droog,
-          dryGewicht: droog,
-          ufAdvies: calc.advies,
-          ufGoal: calc.goal,
-          ufVolume: 0,
-          ufRate: calc.rate,
-          fragmin2500: f2500,
-          fragmin5000: f5000,
-          epo: epo,
-          ijzer: ijzer,
-          shuntflowmeting: shunt,
-          flow: flow,
-          flowResultaat: flowRes
-        });
-      });
+      var verstrekenMs = Math.max(0, totaalMs - restMs);
+      var fractieVerstreken = totaalMs > 0 ? Math.min(1, verstrekenMs / totaalMs) : 0;
 
-      bewaarSessies();
-      render();
-      toonToast(datums.length + " sessie(s) gepland.");
+      var spanDeg = Math.min(360, (totaalMs / (12 * 3600 * 1000)) * 360);
+      var startDeg = uurWijzerHoekDeg(startMs);
+      var endDeg = startDeg + spanDeg;
+      var groenEndDeg = startDeg + (spanDeg * fractieVerstreken);
+
+      document.getElementById("boogGeel").setAttribute("d", sectorPath(145, 145, 139, startDeg, endDeg));
+      document.getElementById("boogGroen").setAttribute("d", sectorPath(145, 145, 139, startDeg, groenEndDeg));
+
+      document.getElementById("klokTijd").textContent = formatHms(restMs);
+
+      var sKort = formatDtKort(state.startDatumTijd);
+      var eKort = formatDtKort(state.eindDatumTijd);
+      document.getElementById("nachtDatums").textContent = state.klokKlaar
+        ? "KLAAR — OPSLAAN IN OVERZICHT"
+        : ((sKort || eKort) ? ((sKort || "-") + " → " + (eKort || "-")) : "COUNTDOWN");
+
+      var timerEl = document.getElementById("ufTimerStatus");
+      timerEl.textContent = state.timerAan ? "● AAN" : (state.klokKlaar ? "■ KLAAR" : "○ UIT");
+      timerEl.style.color = state.timerAan ? "#40c057" : (state.klokKlaar ? "#ffe600" : "#ff6b6b");
+
+      var btnOverzicht = document.getElementById("btnNaarOverzicht");
+      btnOverzicht.className = state.klokKlaar ? "btn-nav klaar-pulse" : "btn-nav groen";
+
+      document.getElementById("statusTekst").textContent = state.klokKlaar
+        ? "Klok ten einde — gegevens blijven staan tot opslaan"
+        : "Dialyse klaar";
+
+      state.ufVolume = Math.min(state.ufGoal, Math.round(fractieVerstreken * state.ufGoal));
+
+      document.getElementById("ufGoalWaarde").textContent = state.ufGoal;
+      document.getElementById("ufTimeWaarde").textContent = state.ufVolume;
+      document.getElementById("ufRateWaarde").textContent = state.ufRate;
     }
 
-    function openBewerk(id) {
-      var s = sessies.find(function(x) { return x.id === id; });
-      if (!s) return;
-      document.getElementById("bewerkId").value = s.id;
-      document.getElementById("bewerkStart").value = s.startDatumTijd || "";
-      document.getElementById("bewerkEind").value = s.eindDatumTijd || "";
-      document.getElementById("bewerkPre").value = s.preGewicht || 119.7;
-      document.getElementById("bewerkDroog").value = s.dryGewicht || 118.0;
-      document.getElementById("bewerkF2500").value = s.fragmin2500 || 0;
-      document.getElementById("bewerkF5000").value = s.fragmin5000 || 0;
-      document.getElementById("bewerkFlowRes").value = s.flowResultaat || "";
-      document.getElementById("bewerkHerhaling").value = s.herhalingLabel || "Eenmalig";
-      document.getElementById("bewerkEpo").checked = !!s.epo;
-      document.getElementById("bewerkIjzer").checked = !!s.ijzer;
-      document.getElementById("bewerkShunt").checked = !!s.shuntflowmeting;
-      document.getElementById("bewerkFlow").checked = !!s.flow;
-      document.getElementById("bewerkPopup").classList.add("open");
-    }
-
-    function sluitBewerkPopup() {
-      document.getElementById("bewerkPopup").classList.remove("open");
-    }
-
-    function slaBewerkingOp() {
-      var id = document.getElementById("bewerkId").value;
-      var s = sessies.find(function(x) { return x.id === id; });
-      if (!s) return;
-
-      s.startDatumTijd = document.getElementById("bewerkStart").value;
-      s.eindDatumTijd = document.getElementById("bewerkEind").value;
-      s.preGewicht = parseFloat(document.getElementById("bewerkPre").value) || 119.7;
-      s.dryGewicht = parseFloat(document.getElementById("bewerkDroog").value) || 118.0;
-      s.fragmin2500 = parseFloat(document.getElementById("bewerkF2500").value) || 0;
-      s.fragmin5000 = parseFloat(document.getElementById("bewerkF5000").value) || 0;
-      s.flowResultaat = document.getElementById("bewerkFlowRes").value;
-      s.herhalingLabel = document.getElementById("bewerkHerhaling").value || "Eenmalig";
-      s.epo = document.getElementById("bewerkEpo").checked;
-      s.ijzer = document.getElementById("bewerkIjzer").checked;
-      s.shuntflowmeting = document.getElementById("bewerkShunt").checked;
-      s.flow = document.getElementById("bewerkFlow").checked;
-
-      var calc = berekenUf(s.preGewicht, s.dryGewicht, s.startDatumTijd, s.eindDatumTijd);
-      s.sessieType = calc.type;
-      s.ufAdvies = calc.advies;
-      s.ufGoal = calc.goal;
-      s.ufRate = calc.rate;
-
-      sluitBewerkPopup();
-      bewaarSessies();
-      render();
-      toonToast("Regel bijgewerkt.");
-    }
-
-    function deleteRegel(id) {
-      sessies = sessies.filter(function(x) { return x.id !== id; });
-      bewaarSessies();
-      render();
-      toonToast("Regel verwijderd.");
-    }
-
-    function openKlok(id) {
-      var s = sessies.find(function(x) { return x.id === id; });
-      if (!s) return;
-
-      var state = {
-        ufGoal: s.ufGoal || 2300,
-        ufVolume: s.ufVolume || 0,
-        ufRate: s.ufRate || 1150,
-        timerAan: true,
-        klokKlaar: false,
-        preGewicht: s.preGewicht || 119.7,
-        postGewicht: s.postGewicht || 118.0,
-        dryGewicht: s.dryGewicht || 118.0,
-        sessieType: s.sessieType || "dag",
-        startDatumTijd: s.startDatumTijd || "",
-        eindDatumTijd: s.eindDatumTijd || "",
-        pauzeResterendMs: null,
-        fragmin2500: s.fragmin2500 || 0,
-        fragmin5000: s.fragmin5000 || 0,
-        epo: !!s.epo,
-        ijzer: !!s.ijzer,
-        shuntflowmeting: !!s.shuntflowmeting,
-        flow: !!s.flow,
-        flowResultaat: s.flowResultaat || ""
-      };
-
+    function slaHuidigeState(stil) {
+      syncExtraVelden();
+      herberekenDialyse();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         localStorage.setItem(DRY_KEY, String(state.dryGewicht));
       } catch (e) {}
-
       if (dialyseRef) {
         dialyseRef.set(Object.assign({}, state, { bijgewerkt: new Date().toISOString() })).catch(function() {});
       }
-      window.location.href = "dialyse.html";
+      if (!stil) toonToast("Gegevens bijgewerkt.");
     }
 
-    function startEersteSessie() {
-      var eerste = gesorteerdeSessies().find(function(s) { return !s.afgerond; });
-      if (eerste) openKlok(eerste.id);
-    }
+    function slaNaarOverzicht() {
+      syncExtraVelden();
+      herberekenDialyse();
 
-    function markeerAfgerond() {
-      var eerste = gesorteerdeSessies().find(function(s) { return !s.afgerond; });
-      if (!eerste) return;
-      eerste.afgerond = true;
-      bewaarSessies();
-      render();
-      toonToast("Afgerond.");
-    }
+      var toeslag = state.sessieType === "nacht" ? 0.3 : 0.6;
+      var advies = Math.max(0, (state.preGewicht - state.dryGewicht) + toeslag);
 
-    function maakPdfHtml(titel, regels) {
-      var rijen = regels.map(function(r) {
-        return "<tr>"
-          + "<td>" + (r.sessieType === "nacht" ? "Nacht" : "Dag") + "</td>"
-          + "<td>" + formatKort(r.startDatumTijd) + "</td>"
-          + "<td>" + formatKort(r.eindDatumTijd) + "</td>"
-          + "<td>" + (r.herhalingLabel || "Eenmalig") + "</td>"
-          + "<td>" + Number(r.preGewicht || 0).toFixed(1) + " / " + Number(r.dryGewicht || 0).toFixed(1) + "</td>"
-          + "<td>" + Number(r.ufAdvies || 0).toFixed(1) + " L</td>"
-          + "<td>" + (r.ufGoal || 0) + " ml</td>"
-          + "<td>" + (r.ufRate || 0) + " ml/h</td>"
-          + "<td>F2500: " + (r.fragmin2500 || 0) + " / F5000: " + (r.fragmin5000 || 0) + "</td>"
-          + "</tr>";
-      }).join("");
+      var record = {
+        id: "dialyse_" + Date.now(),
+        afgerond: !!state.klokKlaar,
+        herhalingLabel: "Uit klok",
+        opgeslagenOp: new Date().toLocaleString("nl-NL"),
+        sessieType: state.sessieType,
+        startDatumTijd: state.startDatumTijd,
+        eindDatumTijd: state.eindDatumTijd,
+        preGewicht: state.preGewicht,
+        postGewicht: state.postGewicht,
+        dryGewicht: state.dryGewicht,
+        ufAdvies: Number(advies.toFixed(1)),
+        ufGoal: state.ufGoal,
+        ufVolume: state.ufVolume,
+        ufRate: state.ufRate,
+        fragmin2500: state.fragmin2500,
+        fragmin5000: state.fragmin5000,
+        epo: !!state.epo,
+        ijzer: !!state.ijzer,
+        shuntflowmeting: !!state.shuntflowmeting,
+        flow: !!state.flow,
+        flowResultaat: state.flowResultaat || ""
+      };
 
-      var win = window.open("", "_blank");
-      if (!win) {
-        window.print();
-        return;
-      }
-      win.document.write(
-        "<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + titel + "</title>"
-        + "<style>body{font-family:Arial,sans-serif;padding:20px;color:#000;}h1{font-size:20px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #333;padding:6px;text-align:left;}th{background:#eee;}</style>"
-        + "</head><body><h1>" + titel + "</h1>"
-        + "<table><thead><tr><th>Type</th><th>Start</th><th>Eind</th><th>Herhaling</th><th>Pre/Droog</th><th>Advies</th><th>UF goal</th><th>UF rate</th><th>Fragmin</th></tr></thead><tbody>"
-        + rijen + "</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>"
-      );
-      win.document.close();
-    }
+      overzichtLijst.unshift(record);
+      try {
+        localStorage.setItem(OVERZICHT_KEY, JSON.stringify(overzichtLijst));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
 
-    function regelPdf(id) {
-      var s = sessies.find(function(x) { return x.id === id; });
-      if (s) maakPdfHtml("Dialyse sessie — " + formatKort(s.startDatumTijd), [s]);
-    }
-
-    function exporteerVolledigPdf() {
-      maakPdfHtml("Dialyse overzicht — Planning", gesorteerdeSessies());
-    }
-
-    function exportCsv() {
-      var headers = ["Status","Type","Start","Eind","Herhaling","Pre","Droog","Advies","UF_goal","UF_rate","F2500","F5000"];
-      var lines = [headers.join(";")];
-      gesorteerdeSessies().forEach(function(r) {
-        lines.push([
-          r.afgerond ? "Afgerond" : "Gepland", r.sessieType, r.startDatumTijd, r.eindDatumTijd,
-          r.herhalingLabel || "Eenmalig", r.preGewicht, r.dryGewicht, r.ufAdvies, r.ufGoal, r.ufRate,
-          r.fragmin2500 || 0, r.fragmin5000 || 0
-        ].join(";"));
-      });
-      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "dialyse-overzicht.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function render() {
-      var lijst = gesorteerdeSessies();
-      var eerste = lijst.find(function(s) { return !s.afgerond; }) || null;
-      document.getElementById("aantalSessies").textContent = lijst.length;
-
-      if (eerste) {
-        document.getElementById("beurtTitel").textContent =
-          (eerste.sessieType === "nacht" ? "Nachtdialyse" : "Dagdialyse") + " • " + formatKort(eerste.startDatumTijd);
-        document.getElementById("beurtSub").textContent =
-          "Einde: " + formatKort(eerste.eindDatumTijd) + " • " + (eerste.herhalingLabel || "Eenmalig");
-        document.getElementById("beurtAdvies").textContent = Number(eerste.ufAdvies || 0).toFixed(1) + " L";
-        document.getElementById("beurtGoal").textContent = eerste.ufGoal || 0;
-        document.getElementById("beurtRate").textContent = eerste.ufRate || 0;
-        document.getElementById("btnStartBeurt").disabled = false;
-      } else {
-        document.getElementById("beurtTitel").textContent = "Geen openstaande sessie";
-        document.getElementById("beurtSub").textContent = "Maak hieronder een planning aan.";
-        document.getElementById("beurtAdvies").textContent = "—";
-        document.getElementById("beurtGoal").textContent = "—";
-        document.getElementById("beurtRate").textContent = "—";
-        document.getElementById("btnStartBeurt").disabled = true;
+      if (overzichtRef) {
+        overzichtRef.child(record.id).set(record).catch(function() {});
       }
 
-      var tbody = document.getElementById("overzichtBody");
-      if (!lijst.length) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#9ed4ff;">Nog geen sessies gepland.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = lijst.map(function(r, idx) {
-        var isEerste = !r.afgerond && eerste && r.id === eerste.id;
-        return "<tr class='" + (isEerste ? "eerst-aan-de-beurt" : "") + "'>"
-          + "<td>" + (r.afgerond ? "Afgerond" : "#" + (idx + 1) + (isEerste ? '<span class="badge-beurt">EERST</span>' : "")) + "</td>"
-          + "<td>" + (r.sessieType === "nacht" ? "Nacht" : "Dag") + "</td>"
-          + "<td>" + formatKort(r.startDatumTijd) + "</td>"
-          + "<td>" + formatKort(r.eindDatumTijd) + "</td>"
-          + "<td>" + (r.herhalingLabel || "Eenmalig") + "</td>"
-          + "<td>" + Number(r.ufAdvies || 0).toFixed(1) + " L</td>"
-          + "<td>" + (r.ufGoal || 0) + "</td>"
-          + "<td>" + (r.ufRate || 0) + "</td>"
-          + "<td><div class='actie-groep'>"
-            + "<button type='button' class='btn-actie bewerk' onclick=\"openBewerk('" + r.id + "')\">Bewerk</button>"
-            + "<button type='button' class='btn-actie delete' onclick=\"deleteRegel('" + r.id + "')\">Delete</button>"
-            + "<button type='button' class='btn-actie klok' onclick=\"openKlok('" + r.id + "')\">Open klok</button>"
-            + "<button type='button' class='btn-actie pdf' onclick=\"regelPdf('" + r.id + "')\">PDF</button>"
-          + "</div></td>"
-          + "</tr>";
-      }).join("");
+      toonToast("Opgeslagen in dialyse overzicht! Alles blijft op het scherm staan.");
     }
 
     function init() {
       var nu = new Date();
-      document.getElementById("planStart").value = toInputDt(nu);
-      document.getElementById("planEind").value = toInputDt(new Date(nu.getTime() + 4 * 3600 * 1000));
+      var plus2u = new Date(nu.getTime() + 2 * 3600 * 1000);
+      state.startDatumTijd = toInputDt(nu);
+      state.eindDatumTijd = toInputDt(plus2u);
 
       try {
-        var raw = localStorage.getItem(OVERZICHT_KEY);
+        var raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          var parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) sessies = parsed;
+          var saved = JSON.parse(raw);
+          Object.assign(state, saved);
+        }
+        var drySaved = localStorage.getItem(DRY_KEY);
+        if (drySaved !== null && drySaved !== "" && !isNaN(parseFloat(drySaved))) {
+          state.dryGewicht = parseFloat(drySaved);
+        }
+        var ovRaw = localStorage.getItem(OVERZICHT_KEY);
+        if (ovRaw) {
+          var parsedOv = JSON.parse(ovRaw);
+          if (Array.isArray(parsedOv)) overzichtLijst = parsedOv;
         }
       } catch (e) {}
+
+      document.getElementById("startDatumTijd").value = state.startDatumTijd;
+      document.getElementById("eindDatumTijd").value = state.eindDatumTijd;
+      document.getElementById("fragmin2500").value = state.fragmin2500;
+      document.getElementById("fragmin5000").value = state.fragmin5000;
+      document.getElementById("chkEpo").checked = !!state.epo;
+      document.getElementById("chkIjzer").checked = !!state.ijzer;
+      document.getElementById("chkShuntflow").checked = !!state.shuntflowmeting;
+      document.getElementById("chkFlow").checked = !!state.flow;
+      document.getElementById("flowResultaat").value = state.flowResultaat || "";
 
       if (typeof firebase !== "undefined") {
         try {
@@ -905,20 +1014,12 @@
           var db = firebase.database(app);
           dialyseRef = db.ref("lwagt_os/dialyse/laatste");
           overzichtRef = db.ref("lwagt_os/dialyse/overzicht");
-          overzichtRef.once("value", function(snap) {
-            var val = snap.val();
-            if (val && typeof val === "object") {
-              var remoteList = Object.keys(val).map(function(k) { return val[k]; });
-              if (remoteList.length && !sessies.length) {
-                sessies = remoteList;
-                render();
-              }
-            }
-          });
         } catch (e) {}
       }
 
-      render();
+      herberekenDialyse();
+      renderConsole();
+      setInterval(renderConsole, 1000);
     }
 
     init();
