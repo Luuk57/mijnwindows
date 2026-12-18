@@ -20,7 +20,7 @@
     }
 
     .top-balk {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto 10px auto;
       display: flex;
       flex-wrap: wrap;
@@ -68,7 +68,7 @@
     }
 
     .console-frame {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
       background: linear-gradient(180deg, #2d79b8 0%, #1d5d96 100%);
       border: 4px solid #7ec2f2;
@@ -145,14 +145,97 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Middengebied: links Gewicht/UF + Type, midden klok, rechts Start/Eind datum+tijd */
+    .midden-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr 250px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .zij-kolom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      justify-content: center;
+    }
+
+    .blok-knop {
+      width: 100%;
+      min-height: 82px;
+      background: rgba(10, 40, 70, 0.85);
+      border: 2px solid #9ed4ff;
+      color: #ffe600;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px;
+    }
+
+    .blok-knop:active { background: #1d5d96; }
+
+    .blok-sub {
+      font-size: 12px;
+      color: #d8efff;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .sessie-badge {
+      min-height: 82px;
+      background: rgba(10, 40, 70, 0.85);
+      border: 2px solid #7ec2f2;
+      color: #ffe600;
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 10px;
+    }
+
+    .datum-kaart {
+      background: rgba(10, 40, 70, 0.85);
+      border: 2px solid #7ec2f2;
+      padding: 10px;
+    }
+
+    .datum-kaart label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: #d8efff;
+      margin-bottom: 5px;
+    }
+
+    .datum-kaart input {
+      width: 100%;
+      height: 42px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: bold;
+      border: 2px solid #7ec2f2;
+      background: #09243d;
+      color: #ffe600;
+    }
+
     .klok-gebied {
-      min-height: 320px;
+      min-height: 330px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 16px;
+      padding: 14px;
     }
 
     .klok-ring {
@@ -318,79 +401,6 @@
       color: #ffe600;
     }
 
-    .console-onderbalk {
-      max-width: 960px;
-      margin: 12px auto 0 auto;
-      background: linear-gradient(180deg, #2468a1 0%, #154773 100%);
-      border: 3px solid #7ec2f2;
-      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4);
-      padding: 10px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.95fr 1.25fr 1.25fr;
-      gap: 8px;
-      align-items: end;
-    }
-
-    .blok-knop {
-      width: 100%;
-      height: 100%;
-      min-height: 64px;
-      background: rgba(10, 40, 70, 0.85);
-      border: 2px solid #9ed4ff;
-      color: #ffe600;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 8px;
-    }
-
-    .blok-knop:active { background: #1d5d96; }
-
-    .blok-sub {
-      font-size: 12px;
-      color: #d8efff;
-      font-weight: bold;
-    }
-
-    .sessie-badge {
-      min-height: 64px;
-      background: rgba(10, 40, 70, 0.85);
-      border: 2px solid #7ec2f2;
-      color: #ffe600;
-      font-size: 15px;
-      font-weight: 900;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6px 8px;
-    }
-
-    .console-onderbalk label {
-      display: block;
-      font-size: 12px;
-      font-weight: bold;
-      color: #d8efff;
-      margin-bottom: 4px;
-    }
-
-    .console-onderbalk input {
-      width: 100%;
-      height: 44px;
-      padding: 6px 8px;
-      font-size: 14px;
-      font-weight: bold;
-      border: 2px solid #7ec2f2;
-      background: #0b2c4a;
-      color: #ffe600;
-    }
-
     .popup-backdrop {
       display: none;
       position: fixed;
@@ -504,15 +514,19 @@
     }
     .toast.toon { display: block; }
 
-    @media (max-width: 820px) {
-      .top-meters, .onder-paneel {
+    @media (max-width: 920px) {
+      .midden-grid {
         grid-template-columns: 1fr;
+      }
+      .zij-kolom {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
       }
       .top-meters {
         grid-template-columns: repeat(2, 1fr);
       }
-      .console-onderbalk {
-        grid-template-columns: 1fr 1fr;
+      .onder-paneel {
+        grid-template-columns: 1fr;
       }
       .klok-ring { width: 240px; height: 240px; }
       .klok-binnen { width: 150px; height: 150px; }
@@ -564,19 +578,48 @@
       </div>
     </div>
 
-    <div class="panel-box klok-gebied">
-      <div class="klok-ring" id="klokRing">
-        <svg class="klok-svg" viewBox="0 0 290 290" aria-hidden="true">
-          <path id="boogGeel" d="" fill="#ffe600"></path>
-          <path id="boogGroen" d="" fill="#2fb344"></path>
-        </svg>
-        <span class="klok-cijfer c-12">12</span>
-        <span class="klok-cijfer c-3">3</span>
-        <span class="klok-cijfer c-6">6</span>
-        <span class="klok-cijfer c-9">9</span>
-        <div class="klok-binnen">
-          <div class="klok-tijd" id="klokTijd">2:00:00</div>
-          <div class="klok-label" id="nachtDatums">COUNTDOWN</div>
+    <div class="midden-grid">
+      <!-- Linkerkant van de klok: Gewicht/UF en Dag/Nachtdialyse -->
+      <div class="zij-kolom">
+        <button type="button" class="blok-knop" onclick="openGewichtPopup()">
+          <span>Gewicht/UF</span>
+          <span class="blok-sub" id="gewichtSamenvatting">Pre 119,7 • Droog 118,0</span>
+        </button>
+
+        <div class="sessie-badge" id="sessieBadge">
+          <span id="sessieTypeLabel">Dagdialyse</span>
+          <span class="blok-sub" id="sessieToeslagLabel">+0,6 L</span>
+        </div>
+      </div>
+
+      <!-- Midden: klok -->
+      <div class="panel-box klok-gebied">
+        <div class="klok-ring" id="klokRing">
+          <svg class="klok-svg" viewBox="0 0 290 290" aria-hidden="true">
+            <path id="boogGeel" d="" fill="#ffe600"></path>
+            <path id="boogGroen" d="" fill="#2fb344"></path>
+          </svg>
+          <span class="klok-cijfer c-12">12</span>
+          <span class="klok-cijfer c-3">3</span>
+          <span class="klok-cijfer c-6">6</span>
+          <span class="klok-cijfer c-9">9</span>
+          <div class="klok-binnen">
+            <div class="klok-tijd" id="klokTijd">2:00:00</div>
+            <div class="klok-label" id="nachtDatums">COUNTDOWN</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rechterkant van de klok: Start en Eind datum + tijd -->
+      <div class="zij-kolom">
+        <div class="datum-kaart">
+          <label for="startDatumTijd">Start datum/tijd</label>
+          <input type="datetime-local" id="startDatumTijd" onchange="herberekenDialyse()">
+        </div>
+
+        <div class="datum-kaart">
+          <label for="eindDatumTijd">Eind datum/tijd</label>
+          <input type="datetime-local" id="eindDatumTijd" onchange="herberekenDialyse()">
         </div>
       </div>
     </div>
@@ -622,32 +665,10 @@
     </div>
   </div>
 
-  <div class="console-onderbalk">
-    <button type="button" class="blok-knop" onclick="openGewichtPopup()">
-      <span>Gewich/UF</span>
-      <span class="blok-sub" id="gewichtSamenvatting">Pre 119,7 • Droog 118,0</span>
-    </button>
-
-    <div class="sessie-badge" id="sessieBadge">
-      <span id="sessieTypeLabel">Dagdialyse</span>
-      <span class="blok-sub" id="sessieToeslagLabel">+0,6 L</span>
-    </div>
-
-    <div>
-      <label for="startDatumTijd">Start datum/tijd</label>
-      <input type="datetime-local" id="startDatumTijd" onchange="herberekenDialyse()">
-    </div>
-
-    <div>
-      <label for="eindDatumTijd">Eind datum/tijd</label>
-      <input type="datetime-local" id="eindDatumTijd" onchange="herberekenDialyse()">
-    </div>
-  </div>
-
-  <!-- Popup Gewich/UF -->
+  <!-- Popup Gewicht/UF -->
   <div id="gewichtPopup" class="popup-backdrop" onclick="if(event.target===this) sluitGewichtPopup()">
     <div class="popup-venster">
-      <div class="popup-titel">Gewich/UF</div>
+      <div class="popup-titel">Gewicht/UF</div>
       <div class="popup-veld">
         <label for="popupPreGewicht">Pre gewicht (kg)</label>
         <input type="number" step="0.1" id="popupPreGewicht" value="119.7">
@@ -724,7 +745,7 @@
       appId: "1:252947278224:web:94931928686134337bab15"
     };
 
-    var STORAGE_KEY = "lwagt_dialyse_laatste_v9";
+    var STORAGE_KEY = "lwagt_dialyse_laatste_v10";
     var OVERZICHT_KEY = "lwagt_dialyse_overzicht_v1";
     var DRY_KEY = "lwagt_dialyse_drooggewicht_v1";
 
@@ -950,7 +971,6 @@
       } else {
         restMs = Math.max(0, Math.min(totaalMs, eindMs - nuMs));
         if (restMs === 0) {
-          // Klok ten einde: alles blijft op het scherm staan tot je opslaat in overzicht
           state.klokKlaar = true;
           state.timerAan = false;
           state.pauzeResterendMs = 0;
