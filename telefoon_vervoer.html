@@ -23,9 +23,9 @@
     .balk {
       background: linear-gradient(90deg, #000080, #1084d0);
       color: #ffffff;
-      padding: 8px 10px;
+      padding: 10px 12px;
       font-weight: bold;
-      font-size: 15px;
+      font-size: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -42,47 +42,63 @@
     }
 
     .container {
-      padding: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      padding-bottom: 70px;
     }
 
-    fieldset {
-      border-top: 2px solid #808080;
-      border-left: 2px solid #808080;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      padding: 10px;
-      margin: 0;
-      background: #dfdfdf;
+    .status-lijn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
     }
 
-    legend {
-      font-size: 13px;
+    .badge-ok {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 11px;
       font-weight: bold;
-      padding: 0 6px;
-      color: #000080;
+      background: #008000;
+      color: #ffffff;
+      border: 1px solid #004000;
+    }
+
+    .badge-warn {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      background: #cc6600;
+      color: #ffffff;
+      border: 1px solid #663300;
+    }
+
+    .blok {
+      background: #dfdfdf;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 1px 1px 0px #000000;
+      padding: 10px;
     }
 
     label {
       display: block;
       font-size: 13px;
       font-weight: bold;
-      margin: 8px 0 4px 0;
+      margin-bottom: 6px;
+      color: #000080;
     }
 
-    label:first-of-type {
-      margin-top: 2px;
-    }
-
-    input[type="text"],
-    input[type="date"],
-    input[type="time"],
-    select {
+    .grote-select {
       width: 100%;
-      padding: 10px;
-      font-size: 16px;
+      padding: 14px 10px;
+      font-size: 17px;
+      font-weight: bold;
       background: #ffffff;
       color: #000000;
       border-top: 2px solid #808080;
@@ -93,105 +109,110 @@
       border-radius: 0;
     }
 
-    input[readonly] {
-      background: #e8e8e8;
-      font-weight: bold;
-    }
-
-    .dt-rij,
     .dropdown-rij {
       display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .dt-rij input[type="date"] {
-      flex: 1.3;
-    }
-
-    .dt-rij input[type="time"] {
-      flex: 1;
-    }
-
-    .dropdown-rij select {
-      flex: 1;
-    }
-
-    .twee-kol {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 8px;
+      align-items: stretch;
     }
 
-    .btn {
+    .dropdown-rij .grote-select {
+      flex: 1;
+    }
+
+    .rit-info {
+      margin-top: 8px;
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid #808080;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .btn-mini {
       background-color: #c0c0c0;
       color: #000000;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      box-shadow: 1px 1px 0px #000000;
-      padding: 10px 12px;
-      font-size: 14px;
+      padding: 6px 10px;
+      font-size: 13px;
       font-weight: bold;
-      cursor: pointer;
       text-decoration: none;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .btn-plus {
+      min-width: 52px;
+      font-size: 22px;
+      font-weight: bold;
+      background: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 1px 1px 0px #000000;
+      cursor: pointer;
+    }
+
+    .btn-groot {
+      width: 100%;
+      padding: 20px 14px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffffff;
+      border-top: 3px solid rgba(255, 255, 255, 0.7);
+      border-left: 3px solid rgba(255, 255, 255, 0.7);
+      border-right: 3px solid rgba(0, 0, 0, 0.55);
+      border-bottom: 3px solid rgba(0, 0, 0, 0.55);
+      box-shadow: 2px 2px 0px #000000;
+      cursor: pointer;
+      text-align: center;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 4px;
-      white-space: nowrap;
     }
 
-    .btn:active {
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-      background-color: #dfdfdf;
+    .btn-groot:active {
+      border-top: 3px solid rgba(0, 0, 0, 0.55);
+      border-left: 3px solid rgba(0, 0, 0, 0.55);
+      border-right: 3px solid rgba(255, 255, 255, 0.7);
+      border-bottom: 3px solid rgba(255, 255, 255, 0.7);
+      transform: translateY(1px);
     }
 
-    .btn-mini {
-      padding: 8px 10px;
-      font-size: 13px;
+    .btn-groot:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-sub {
+      font-size: 12px;
+      font-weight: normal;
+      opacity: 0.95;
     }
 
     .btn-groen {
       background-color: #008000;
-      color: #ffffff;
-    }
-
-    .btn-blauw {
-      background-color: #0066cc;
-      color: #ffffff;
     }
 
     .btn-rood {
-      background-color: #ffcccc;
-      color: #800000;
+      background-color: #cc0000;
     }
 
-    .badge-ok {
-      display: inline-block;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: bold;
-      background: #008000;
-      color: #ffffff;
-    }
-
-    .badge-warn {
-      display: inline-block;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: bold;
-      background: #cc6600;
-      color: #ffffff;
+    .btn-blauw {
+      background-color: #0055cc;
     }
 
     .status-badge {
-      padding: 2px 6px;
-      font-size: 11px;
+      padding: 2px 7px;
+      font-size: 12px;
       font-weight: bold;
       display: inline-block;
       border: 1px solid #404040;
@@ -201,35 +222,38 @@
     .st-Gereed { background: #008000; color: #fff; }
     .st-Loos { background: #ff0000; color: #fff; }
 
-    .rit-kaart {
-      background: #ffffff;
-      border: 1px solid #808080;
-      padding: 10px;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-
-    .rit-kop {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
+    /* Toast melding */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a1a1a;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      padding: 12px 18px;
+      font-size: 14px;
       font-weight: bold;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
     }
 
-    .rit-acties {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
+    #toast.zichtbaar {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
-    .status-strip {
-      padding: 6px 10px;
-      font-size: 12px;
-      background: #dfdfdf;
-      border-top: 1px solid #808080;
+    #toast.ok {
+      background: #006600;
+    }
+
+    #toast.fout {
+      background: #990000;
     }
   </style>
 </head>
@@ -237,118 +261,68 @@
   <div class="balk">
     <span>🚕 Vervoer (Telefoon)</span>
     <div class="balk-acties">
-      <a class="btn btn-mini" href="telefoon.html">← Menu</a>
-      <button type="button" class="btn btn-mini" onclick="window.location.reload()">⟳</button>
+      <a class="btn-mini" href="telefoon.html">← Menu</a>
+      <button type="button" class="btn-mini" onclick="window.location.reload()">⟳</button>
     </div>
   </div>
 
   <div class="container">
-    <div style="font-size:12px;">
-      Firebase: <span id="firebaseBadge" class="badge-warn">Verbinden...</span>
+    <div class="status-lijn">
+      <span>Firebase: <span id="firebaseBadge" class="badge-warn">Verbinden...</span></span>
+      <span id="aantalInfo">0 ritten</span>
     </div>
 
-    <fieldset>
-      <legend id="formTitel">Nieuwe rit invullen</legend>
-      <input type="hidden" id="bewerkId">
-
-      <label for="status">Status (automatisch Onderweg bij Start, Gereed bij Stop)</label>
-      <select id="status" onchange="herbereken()">
-        <option value="Open">Open</option>
-        <option value="Onderweg">Onderweg</option>
-        <option value="Gereed">Gereed</option>
-        <option value="Loos">Loos</option>
+    <!-- 1. Grote dropdown met Afspraak datum/tijd (eerstkomende bovenaan) -->
+    <div class="blok">
+      <label for="ritSelect">Kies rit (eerstkomende afspraak bovenaan)</label>
+      <select id="ritSelect" class="grote-select" onchange="bijRitKeuze()">
+        <option value="">Ritten laden...</option>
       </select>
+      <div id="ritInfo" class="rit-info">Geen rit geselecteerd.</div>
+    </div>
 
-      <label>Afspraak datum/tijd</label>
-      <div class="dt-rij">
-        <input type="date" id="afspraakDatum" onchange="herbereken()">
-        <input type="time" id="afspraakTijd" onchange="herbereken()">
-        <button type="button" class="btn btn-mini" onclick="zetNu('afspraakDatum','afspraakTijd',true)">Nu</button>
-      </div>
+    <!-- 2. Grote Groene knop: START -->
+    <button type="button" id="btnStart" class="btn-groot btn-groen" onclick="stuurStart()">
+      <span>▶ START NU</span>
+      <span class="btn-sub" id="subStart">Vult Start datum/tijd &amp; zet op Onderweg</span>
+    </button>
 
-      <label>Start datum/tijd</label>
-      <div class="dt-rij">
-        <input type="date" id="startDatum" onchange="herbereken()">
-        <input type="time" id="startTijd" onchange="herbereken()">
-        <button type="button" class="btn btn-mini btn-blauw" onclick="zetNu('startDatum','startTijd',true)">Nu</button>
-      </div>
+    <!-- 3. Grote Rode knop: STOP -->
+    <button type="button" id="btnStop" class="btn-groot btn-rood" onclick="stuurStop()">
+      <span>■ STOP NU</span>
+      <span class="btn-sub" id="subStop">Vult Stop datum/tijd &amp; zet op Gereed</span>
+    </button>
 
-      <label>Stop datum/tijd</label>
-      <div class="dt-rij">
-        <input type="date" id="stopDatum" onchange="herbereken()">
-        <input type="time" id="stopTijd" onchange="herbereken()">
-        <button type="button" class="btn btn-mini btn-groen" onclick="zetNu('stopDatum','stopTijd',true)">Nu</button>
-      </div>
+    <!-- 4. Grote Blauwe knop: TUSSENADRES GPS & TIJD -->
+    <button type="button" id="btnTussen" class="btn-groot btn-blauw" onclick="stuurTussenAdresGps()">
+      <span>📍 TUSSENADRES GPS &amp; TIJD</span>
+      <span class="btn-sub" id="subTussen">Haalt echt adres op via GPS + actuele tijd</span>
+    </button>
 
-      <label for="tussenGps">Tussen adres GPS</label>
+    <!-- 5. Grote zelflerende dropdown: Chauffeur -->
+    <div class="blok">
+      <label for="chauffeurSelect">Chauffeur (direct opslaan)</label>
       <div class="dropdown-rij">
-        <input type="text" id="tussenGps" placeholder="Adres of coördinaten">
-        <button type="button" class="btn btn-mini" onclick="vulGps()">GPS</button>
+        <select id="chauffeurSelect" class="grote-select" onchange="bijChauffeurKeuze()">
+          <option value="">-- Kies chauffeur --</option>
+        </select>
+        <button type="button" class="btn-plus" onclick="nieuweOptie('chauffeur', 'chauffeurSelect')">+</button>
       </div>
+    </div>
 
-      <label>Tussen adres tijd</label>
-      <div class="dt-rij">
-        <input type="date" id="tussenDatum">
-        <input type="time" id="tussenTijd">
-        <button type="button" class="btn btn-mini" onclick="zetNu('tussenDatum','tussenTijd',false)">Nu</button>
-      </div>
-
-      <label for="van">Van</label>
+    <!-- 6. Grote zelflerende dropdown: Bedrijf -->
+    <div class="blok">
+      <label for="bedrijfSelect">Bedrijf (direct opslaan)</label>
       <div class="dropdown-rij">
-        <select id="van"></select>
-        <button type="button" class="btn btn-mini" onclick="voegOptieToe('van','van')">+</button>
+        <select id="bedrijfSelect" class="grote-select" onchange="bijBedrijfKeuze()">
+          <option value="">-- Kies bedrijf --</option>
+        </select>
+        <button type="button" class="btn-plus" onclick="nieuweOptie('bedrijf', 'bedrijfSelect')">+</button>
       </div>
-
-      <label for="naar">Naar</label>
-      <div class="dropdown-rij">
-        <select id="naar"></select>
-        <button type="button" class="btn btn-mini" onclick="voegOptieToe('naar','naar')">+</button>
-      </div>
-
-      <label for="chauffeur">Chauffeur</label>
-      <div class="dropdown-rij">
-        <select id="chauffeur"></select>
-        <button type="button" class="btn btn-mini" onclick="voegOptieToe('chauffeur','chauffeur')">+</button>
-      </div>
-
-      <label for="bedrijf">Bedrijf</label>
-      <div class="dropdown-rij">
-        <select id="bedrijf"></select>
-        <button type="button" class="btn btn-mini" onclick="voegOptieToe('bedrijf','bedrijf')">+</button>
-      </div>
-
-      <div class="twee-kol" style="margin-top:8px;">
-        <div>
-          <label for="duurRit">Duur rit</label>
-          <input type="text" id="duurRit" readonly>
-        </div>
-        <div>
-          <label for="teLang">Te lang</label>
-          <input type="text" id="teLang" readonly>
-        </div>
-        <div>
-          <label for="teLaat">Te laat</label>
-          <input type="text" id="teLaat" readonly>
-        </div>
-        <div>
-          <label for="teVroeg">Te vroeg</label>
-          <input type="text" id="teVroeg" readonly>
-        </div>
-      </div>
-
-      <div class="twee-kol" style="margin-top:12px;">
-        <button type="button" class="btn btn-groen" onclick="slaRitOp()">💾 Opslaan</button>
-        <button type="button" class="btn" onclick="maakLeeg()">Leegmaken</button>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Openstaande ritten (Overzicht)</legend>
-      <div id="rittenLijst">Laden...</div>
-    </fieldset>
+    </div>
   </div>
 
-  <div class="status-strip" id="statusMelding">Gereed.</div>
+  <div id="toast"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -370,10 +344,18 @@
     var keuzesRef = null;
     var rittenLijst = [];
     var zelflerendeKeuzes = { van: [], naar: [], chauffeur: [], bedrijf: [] };
+    var geselecteerdeRitId = '';
+    var toastTimer = null;
 
-    function zetMelding(t) {
-      var el = document.getElementById('statusMelding');
-      if (el) el.textContent = t;
+    function toonToast(tekst, type) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = tekst;
+      el.className = 'zichtbaar ' + (type === 'fout' ? 'fout' : 'ok');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        el.className = '';
+      }, 2800);
     }
 
     function zetBadge(ok, t) {
@@ -383,44 +365,11 @@
       b.textContent = t;
     }
 
-    function nuDatumTijdObj() {
+    function nuIsoDatumTijd() {
       var nu = new Date();
-      return {
-        datum: nu.getFullYear() + '-' + String(nu.getMonth() + 1).padStart(2, '0') + '-' + String(nu.getDate()).padStart(2, '0'),
-        tijd: String(nu.getHours()).padStart(2, '0') + ':' + String(nu.getMinutes()).padStart(2, '0')
-      };
-    }
-
-    function zetNu(dId, tId, herberekenen) {
-      var n = nuDatumTijdObj();
-      document.getElementById(dId).value = n.datum;
-      document.getElementById(tId).value = n.tijd;
-      if (herberekenen) herbereken();
-    }
-
-    function vulGps() {
-      if (!navigator.geolocation) { zetMelding('GPS niet beschikbaar op dit toestel.'); return; }
-      zetMelding('GPS-positie ophalen...');
-      navigator.geolocation.getCurrentPosition(function(pos) {
-        var lat = pos.coords.latitude.toFixed(6);
-        var lon = pos.coords.longitude.toFixed(6);
-        document.getElementById('tussenGps').value = lat + ', ' + lon;
-        zetNu('tussenDatum', 'tussenTijd', false);
-        zetMelding('GPS ingevuld.');
-      }, function(err) {
-        zetMelding('GPS fout: ' + err.message);
-      }, { enableHighAccuracy: true, timeout: 10000 });
-    }
-
-    function combineer(dId, tId) {
-      var d = (document.getElementById(dId).value || '').trim();
-      var t = (document.getElementById(tId).value || '').trim();
-      return (!d && !t) ? '' : ((d && t) ? (d + ' ' + t) : (d || t));
-    }
-
-    function formatMinuten(m) {
-      var min = Math.max(0, Math.round(m));
-      return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+      var d = nu.getFullYear() + '-' + String(nu.getMonth() + 1).padStart(2, '0') + '-' + String(nu.getDate()).padStart(2, '0');
+      var t = String(nu.getHours()).padStart(2, '0') + ':' + String(nu.getMinutes()).padStart(2, '0');
+      return d + ' ' + t;
     }
 
     function formatWeergave(waarde) {
@@ -433,51 +382,34 @@
       return s;
     }
 
-    function splits(waarde, dId, tId) {
-      var dEl = document.getElementById(dId);
-      var tEl = document.getElementById(tId);
-      dEl.value = '';
-      tEl.value = '';
-      var s = String(waarde || '').trim();
-      if (!s) return;
-      var iso = s.match(/^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
-      if (iso) { dEl.value = iso[1]; tEl.value = iso[2]; return; }
-      var d = s.match(/^(\d{4}-\d{2}-\d{2})$/);
-      if (d) { dEl.value = d[1]; return; }
-      var nl = s.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?/);
-      if (nl) { dEl.value = nl[3] + '-' + nl[2] + '-' + nl[1]; if (nl[4]) tEl.value = nl[4]; }
-    }
-
-    function parseMin(waarde, fbDatum) {
+    function parseMin(waarde) {
       var s = String(formatWeergave(waarde) || '').trim();
       if (!s) return null;
       var nl = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})[T\s]+(\d{1,2}):(\d{2})/);
       if (nl) return Math.floor(new Date(Number(nl[3]), Number(nl[2]) - 1, Number(nl[1]), Number(nl[4]), Number(nl[5])).getTime() / 60000);
-      var t = s.match(/^(\d{1,2}):(\d{2})$/);
-      if (t) {
-        var fb = String(fbDatum || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        var j = fb ? Number(fb[1]) : 2026, m = fb ? Number(fb[2]) - 1 : 0, d = fb ? Number(fb[3]) : 1;
-        return Math.floor(new Date(j, m, d, Number(t[1]), Number(t[2])).getTime() / 60000);
-      }
       return null;
     }
 
-    function bepaalStatus(huidig, startVal, stopVal) {
-      if (String(stopVal || '').trim()) return 'Gereed';
-      if (String(startVal || '').trim()) return 'Onderweg';
-      return huidig || 'Open';
+    function ritSorteerSleutel(r) {
+      var bronnen = [r.afspraak, r.start, r.stop, r.tussenTijd];
+      for (var i = 0; i < bronnen.length; i++) {
+        if (!bronnen[i]) continue;
+        var min = parseMin(bronnen[i]);
+        if (min !== null) return min;
+      }
+      return Number.MAX_SAFE_INTEGER;
     }
 
-    function berekenTijden(opts) {
-      var sMin = parseMin(opts.start, opts.startDatum || opts.stopDatum);
-      var eMin = parseMin(opts.stop, opts.stopDatum || opts.startDatum);
-      var aMin = parseMin(opts.afspraak, opts.afspraakDatum || opts.startDatum);
-      var duurMin = null;
-      if (sMin !== null && eMin !== null) {
-        duurMin = eMin - sMin;
-        if (duurMin < 0 && !opts.startDatum && !opts.stopDatum) duurMin += 1440;
-        else if (duurMin < 0) duurMin = 0;
-      }
+    function formatMinuten(m) {
+      var min = Math.max(0, Math.round(m));
+      return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+    }
+
+    function berekenTijden(r) {
+      var sMin = parseMin(r.start);
+      var eMin = parseMin(r.stop);
+      var aMin = parseMin(r.afspraak);
+      var duurMin = (sMin !== null && eMin !== null) ? Math.max(0, eMin - sMin) : null;
       return {
         duurRit: duurMin !== null ? formatMinuten(duurMin) : '',
         teLang: duurMin !== null ? formatMinuten(Math.max(0, duurMin - 48)) : '',
@@ -486,25 +418,10 @@
       };
     }
 
-    function herbereken() {
-      var afspraakVal = combineer('afspraakDatum', 'afspraakTijd');
-      var startVal = combineer('startDatum', 'startTijd');
-      var stopVal = combineer('stopDatum', 'stopTijd');
-      var stEl = document.getElementById('status');
-      if (stopVal) stEl.value = 'Gereed';
-      else if (startVal) stEl.value = 'Onderweg';
-      var b = berekenTijden({
-        afspraak: afspraakVal,
-        start: startVal,
-        stop: stopVal,
-        afspraakDatum: document.getElementById('afspraakDatum').value,
-        startDatum: document.getElementById('startDatum').value,
-        stopDatum: document.getElementById('stopDatum').value
-      });
-      document.getElementById('duurRit').value = b.duurRit;
-      document.getElementById('teLang').value = b.teLang;
-      document.getElementById('teLaat').value = b.teLaat;
-      document.getElementById('teVroeg').value = b.teVroeg;
+    function bepaalStatus(huidig, startVal, stopVal) {
+      if (String(stopVal || '').trim()) return 'Gereed';
+      if (String(startVal || '').trim()) return 'Onderweg';
+      return huidig || 'Open';
     }
 
     function voegUniekToe(arr, waarde) {
@@ -516,190 +433,236 @@
       }
     }
 
-    function vulDropdown(id, items, selVal) {
+    function vulKeuzeDropdown(id, items, huidigeWaarde, placeholder) {
       var sel = document.getElementById(id);
       if (!sel) return;
-      var h = selVal !== undefined ? selVal : sel.value;
       var l = (items || []).slice();
-      if (h && !l.some(function(x) { return String(x).toLowerCase() === String(h).toLowerCase(); })) l.unshift(h);
-      var html = '<option value="">-- Kies --</option>';
+      if (huidigeWaarde && !l.some(function(x) { return String(x).toLowerCase() === String(huidigeWaarde).toLowerCase(); })) {
+        l.unshift(huidigeWaarde);
+      }
+      var html = '<option value="">' + escapeHtml(placeholder) + '</option>';
       l.forEach(function(item) {
-        html += '<option value="' + escapeHtml(item) + '"' + (String(item) === String(h) ? ' selected' : '') + '>' + escapeHtml(item) + '</option>';
+        html += '<option value="' + escapeHtml(item) + '"' + (String(item) === String(huidigeWaarde) ? ' selected' : '') + '>' + escapeHtml(item) + '</option>';
       });
       sel.innerHTML = html;
-      if (h) sel.value = h;
+      sel.value = huidigeWaarde || '';
     }
 
-    function vulAlleDropdowns(g) {
-      g = g || {};
-      vulDropdown('van', zelflerendeKeuzes.van, g.van);
-      vulDropdown('naar', zelflerendeKeuzes.naar, g.naar);
-      vulDropdown('chauffeur', zelflerendeKeuzes.chauffeur, g.chauffeur);
-      vulDropdown('bedrijf', zelflerendeKeuzes.bedrijf, g.bedrijf);
+    function getActieveRit() {
+      return rittenLijst.find(function(r) { return r.id === geselecteerdeRitId; }) || null;
     }
 
-    function voegOptieToe(cat, doelId) {
-      var inv = prompt('Nieuwe optie toevoegen:');
-      if (inv === null) return;
-      var s = String(inv).trim();
-      if (!s) return;
-      voegUniekToe(zelflerendeKeuzes[cat], s);
-      try { localStorage.setItem(KEUR_STORAGE_KEY, JSON.stringify(zelflerendeKeuzes)); } catch (e) {}
-      var obj = {};
-      obj[cat] = s;
-      vulAlleDropdowns(obj);
-      document.getElementById(doelId).value = s;
-      if (keuzesRef) keuzesRef.set(zelflerendeKeuzes).catch(function() {});
-    }
-
-    function leerKeuzes(rit) {
-      voegUniekToe(zelflerendeKeuzes.van, rit.van);
-      voegUniekToe(zelflerendeKeuzes.naar, rit.naar);
-      voegUniekToe(zelflerendeKeuzes.chauffeur, rit.chauffeur);
-      voegUniekToe(zelflerendeKeuzes.bedrijf, rit.bedrijf);
-      try { localStorage.setItem(KEUR_STORAGE_KEY, JSON.stringify(zelflerendeKeuzes)); } catch (e) {}
-      vulAlleDropdowns();
-      if (keuzesRef) keuzesRef.set(zelflerendeKeuzes).catch(function() {});
-    }
-
-    function maakLeeg() {
-      document.getElementById('bewerkId').value = '';
-      document.getElementById('formTitel').textContent = 'Nieuwe rit invullen';
-      ['status', 'afspraakDatum', 'afspraakTijd', 'startDatum', 'startTijd', 'stopDatum', 'stopTijd', 'tussenGps', 'tussenDatum', 'tussenTijd', 'van', 'naar', 'chauffeur', 'bedrijf', 'duurRit', 'teLang', 'teLaat', 'teVroeg'].forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.value = (id === 'status') ? 'Open' : '';
-      });
-    }
-
-    function slaRitOp() {
-      herbereken();
-      var bestaandId = document.getElementById('bewerkId').value;
-      var nu = Date.now();
-      var id = bestaandId || ('rit_' + nu);
-      var bestaande = rittenLijst.find(function(r) { return r.id === id; });
-
-      var afspraakVal = combineer('afspraakDatum', 'afspraakTijd');
-      var startVal = combineer('startDatum', 'startTijd');
-      var stopVal = combineer('stopDatum', 'stopTijd');
-      var st = bepaalStatus(document.getElementById('status').value, startVal, stopVal);
-      var b = berekenTijden({
-        afspraak: afspraakVal,
-        start: startVal,
-        stop: stopVal,
-        afspraakDatum: document.getElementById('afspraakDatum').value,
-        startDatum: document.getElementById('startDatum').value,
-        stopDatum: document.getElementById('stopDatum').value
-      });
-
-      var rit = {
-        id: id,
-        volgorde: (bestaande && bestaande.volgorde) ? bestaande.volgorde : nu,
-        status: st,
-        afspraak: afspraakVal,
-        start: startVal,
-        stop: stopVal,
-        tussenGps: document.getElementById('tussenGps').value.trim(),
-        tussenTijd: combineer('tussenDatum', 'tussenTijd'),
-        van: document.getElementById('van').value.trim(),
-        naar: document.getElementById('naar').value.trim(),
-        chauffeur: document.getElementById('chauffeur').value.trim(),
-        bedrijf: document.getElementById('bedrijf').value.trim(),
-        duurRit: b.duurRit,
-        teLang: b.teLang,
-        teLaat: b.teLaat,
-        teVroeg: b.teVroeg
-      };
-
-      leerKeuzes(rit);
-      var idx = rittenLijst.findIndex(function(r) { return r.id === id; });
-      if (idx >= 0) rittenLijst[idx] = rit;
-      else rittenLijst.unshift(rit);
-      try { localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(rittenLijst)); } catch (e) {}
-      renderLijst();
-      maakLeeg();
-
-      if (rittenRef) {
-        rittenRef.child(id).set(rit).then(function() {
-          zetMelding(st === 'Gereed' ? 'Rit opgeslagen (Gereed → Archief).' : 'Rit live opgeslagen in Firebase.');
-        }).catch(function(err) {
-          zetMelding('Fout bij opslaan: ' + err.message);
+    function getGesorteerdeOpenRitten() {
+      return rittenLijst
+        .filter(function(r) {
+          return bepaalStatus(r.status || 'Open', r.start || '', r.stop || '') !== 'Gereed';
+        })
+        .sort(function(a, b) {
+          return ritSorteerSleutel(a) - ritSorteerSleutel(b);
         });
-      } else {
-        zetMelding('Lokaal opgeslagen.');
-      }
     }
 
-    function laadInFormulier(id) {
-      var r = rittenLijst.find(function(x) { return x.id === id; });
-      if (!r) return;
-      document.getElementById('bewerkId').value = r.id;
-      document.getElementById('formTitel').textContent = 'Rit bewerken';
-      document.getElementById('status').value = r.status || 'Open';
-      splits(r.afspraak || '', 'afspraakDatum', 'afspraakTijd');
-      splits(r.start || '', 'startDatum', 'startTijd');
-      splits(r.stop || '', 'stopDatum', 'stopTijd');
-      document.getElementById('tussenGps').value = r.tussenGps || '';
-      splits(r.tussenTijd || '', 'tussenDatum', 'tussenTijd');
-      vulAlleDropdowns({ van: r.van || '', naar: r.naar || '', chauffeur: r.chauffeur || '', bedrijf: r.bedrijf || '' });
-      herbereken();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    function renderRitDropdown() {
+      var sel = document.getElementById('ritSelect');
+      var openRitten = getGesorteerdeOpenRitten();
+      document.getElementById('aantalInfo').textContent = openRitten.length + (openRitten.length === 1 ? ' open rit' : ' open ritten');
 
-    function snelleStart(id) {
-      var r = rittenLijst.find(function(x) { return x.id === id; });
-      if (!r) return;
-      var n = nuDatumTijdObj();
-      r.start = n.datum + ' ' + n.tijd;
-      r.status = 'Onderweg';
-      var b = berekenTijden({ afspraak: r.afspraak || '', start: r.start, stop: r.stop || '' });
-      r.duurRit = b.duurRit; r.teLang = b.teLang; r.teLaat = b.teLaat; r.teVroeg = b.teVroeg;
-      try { localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(rittenLijst)); } catch (e) {}
-      renderLijst();
-      if (rittenRef) rittenRef.child(id).set(r);
-      zetMelding('Rit gestart (' + n.tijd + ').');
-    }
-
-    function snelleStop(id) {
-      var r = rittenLijst.find(function(x) { return x.id === id; });
-      if (!r) return;
-      var n = nuDatumTijdObj();
-      r.stop = n.datum + ' ' + n.tijd;
-      r.status = 'Gereed';
-      var b = berekenTijden({ afspraak: r.afspraak || '', start: r.start || '', stop: r.stop });
-      r.duurRit = b.duurRit; r.teLang = b.teLang; r.teLaat = b.teLaat; r.teVroeg = b.teVroeg;
-      try { localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(rittenLijst)); } catch (e) {}
-      renderLijst();
-      if (rittenRef) rittenRef.child(id).set(r);
-      zetMelding('Rit gestopt en op Gereed gezet (' + n.tijd + ').');
-    }
-
-    function renderLijst() {
-      var el = document.getElementById('rittenLijst');
-      if (!el) return;
-      var openRitten = rittenLijst.filter(function(r) {
-        return bepaalStatus(r.status || 'Open', r.start || '', r.stop || '') !== 'Gereed';
-      });
       if (!openRitten.length) {
-        el.innerHTML = '<div>Geen openstaande ritten.</div>';
+        sel.innerHTML = '<option value="">Geen openstaande ritten</option>';
+        geselecteerdeRitId = '';
+        renderRitInfo();
         return;
       }
-      el.innerHTML = openRitten.map(function(r) {
-        var st = bepaalStatus(r.status || 'Open', r.start || '', r.stop || '');
-        return '<div class="rit-kaart">'
-          + '<div class="rit-kop">'
-            + '<span>' + escapeHtml(formatWeergave(r.afspraak || r.start || 'Rit')) + '</span>'
-            + '<span class="status-badge st-' + escapeHtml(st) + '">' + escapeHtml(st) + '</span>'
-          + '</div>'
-          + '<div><strong>' + escapeHtml(r.van || '?') + ' → ' + escapeHtml(r.naar || '?') + '</strong></div>'
-          + '<div>Chauffeur: ' + escapeHtml(r.chauffeur || '-') + ' | Bedrijf: ' + escapeHtml(r.bedrijf || '-') + '</div>'
-          + (r.start ? ('<div>Start: ' + escapeHtml(formatWeergave(r.start)) + '</div>') : '')
-          + '<div class="rit-acties">'
-            + (!r.start ? ('<button type="button" class="btn btn-mini btn-blauw" onclick="snelleStart(\'' + escapeHtml(r.id) + '\')">Start Nu</button>') : '')
-            + ('<button type="button" class="btn btn-mini btn-groen" onclick="snelleStop(\'' + escapeHtml(r.id) + '\')">Stop Nu</button>')
-            + ('<button type="button" class="btn btn-mini" onclick="laadInFormulier(\'' + escapeHtml(r.id) + '\')">Bewerk</button>')
-          + '</div>'
-        + '</div>';
+
+      if (!geselecteerdeRitId || !openRitten.some(function(r) { return r.id === geselecteerdeRitId; })) {
+        geselecteerdeRitId = openRitten[0].id;
+      }
+
+      sel.innerHTML = openRitten.map(function(r) {
+        var afsp = formatWeergave(r.afspraak || r.start || '') || 'Geen afspraak';
+        var route = (r.van || r.naar) ? (' — ' + (r.van || '?') + ' → ' + (r.naar || '?')) : '';
+        var selected = (r.id === geselecteerdeRitId) ? ' selected' : '';
+        return '<option value="' + escapeHtml(r.id) + '"' + selected + '>' + escapeHtml(afsp + route) + '</option>';
       }).join('');
+
+      sel.value = geselecteerdeRitId;
+      renderRitInfo();
+    }
+
+    function renderRitInfo() {
+      var infoEl = document.getElementById('ritInfo');
+      var r = getActieveRit();
+      var heeftRit = !!r;
+
+      document.getElementById('btnStart').disabled = !heeftRit;
+      document.getElementById('btnStop').disabled = !heeftRit;
+      document.getElementById('btnTussen').disabled = !heeftRit;
+      document.getElementById('chauffeurSelect').disabled = !heeftRit;
+      document.getElementById('bedrijfSelect').disabled = !heeftRit;
+
+      if (!r) {
+        infoEl.innerHTML = 'Geen openstaande rit geselecteerd.';
+        vulKeuzeDropdown('chauffeurSelect', zelflerendeKeuzes.chauffeur, '', '-- Kies chauffeur --');
+        vulKeuzeDropdown('bedrijfSelect', zelflerendeKeuzes.bedrijf, '', '-- Kies bedrijf --');
+        document.getElementById('subStart').textContent = 'Vult Start datum/tijd & zet op Onderweg';
+        document.getElementById('subStop').textContent = 'Vult Stop datum/tijd & zet op Gereed';
+        document.getElementById('subTussen').textContent = 'Haalt echt adres op via GPS + actuele tijd';
+        return;
+      }
+
+      var st = bepaalStatus(r.status || 'Open', r.start || '', r.stop || '');
+      infoEl.innerHTML =
+        '<div><span class="status-badge st-' + escapeHtml(st) + '">' + escapeHtml(st) + '</span> &nbsp; <strong>' + escapeHtml(r.van || '?') + ' → ' + escapeHtml(r.naar || '?') + '</strong></div>' +
+        '<div>Afspraak: <strong>' + escapeHtml(formatWeergave(r.afspraak) || '-') + '</strong></div>' +
+        '<div>Start: <strong>' + escapeHtml(formatWeergave(r.start) || '-') + '</strong> | Stop: <strong>' + escapeHtml(formatWeergave(r.stop) || '-') + '</strong></div>' +
+        '<div>Tussen: <strong>' + escapeHtml(r.tussenGps || '-') + '</strong>' + (r.tussenTijd ? (' (' + escapeHtml(formatWeergave(r.tussenTijd)) + ')') : '') + '</div>';
+
+      document.getElementById('subStart').textContent = r.start ? ('Huidig: ' + formatWeergave(r.start)) : 'Vult Start datum/tijd & zet op Onderweg';
+      document.getElementById('subStop').textContent = r.stop ? ('Huidig: ' + formatWeergave(r.stop)) : 'Vult Stop datum/tijd & zet op Gereed';
+      document.getElementById('subTussen').textContent = r.tussenGps ? ('Huidig: ' + r.tussenGps) : 'Haalt echt adres op via GPS + actuele tijd';
+
+      vulKeuzeDropdown('chauffeurSelect', zelflerendeKeuzes.chauffeur, r.chauffeur || '', '-- Kies chauffeur --');
+      vulKeuzeDropdown('bedrijfSelect', zelflerendeKeuzes.bedrijf, r.bedrijf || '', '-- Kies bedrijf --');
+    }
+
+    function bijRitKeuze() {
+      geselecteerdeRitId = document.getElementById('ritSelect').value;
+      renderRitInfo();
+      var r = getActieveRit();
+      if (r) toonToast('Rit geselecteerd: ' + (formatWeergave(r.afspraak) || r.id), 'ok');
+    }
+
+    function stuurRitDoor(rit, toastBericht) {
+      var b = berekenTijden(rit);
+      rit.duurRit = b.duurRit;
+      rit.teLang = b.teLang;
+      rit.teLaat = b.teLaat;
+      rit.teVroeg = b.teVroeg;
+      rit.status = bepaalStatus(rit.status || 'Open', rit.start || '', rit.stop || '');
+
+      try { localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(rittenLijst)); } catch (e) {}
+      renderRitDropdown();
+
+      if (rittenRef) {
+        rittenRef.child(rit.id).set(rit).then(function() {
+          toonToast(toastBericht, 'ok');
+        }).catch(function(err) {
+          toonToast('Fout bij verzenden: ' + err.message, 'fout');
+        });
+      } else {
+        toonToast(toastBericht + ' (lokaal)', 'ok');
+      }
+    }
+
+    function stuurStart() {
+      var r = getActieveRit();
+      if (!r) return;
+      r.start = nuIsoDatumTijd();
+      r.status = 'Onderweg';
+      stuurRitDoor(r, '✓ Starttijd verstuurd: ' + formatWeergave(r.start));
+    }
+
+    function stuurStop() {
+      var r = getActieveRit();
+      if (!r) return;
+      r.stop = nuIsoDatumTijd();
+      r.status = 'Gereed';
+      stuurRitDoor(r, '✓ Stoptijd verstuurd — rit staat op Gereed');
+    }
+
+    function stuurTussenAdresGps() {
+      var r = getActieveRit();
+      if (!r) return;
+      if (!navigator.geolocation) {
+        toonToast('GPS wordt niet ondersteund op dit toestel.', 'fout');
+        return;
+      }
+
+      var btn = document.getElementById('btnTussen');
+      btn.disabled = true;
+      document.getElementById('subTussen').textContent = 'GPS-adres ophalen...';
+
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        var lat = pos.coords.latitude;
+        var lon = pos.coords.longitude;
+        var coordTekst = lat.toFixed(6) + ', ' + lon.toFixed(6);
+        var tijdNu = nuIsoDatumTijd();
+
+        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lon + '&zoom=18&addressdetails=1')
+          .then(function(res) { return res.ok ? res.json() : null; })
+          .then(function(data) {
+            var adres = coordTekst;
+            if (data) {
+              var a = data.address || {};
+              var straat = a.road || a.pedestrian || a.path || '';
+              var nr = a.house_number || '';
+              var plaats = a.city || a.town || a.village || a.municipality || '';
+              var kort = [straat + (nr ? ' ' + nr : ''), plaats].filter(Boolean).join(', ');
+              adres = kort || data.display_name || coordTekst;
+            }
+            r.tussenGps = adres;
+            r.tussenTijd = tijdNu;
+            btn.disabled = false;
+            stuurRitDoor(r, '✓ Tussenadres opgeslagen: ' + adres);
+          })
+          .catch(function() {
+            r.tussenGps = coordTekst;
+            r.tussenTijd = tijdNu;
+            btn.disabled = false;
+            stuurRitDoor(r, '✓ GPS-coördinaten opgeslagen (geen adres gevonden)');
+          });
+      }, function(err) {
+        btn.disabled = false;
+        renderRitInfo();
+        toonToast('GPS fout: ' + err.message, 'fout');
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    }
+
+    function bijChauffeurKeuze() {
+      var r = getActieveRit();
+      if (!r) return;
+      var waarde = document.getElementById('chauffeurSelect').value;
+      r.chauffeur = waarde;
+      if (waarde) {
+        voegUniekToe(zelflerendeKeuzes.chauffeur, waarde);
+        try { localStorage.setItem(KEUR_STORAGE_KEY, JSON.stringify(zelflerendeKeuzes)); } catch (e) {}
+        if (keuzesRef) keuzesRef.set(zelflerendeKeuzes).catch(function() {});
+      }
+      stuurRitDoor(r, waarde ? ('✓ Chauffeur opgeslagen: ' + waarde) : '✓ Chauffeur gewist');
+    }
+
+    function bijBedrijfKeuze() {
+      var r = getActieveRit();
+      if (!r) return;
+      var waarde = document.getElementById('bedrijfSelect').value;
+      r.bedrijf = waarde;
+      if (waarde) {
+        voegUniekToe(zelflerendeKeuzes.bedrijf, waarde);
+        try { localStorage.setItem(KEUR_STORAGE_KEY, JSON.stringify(zelflerendeKeuzes)); } catch (e) {}
+        if (keuzesRef) keuzesRef.set(zelflerendeKeuzes).catch(function() {});
+      }
+      stuurRitDoor(r, waarde ? ('✓ Bedrijf opgeslagen: ' + waarde) : '✓ Bedrijf gewist');
+    }
+
+    function nieuweOptie(cat, selectId) {
+      var r = getActieveRit();
+      var label = cat === 'chauffeur' ? 'chauffeur' : 'bedrijf';
+      var inv = prompt('Nieuwe ' + label + ' toevoegen:');
+      if (inv === null) return;
+      var schoon = String(inv).trim();
+      if (!schoon) return;
+
+      voegUniekToe(zelflerendeKeuzes[cat], schoon);
+      try { localStorage.setItem(KEUR_STORAGE_KEY, JSON.stringify(zelflerendeKeuzes)); } catch (e) {}
+      if (keuzesRef) keuzesRef.set(zelflerendeKeuzes).catch(function() {});
+
+      vulKeuzeDropdown(selectId, zelflerendeKeuzes[cat], schoon, '-- Kies ' + label + ' --');
+      if (r) {
+        r[cat] = schoon;
+        stuurRitDoor(r, '✓ ' + (cat === 'chauffeur' ? 'Chauffeur' : 'Bedrijf') + ' toegevoegd & verstuurd: ' + schoon);
+      } else {
+        toonToast('✓ "' + schoon + '" toegevoegd aan lijst', 'ok');
+      }
     }
 
     function escapeHtml(str) {
@@ -713,10 +676,12 @@
         var lk = localStorage.getItem(KEUR_STORAGE_KEY);
         if (lk) zelflerendeKeuzes = JSON.parse(lk) || zelflerendeKeuzes;
       } catch (e) {}
-      vulAlleDropdowns();
-      renderLijst();
+      renderRitDropdown();
 
-      if (typeof firebase === 'undefined') { zetBadge(false, 'Geen SDK'); return; }
+      if (typeof firebase === 'undefined') {
+        zetBadge(false, 'Geen SDK');
+        return;
+      }
       try {
         var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(STANDAARD_FIREBASE_CONFIG);
         var db = firebase.database(app, STANDAARD_FIREBASE_CONFIG.databaseURL);
@@ -731,7 +696,7 @@
               if (Array.isArray(val[k])) val[k].forEach(function(item) { voegUniekToe(zelflerendeKeuzes[k], item); });
             });
             try { localStorage.setItem(KEUR_STORAGE_KEY, JSON.stringify(zelflerendeKeuzes)); } catch (e) {}
-            vulAlleDropdowns();
+            renderRitInfo();
           }
         });
 
@@ -747,22 +712,21 @@
             });
           }
           rittenLijst = lijst;
-          try { localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(rittenLijst)); } catch (e) {}
           rittenLijst.forEach(function(r) {
             if (r.van) voegUniekToe(zelflerendeKeuzes.van, r.van);
             if (r.naar) voegUniekToe(zelflerendeKeuzes.naar, r.naar);
             if (r.chauffeur) voegUniekToe(zelflerendeKeuzes.chauffeur, r.chauffeur);
             if (r.bedrijf) voegUniekToe(zelflerendeKeuzes.bedrijf, r.bedrijf);
           });
-          vulAlleDropdowns();
-          renderLijst();
+          try { localStorage.setItem(RITTEN_STORAGE_KEY, JSON.stringify(rittenLijst)); } catch (e) {}
+          renderRitDropdown();
         }, function(err) {
           zetBadge(false, 'Leesfout');
-          zetMelding('Firebase fout: ' + err.message);
+          toonToast('Firebase fout: ' + err.message, 'fout');
         });
       } catch (err) {
         zetBadge(false, 'Fout');
-        zetMelding('Fout bij verbinden: ' + err.message);
+        toonToast('Verbindingsfout: ' + err.message, 'fout');
       }
     }
 
