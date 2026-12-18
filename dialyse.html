@@ -82,6 +82,36 @@
       text-align: center;
     }
 
+    .meter-kaart.uf-groen {
+      background: #1e8e3e;
+      border-color: #99ff99;
+    }
+
+    .meter-kaart.uf-oranje {
+      background: #e67700;
+      border-color: #ffd8a8;
+    }
+
+    .meter-kaart.uf-rood {
+      background: #c92a2a;
+      border-color: #ffc9c9;
+    }
+
+    .meter-kaart.uf-groen .meter-label,
+    .meter-kaart.uf-groen .meter-sub,
+    .meter-kaart.uf-oranje .meter-label,
+    .meter-kaart.uf-oranje .meter-sub,
+    .meter-kaart.uf-rood .meter-label,
+    .meter-kaart.uf-rood .meter-sub {
+      color: #ffffff;
+    }
+
+    .meter-kaart.uf-groen .meter-waarde,
+    .meter-kaart.uf-oranje .meter-waarde,
+    .meter-kaart.uf-rood .meter-waarde {
+      color: #ffffff;
+    }
+
     .meter-label {
       font-size: 14px;
       font-weight: bold;
@@ -166,23 +196,9 @@
 
     .onder-meters {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.3fr;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-
-    .uf-advies-kaart {
-      padding: 10px;
-      border: 2px solid #ffffff;
-      text-align: center;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-    }
-    .uf-groen { background: #1e8e3e; color: #fff; }
-    .uf-oranje { background: #e67700; color: #fff; }
-    .uf-rood { background: #c92a2a; color: #fff; }
 
     /* Onderste balk in dezelfde blauwe console-kleuren */
     .console-onderbalk {
@@ -193,7 +209,7 @@
       box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4);
       padding: 10px;
       display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr 1fr;
+      grid-template-columns: 1.15fr 0.95fr 1.25fr 1.25fr;
       gap: 8px;
       align-items: end;
     }
@@ -226,6 +242,21 @@
       font-weight: bold;
     }
 
+    .sessie-badge {
+      min-height: 64px;
+      background: rgba(10, 40, 70, 0.85);
+      border: 2px solid #7ec2f2;
+      color: #ffe600;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 8px;
+    }
+
     .console-onderbalk label {
       display: block;
       font-size: 12px;
@@ -234,12 +265,11 @@
       margin-bottom: 4px;
     }
 
-    .console-onderbalk input,
-    .console-onderbalk select {
+    .console-onderbalk input {
       width: 100%;
-      height: 42px;
+      height: 44px;
       padding: 6px 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
       border: 2px solid #7ec2f2;
       background: #0b2c4a;
@@ -371,7 +401,7 @@
         <div class="meter-sub">I/O</div>
         <div class="meter-waarde" id="ufTimerStatus" style="color:#40c057;cursor:pointer;" onclick="toggleTimer()">● AAN</div>
       </div>
-      <div class="meter-kaart">
+      <div class="meter-kaart uf-groen" id="ufAdviesKaart">
         <div class="meter-label">UF advies</div>
         <div class="meter-sub" id="ufAdviesFormule">L (nacht +0,3)</div>
         <div class="meter-waarde" id="ufAdviesWaarde">0.0</div>
@@ -400,9 +430,6 @@
         <div class="meter-label">UF volume <span class="meter-sub">ml</span></div>
         <div class="meter-waarde" id="ufVolumeWaarde">2000</div>
       </div>
-      <div class="meter-kaart uf-advies-kaart uf-groen" id="ufAdviesBadge">
-        UF ADVIES: GROEN
-      </div>
     </div>
   </div>
 
@@ -413,22 +440,19 @@
       <span class="blok-sub" id="gewichtSamenvatting">Pre 118,0 • Droog 118,0</span>
     </button>
 
-    <div>
-      <label for="sessieType">Type dialyse</label>
-      <select id="sessieType" onchange="herberekenDialyse()">
-        <option value="nacht">Nacht (+0,3)</option>
-        <option value="dag">Dag (+0,6)</option>
-      </select>
+    <div class="sessie-badge" id="sessieBadge">
+      <span id="sessieTypeLabel">Nachtdialyse</span>
+      <span class="blok-sub" id="sessieToeslagLabel">+0,3 L</span>
     </div>
 
     <div>
-      <label for="startDatum">Startdatum</label>
-      <input type="date" id="startDatum" onchange="herberekenDialyse()">
+      <label for="startDatumTijd">Start datum/tijd</label>
+      <input type="datetime-local" id="startDatumTijd" onchange="herberekenDialyse()">
     </div>
 
     <div>
-      <label for="eindDatum">Einddatum</label>
-      <input type="date" id="eindDatum" onchange="herberekenDialyse()">
+      <label for="eindDatumTijd">Eind datum/tijd</label>
+      <input type="datetime-local" id="eindDatumTijd" onchange="herberekenDialyse()">
     </div>
   </div>
 
@@ -470,7 +494,7 @@
       appId: "1:252947278224:web:94931928686134337bab15"
     };
 
-    var STORAGE_KEY = "lwagt_dialyse_laatste_v2";
+    var STORAGE_KEY = "lwagt_dialyse_laatste_v3";
     var DRY_KEY = "lwagt_dialyse_drooggewicht_v1";
 
     var state = {
@@ -482,8 +506,8 @@
       postGewicht: 118.0,
       dryGewicht: 118.0,
       sessieType: "nacht",
-      startDatum: "",
-      eindDatum: ""
+      startDatumTijd: "",
+      eindDatumTijd: ""
     };
 
     var dialyseRef = null;
@@ -528,39 +552,59 @@
       slaDialyseOp(true);
     }
 
-    function herberekenDialyse() {
-      var typeSel = document.getElementById("sessieType");
-      state.sessieType = typeSel ? typeSel.value : "nacht";
-      state.startDatum = document.getElementById("startDatum").value || "";
-      state.eindDatum = document.getElementById("eindDatum").value || "";
+    function datumDeel(dtStr) {
+      var s = String(dtStr || "").trim();
+      var m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : "";
+    }
 
-      var toeslag = state.sessieType === "dag" ? 0.6 : 0.3;
+    function bepaalNachtOfDag(startDt, eindDt) {
+      var sDag = datumDeel(startDt);
+      var eDag = datumDeel(eindDt);
+      if (sDag && eDag && eDag > sDag) return "nacht";
+      return "dag";
+    }
+
+    function formatDtKort(dtStr) {
+      var s = String(dtStr || "").trim();
+      var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})/);
+      if (!m) return s;
+      return m[3] + "-" + m[2] + " " + m[4];
+    }
+
+    function herberekenDialyse() {
+      state.startDatumTijd = document.getElementById("startDatumTijd").value || "";
+      state.eindDatumTijd = document.getElementById("eindDatumTijd").value || "";
+      state.sessieType = bepaalNachtOfDag(state.startDatumTijd, state.eindDatumTijd);
+
+      var isNacht = state.sessieType === "nacht";
+      var toeslag = isNacht ? 0.3 : 0.6;
       var advies = Math.max(0, (state.preGewicht - state.dryGewicht) + toeslag);
 
+      document.getElementById("sessieTypeLabel").textContent = isNacht ? "Nachtdialyse" : "Dagdialyse";
+      document.getElementById("sessieToeslagLabel").textContent = isNacht ? "+0,3 L" : "+0,6 L";
+
       document.getElementById("ufAdviesFormule").textContent =
-        state.sessieType === "dag" ? "L (dag +0,6)" : "L (nacht +0,3)";
+        isNacht ? "L (nacht +0,3)" : "L (dag +0,6)";
       document.getElementById("ufAdviesWaarde").textContent = advies.toFixed(1);
 
       document.getElementById("gewichtSamenvatting").textContent =
         "Pre " + Number(state.preGewicht).toFixed(1) + " • Droog " + Number(state.dryGewicht).toFixed(1);
 
-      var badge = document.getElementById("ufAdviesBadge");
-      badge.className = "meter-kaart uf-advies-kaart ";
+      var kaart = document.getElementById("ufAdviesKaart");
+      kaart.className = "meter-kaart ";
       if (advies >= 4.5) {
-        badge.className += "uf-rood";
-        badge.textContent = "UF ADVIES: ROOD (>=4.5)";
+        kaart.className += "uf-rood";
       } else if (advies >= 4.0) {
-        badge.className += "uf-oranje";
-        badge.textContent = "UF ADVIES: ORANJE (>=4.0)";
+        kaart.className += "uf-oranje";
       } else {
-        badge.className += "uf-groen";
-        badge.textContent = "UF ADVIES: GROEN (<4.0)";
+        kaart.className += "uf-groen";
       }
 
-      var s = state.startDatum;
-      var e = state.eindDatum;
+      var sKort = formatDtKort(state.startDatumTijd);
+      var eKort = formatDtKort(state.eindDatumTijd);
       document.getElementById("nachtDatums").textContent =
-        (s || e) ? ((s || "-") + " → " + (e || "-")) : "RES. TIME";
+        (sKort || eKort) ? ((sKort || "-") + " → " + (eKort || "-")) : "RES. TIME";
     }
 
     function renderConsole() {
@@ -609,11 +653,19 @@
       }
     }
 
+    function toInputDt(d) {
+      return d.getFullYear() + "-"
+        + String(d.getMonth() + 1).padStart(2, "0") + "-"
+        + String(d.getDate()).padStart(2, "0") + "T"
+        + String(d.getHours()).padStart(2, "0") + ":"
+        + String(d.getMinutes()).padStart(2, "0");
+    }
+
     function init() {
       var nu = new Date();
       var morgen = new Date(nu.getTime() + 86400000);
-      state.startDatum = nu.toISOString().slice(0, 10);
-      state.eindDatum = morgen.toISOString().slice(0, 10);
+      state.startDatumTijd = toInputDt(nu);
+      state.eindDatumTijd = toInputDt(morgen);
 
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
@@ -627,9 +679,8 @@
         }
       } catch (e) {}
 
-      document.getElementById("sessieType").value = state.sessieType === "dag" ? "dag" : "nacht";
-      document.getElementById("startDatum").value = state.startDatum;
-      document.getElementById("eindDatum").value = state.eindDatum;
+      document.getElementById("startDatumTijd").value = state.startDatumTijd;
+      document.getElementById("eindDatumTijd").value = state.eindDatumTijd;
 
       if (typeof firebase !== "undefined") {
         try {
