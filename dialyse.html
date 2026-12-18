@@ -138,17 +138,12 @@
       padding: 16px;
     }
 
-    /* Groen = verstreken (neemt geel in); Geel = resterend; rest = donkerblauw */
     .klok-ring {
       position: relative;
       width: 290px;
       height: 290px;
       border-radius: 50%;
-      background: conic-gradient(
-        #2fb344 0deg var(--groen-deg, 0deg),
-        #ffe600 var(--groen-deg, 0deg) var(--geel-eind-deg, 360deg),
-        rgba(12, 46, 80, 0.85) var(--geel-eind-deg, 360deg) 360deg
-      );
+      background: #0c2e50;
       border: 6px solid #7ec2f2;
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
       display: flex;
@@ -156,7 +151,17 @@
       justify-content: center;
     }
 
+    .klok-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
     .klok-binnen {
+      position: relative;
+      z-index: 2;
       width: 182px;
       height: 182px;
       border-radius: 50%;
@@ -185,9 +190,11 @@
 
     .klok-cijfer {
       position: absolute;
+      z-index: 3;
       font-size: 22px;
       font-weight: 900;
       color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
     }
     .c-12 { top: 8px; left: 50%; transform: translateX(-50%); }
     .c-3  { right: 12px; top: 50%; transform: translateY(-50%); }
@@ -380,7 +387,7 @@
       <div class="meter-kaart">
         <div class="meter-label">UF time</div>
         <div class="meter-sub">h:min</div>
-        <div class="meter-waarde" id="ufTimeWaarde">4:00</div>
+        <div class="meter-waarde" id="ufTimeWaarde">2:00</div>
       </div>
       <div class="meter-kaart">
         <div class="meter-label">UF timer</div>
@@ -389,19 +396,23 @@
       </div>
       <div class="meter-kaart uf-groen" id="ufAdviesKaart">
         <div class="meter-label">UF advies</div>
-        <div class="meter-sub" id="ufAdviesFormule">L (nacht +0,3)</div>
+        <div class="meter-sub" id="ufAdviesFormule">L (dag +0,6)</div>
         <div class="meter-waarde" id="ufAdviesWaarde">0.0</div>
       </div>
     </div>
 
     <div class="panel-box klok-gebied">
       <div class="klok-ring" id="klokRing">
+        <svg class="klok-svg" viewBox="0 0 290 290" aria-hidden="true">
+          <path id="boogGeel" d="" fill="#ffe600"></path>
+          <path id="boogGroen" d="" fill="#2fb344"></path>
+        </svg>
         <span class="klok-cijfer c-12">12</span>
         <span class="klok-cijfer c-3">3</span>
         <span class="klok-cijfer c-6">6</span>
         <span class="klok-cijfer c-9">9</span>
         <div class="klok-binnen">
-          <div class="klok-tijd" id="klokTijd">4:00:00</div>
+          <div class="klok-tijd" id="klokTijd">2:00:00</div>
           <div class="klok-label" id="nachtDatums">COUNTDOWN</div>
         </div>
       </div>
@@ -478,7 +489,7 @@
       appId: "1:252947278224:web:94931928686134337bab15"
     };
 
-    var STORAGE_KEY = "lwagt_dialyse_laatste_v4";
+    var STORAGE_KEY = "lwagt_dialyse_laatste_v5";
     var DRY_KEY = "lwagt_dialyse_drooggewicht_v1";
 
     var state = {
@@ -537,14 +548,49 @@
       return m[3] + "-" + m[2] + " " + m[4];
     }
 
+    function uurWijzerHoekDeg(ms) {
+      var d = new Date(ms);
+      var uren12 = (d.getHours() % 12) + (d.getMinutes() / 60) + (d.getSeconds() / 3600);
+      return (uren12 / 12) * 360;
+    }
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      var rad = (angleDeg * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function sectorPath(cx, cy, r, startDeg, endDeg) {
+      var span = endDeg - startDeg;
+      if (span <= 0.01) return "";
+      if (span >= 359.99) {
+        return [
+          "M", cx, cy - r,
+          "A", r, r, 0, 1, 0, cx, cy + r,
+          "A", r, r, 0, 1, 0, cx, cy - r,
+          "Z"
+        ].join(" ");
+      }
+      var start = polarToCartesian(cx, cy, r, startDeg);
+      var end = polarToCartesian(cx, cy, r, endDeg);
+      var largeArc = span > 180 ? 1 : 0;
+      return [
+        "M", cx, cy,
+        "L", start.x.toFixed(2), start.y.toFixed(2),
+        "A", r, r, 0, largeArc, 1, end.x.toFixed(2), end.y.toFixed(2),
+        "Z"
+      ].join(" ");
+    }
+
     function toggleTimer() {
       var startMs = parseDtLocal(state.startDatumTijd);
       var eindMs = parseDtLocal(state.eindDatumTijd);
-      var totaalMs = (startMs !== null && eindMs !== null && eindMs > startMs) ? (eindMs - startMs) : (4 * 3600 * 1000);
+      var totaalMs = (startMs !== null && eindMs !== null && eindMs > startMs) ? (eindMs - startMs) : (2 * 3600 * 1000);
 
       if (state.timerAan) {
-        var nuMs = Date.now();
-        var restMs = (eindMs !== null) ? Math.max(0, Math.min(totaalMs, eindMs - nuMs)) : totaalMs;
+        var restMs = (eindMs !== null) ? Math.max(0, Math.min(totaalMs, eindMs - Date.now())) : totaalMs;
         state.pauzeResterendMs = restMs;
         state.timerAan = false;
       } else {
@@ -629,25 +675,27 @@
     function renderConsole() {
       var startMs = parseDtLocal(state.startDatumTijd);
       var eindMs = parseDtLocal(state.eindDatumTijd);
-      var totaalMs = (startMs !== null && eindMs !== null && eindMs > startMs) ? (eindMs - startMs) : (4 * 3600 * 1000);
+      var nuMs = Date.now();
+
+      var totaalMs = (startMs !== null && eindMs !== null && eindMs > startMs) ? (eindMs - startMs) : (2 * 3600 * 1000);
+      if (startMs === null) startMs = nuMs;
+      if (eindMs === null || eindMs <= startMs) eindMs = startMs + totaalMs;
 
       var restMs;
       if (!state.timerAan && state.pauzeResterendMs !== null) {
         restMs = Math.max(0, Math.min(totaalMs, state.pauzeResterendMs));
-      } else if (eindMs !== null) {
-        restMs = Math.max(0, Math.min(totaalMs, eindMs - Date.now()));
       } else {
-        restMs = totaalMs;
+        restMs = Math.max(0, Math.min(totaalMs, eindMs - nuMs));
       }
 
       var verstrekenMs = Math.max(0, totaalMs - restMs);
-      var fractieVerstreken = totaalMs > 0 ? Math.min(1, verstrekenMs / totaalMs) : 0;
+      var spanDeg = Math.min(360, (totaalMs / (12 * 3600 * 1000)) * 360);
+      var startDeg = uurWijzerHoekDeg(startMs);
+      var endDeg = startDeg + spanDeg;
+      var groenEndDeg = startDeg + (spanDeg * (verstrekenMs / Math.max(1, totaalMs)));
 
-      // Groen neemt het gele vlak in naarmate de countdown loopt
-      var groenDeg = Math.round(fractieVerstreken * 360);
-      var ring = document.getElementById("klokRing");
-      ring.style.setProperty("--groen-deg", groenDeg + "deg");
-      ring.style.setProperty("--geel-eind-deg", "360deg");
+      document.getElementById("boogGeel").setAttribute("d", sectorPath(145, 145, 139, startDeg, endDeg));
+      document.getElementById("boogGroen").setAttribute("d", sectorPath(145, 145, 139, startDeg, groenEndDeg));
 
       document.getElementById("klokTijd").textContent = formatHms(restMs);
       document.getElementById("ufTimeWaarde").textContent = formatHm(restMs);
@@ -690,9 +738,9 @@
 
     function init() {
       var nu = new Date();
-      var plus4u = new Date(nu.getTime() + 4 * 3600 * 1000);
+      var plus2u = new Date(nu.getTime() + 2 * 3600 * 1000);
       state.startDatumTijd = toInputDt(nu);
-      state.eindDatumTijd = toInputDt(plus4u);
+      state.eindDatumTijd = toInputDt(plus2u);
 
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
