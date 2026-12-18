@@ -12,28 +12,23 @@
       user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
-      padding: 14px;
+      padding: 0;
+      width: 100%;
       min-height: 100vh;
-      background: #0d1f33;
+      background: linear-gradient(180deg, #2d79b8 0%, #164873 100%);
       color: #ffffff;
-      display: flex;
-      flex-direction: column;
+      overflow-x: hidden;
     }
 
     .desktop-frame {
-      max-width: 1120px;
       width: 100%;
-      margin: 0 auto;
-      background: linear-gradient(180deg, #2d79b8 0%, #164873 100%);
-      border: 4px solid #7ec2f2;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
-      padding: 18px;
+      min-height: 100vh;
+      padding: 18px 22px 74px 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      flex: 1;
+      gap: 18px;
     }
 
     .header-balk {
@@ -41,14 +36,14 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      background: rgba(10, 40, 70, 0.72);
+      gap: 12px;
+      background: rgba(10, 40, 70, 0.78);
       border: 2px solid #7ec2f2;
-      padding: 12px 16px;
+      padding: 14px 18px;
     }
 
     .systeem-titel {
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 900;
       color: #ffe600;
       letter-spacing: 0.4px;
@@ -58,18 +53,56 @@
       font-size: 13px;
       color: #d8efff;
       font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .header-rechts {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-refresh {
+      background: #1971c2;
+      color: #ffffff;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #09243d;
+      border-bottom: 2px solid #09243d;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-refresh:active {
+      transform: translateY(1px);
+    }
+
+    .btn-refresh.draait .icoon {
+      display: inline-block;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .klok-chip {
       background: #09243d;
       border: 2px solid #9ed4ff;
-      padding: 8px 14px;
+      padding: 8px 16px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
     .klok-chip .tijd {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 900;
       color: #ffe600;
     }
@@ -81,9 +114,9 @@
     }
 
     .beurt-banner {
-      background: rgba(9, 36, 61, 0.85);
+      background: rgba(9, 36, 61, 0.88);
       border: 2px solid #ffe600;
-      padding: 12px 16px;
+      padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -100,7 +133,7 @@
     }
 
     .beurt-banner .tekst {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
       color: #ffffff;
       margin-top: 2px;
@@ -113,8 +146,8 @@
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      padding: 9px 14px;
-      font-size: 14px;
+      padding: 10px 16px;
+      font-size: 15px;
       font-weight: 900;
       text-decoration: none;
       cursor: pointer;
@@ -126,31 +159,33 @@
     .tiles-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      gap: 16px;
+      flex: 1;
+      align-content: stretch;
     }
 
     .tile {
       position: relative;
-      min-height: 156px;
-      background: rgba(10, 40, 70, 0.82);
+      min-height: 200px;
+      background: rgba(10, 40, 70, 0.84);
       border: 2px solid #9ed4ff;
-      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.35);
       color: #ffffff;
       text-decoration: none;
-      padding: 18px 14px;
+      padding: 22px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 8px;
+      gap: 10px;
       transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
     }
 
     .tile:hover {
       transform: translateY(-2px);
       border-color: #ffe600;
-      background: rgba(16, 60, 102, 0.94);
+      background: rgba(16, 60, 102, 0.95);
     }
 
     .tile.dialyse-overzicht {
@@ -167,50 +202,53 @@
       background: linear-gradient(180deg, #2468a1 0%, #154773 100%);
     }
 
-    .tile-icoon { font-size: 38px; line-height: 1; }
-    .tile-titel { font-size: 19px; font-weight: 900; color: #ffffff; }
-    .tile-sub { font-size: 12px; font-weight: bold; color: #ffe600; }
+    .tile-icoon { font-size: 46px; line-height: 1; }
+    .tile-titel { font-size: 22px; font-weight: 900; color: #ffffff; }
+    .tile-sub { font-size: 13px; font-weight: bold; color: #ffe600; }
 
     .tile-badge {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 10px;
+      right: 10px;
       background: #ffe600;
       color: #000000;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 900;
-      padding: 2px 7px;
+      padding: 3px 9px;
       border: 1px solid #000000;
     }
 
     .onder-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      gap: 14px;
     }
 
     .status-kaart {
-      background: rgba(10, 40, 70, 0.72);
+      background: rgba(10, 40, 70, 0.76);
       border: 2px solid #7ec2f2;
-      padding: 12px;
+      padding: 14px;
     }
 
     .status-kaart .k { font-size: 12px; color: #9ed4ff; font-weight: bold; text-transform: uppercase; }
-    .status-kaart .v { font-size: 22px; color: #ffe600; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .status-kaart .v { font-size: 24px; color: #ffe600; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .status-kaart .d { font-size: 12px; color: #d8efff; margin-top: 2px; }
 
     .taskbar {
-      max-width: 1120px;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      margin: 12px auto 0 auto;
       background: linear-gradient(180deg, #2468a1 0%, #10385c 100%);
-      border: 3px solid #7ec2f2;
-      padding: 8px 12px;
+      border-top: 3px solid #7ec2f2;
+      padding: 8px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      z-index: 900;
     }
 
     .task-links { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -222,7 +260,7 @@
       border-left: 2px solid #ffffff;
       border-right: 2px solid #404040;
       border-bottom: 2px solid #404040;
-      padding: 6px 12px;
+      padding: 6px 14px;
       font-size: 13px;
       font-weight: bold;
       text-decoration: none;
@@ -235,6 +273,7 @@
 
     @media (max-width: 520px) {
       .tiles-grid { grid-template-columns: 1fr; }
+      .desktop-frame { padding: 12px 12px 92px 12px; }
     }
   </style>
 </head>
@@ -246,9 +285,15 @@
         <div class="systeem-titel">L. Wagt Systems — Windows-schil</div>
         <div class="systeem-sub">Dialyse • Planning &amp; Herhaling • Vervoer • Cloud-sync</div>
       </div>
-      <div class="klok-chip">
-        <div class="tijd" id="sysTijd">--:--:--</div>
-        <div class="datum" id="sysDatum">-- -- ----</div>
+      <div class="header-rechts">
+        <button type="button" id="btnRefresh" class="btn-refresh" onclick="verversAlles()">
+          <span class="icoon">⟳</span>
+          <span>Refresh</span>
+        </button>
+        <div class="klok-chip">
+          <div class="tijd" id="sysTijd">--:--:--</div>
+          <div class="datum" id="sysDatum">-- -- ----</div>
+        </div>
       </div>
     </div>
 
@@ -301,7 +346,7 @@
       <div class="status-kaart">
         <div class="k">Firebase status</div>
         <div class="v" id="statusFirebase">Verbinden…</div>
-        <div class="d">lwagt_os/dialyse</div>
+        <div class="d" id="statusSyncTijd">lwagt_os/dialyse</div>
       </div>
     </div>
   </div>
@@ -332,6 +377,8 @@
     var STORAGE_KEY = "lwagt_dialyse_laatste_v10";
     var OVERZICHT_KEY = "lwagt_dialyse_overzicht_v1";
     var DRY_KEY = "lwagt_dialyse_drooggewicht_v1";
+
+    var dbInstance = null;
 
     function updateKlok() {
       var nu = new Date();
@@ -375,8 +422,7 @@
 
     function renderLaatsteState(state, dry) {
       if (state) {
-        var advies = Number(state.preGewicht || 0) - Number(dry || state.dryGewicht || 0) + (state.sessieType === "nacht" ? 0.3 : 0.6);
-        advies = Math.max(0, advies);
+        var advies = Number(state.ufAdvies || (state.sessieType === "nacht" ? 0.3 : 0.6));
         document.getElementById("statusUf").textContent = advies.toFixed(1) + " L / " + (state.ufGoal || 0) + " ml";
         document.getElementById("statusUfSub").textContent =
           (state.sessieType === "nacht" ? "Nachtdialyse" : "Dagdialyse") + " • Rate " + (state.ufRate || 0) + " ml/h";
@@ -386,10 +432,7 @@
       }
     }
 
-    function init() {
-      updateKlok();
-      setInterval(updateKlok, 1000);
-
+    function laadLokaal() {
       var dry = null;
       var state = null;
       var lijst = [];
@@ -408,24 +451,61 @@
 
       renderLaatsteState(state, dry);
       renderOverzichtSamenvatting(lijst);
+      return dry;
+    }
+
+    function haalCloudData(dryFallback) {
+      if (!dbInstance) return;
+      document.getElementById("statusFirebase").textContent = "Verbinden…";
+
+      dbInstance.ref("lwagt_os/dialyse/laatste").once("value", function(snap) {
+        var val = snap.val();
+        if (val) renderLaatsteState(val, val.dryGewicht !== undefined ? val.dryGewicht : dryFallback);
+      });
+
+      dbInstance.ref("lwagt_os/dialyse/overzicht").once("value", function(snap) {
+        var val = snap.val();
+        var remoteList = val && typeof val === "object" ? Object.keys(val).map(function(k) { return val[k]; }) : [];
+        renderOverzichtSamenvatting(remoteList);
+        try {
+          if (remoteList.length) localStorage.setItem(OVERZICHT_KEY, JSON.stringify(remoteList));
+          else localStorage.removeItem(OVERZICHT_KEY);
+        } catch (e) {}
+        document.getElementById("statusFirebase").textContent = "Verbonden";
+        document.getElementById("statusSyncTijd").textContent = "Sync: " + new Date().toLocaleTimeString("nl-NL");
+      }, function() {
+        document.getElementById("statusFirebase").textContent = "Lokaal";
+      });
+    }
+
+    function verversAlles() {
+      var btn = document.getElementById("btnRefresh");
+      btn.classList.add("draait");
+      updateKlok();
+      var dry = laadLokaal();
+      haalCloudData(dry);
+      setTimeout(function() {
+        btn.classList.remove("draait");
+      }, 650);
+    }
+
+    function init() {
+      updateKlok();
+      setInterval(updateKlok, 1000);
+      var dry = laadLokaal();
 
       if (typeof firebase !== "undefined") {
         try {
           var app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(STANDAARD_FIREBASE_CONFIG);
-          var db = firebase.database(app);
-          document.getElementById("statusFirebase").textContent = "Verbonden";
+          dbInstance = firebase.database(app);
+          haalCloudData(dry);
 
-          db.ref("lwagt_os/dialyse/laatste").once("value", function(snap) {
+          dbInstance.ref("lwagt_os/dialyse/overzicht").on("value", function(snap) {
             var val = snap.val();
-            if (val) renderLaatsteState(val, val.dryGewicht !== undefined ? val.dryGewicht : dry);
-          });
-
-          db.ref("lwagt_os/dialyse/overzicht").once("value", function(snap) {
-            var val = snap.val();
-            if (val && typeof val === "object") {
-              var remoteList = Object.keys(val).map(function(k) { return val[k]; });
-              if (remoteList.length) renderOverzichtSamenvatting(remoteList);
-            }
+            var remoteList = val && typeof val === "object" ? Object.keys(val).map(function(k) { return val[k]; }) : [];
+            renderOverzichtSamenvatting(remoteList);
+            document.getElementById("statusFirebase").textContent = "Verbonden";
+            document.getElementById("statusSyncTijd").textContent = "Live: " + new Date().toLocaleTimeString("nl-NL");
           });
         } catch (e) {
           document.getElementById("statusFirebase").textContent = "Lokaal";
