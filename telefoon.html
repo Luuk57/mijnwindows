@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Telefoon — L. Wagt</title>
+  <title>Telefoon — Vervoer</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
     body {
@@ -53,11 +53,14 @@
       background: #dfdfdf;
     }
     .tegel {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
       text-decoration: none;
       background: #008000;
       color: #ffffff;
-      padding: 28px 18px;
+      padding: 24px 18px;
       font-size: 26px;
       font-weight: bold;
       text-align: center;
@@ -65,6 +68,26 @@
       border-left: 3px solid #70d070;
       border-right: 3px solid #004000;
       border-bottom: 3px solid #004000;
+    }
+    .tegel:active {
+      border-top: 3px solid #004000;
+      border-left: 3px solid #004000;
+      border-right: 3px solid #70d070;
+      border-bottom: 3px solid #70d070;
+      background: #006600;
+    }
+    .tegel-icoon {
+      width: 58px;
+      height: 58px;
+      background: #c0c0c0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
     .kaart {
       background: #dfdfdf;
@@ -77,7 +100,7 @@
 </head>
 <body>
   <div class="balk">
-    <span>Telefoon — L. Wagt</span>
+    <span>Telefoon — Vervoer</span>
     <div class="balk-knoppen">
       <button type="button" class="win-btn" onclick="refreshEnVolledig()">↻ Refresh</button>
       <button type="button" class="win-btn" onclick="wisselVolledigBeeld()">⛶ Volledig beeld</button>
@@ -85,10 +108,24 @@
     </div>
   </div>
 
-  <a class="tegel" href="vervoer.html">Open Vervoer</a>
+  <a class="tegel" href="vervoer.html">
+    <span class="tegel-icoon" aria-hidden="true">
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="18" width="36" height="14" rx="3" fill="#000080" stroke="#000000" stroke-width="2.5"/>
+        <path d="M12 18L16 10H32L36 18H12Z" fill="#1084d0" stroke="#000000" stroke-width="2.5"/>
+        <rect x="17" y="12.5" width="5.5" height="4.5" fill="#ffffff"/>
+        <rect x="25.5" y="12.5" width="5.5" height="4.5" fill="#ffffff"/>
+        <circle cx="14.5" cy="33" r="5" fill="#333333" stroke="#000000" stroke-width="2.5"/>
+        <circle cx="33.5" cy="33" r="5" fill="#333333" stroke="#000000" stroke-width="2.5"/>
+        <circle cx="14.5" cy="33" r="1.8" fill="#c0c0c0"/>
+        <circle cx="33.5" cy="33" r="1.8" fill="#c0c0c0"/>
+      </svg>
+    </span>
+    <span>Vervoer</span>
+  </a>
 
   <div class="kaart">
-    Gebruik deze weergave op de telefoon voor snelle toegang tot <strong>vervoer.html</strong>.<br>
+    Tik op <strong>Vervoer</strong> om <strong>vervoer.html</strong> te openen.<br>
     Druk op <strong>Refresh</strong> om te vernieuwen en direct terug te gaan naar <strong>Volledig beeld</strong>.
   </div>
 
