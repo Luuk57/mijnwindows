@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -323,9 +322,9 @@
           <span class="btn-sub" id="subStop">Nog niet ingevuld</span>
         </button>
 
-        <!-- BLAUW: Tussen adres GPS + Tussen adres tijd -->
+        <!-- BLAUW: Tussen adres (echt adres via GPS) + Tussen adres tijd -->
         <button type="button" class="grote-actie btn-blauw-groot" onclick="zetTussenGpsNu()">
-          📍 TUSSEN ADRES (GPS + tijd)
+          📍 TUSSEN ADRES + TIJD
           <span class="btn-sub" id="subTussen">Nog niet ingevuld</span>
         </button>
 
@@ -562,6 +561,32 @@
       slaRitOpInFirebase(rit, "Stop ingevuld: " + formatWeergaveDatumTijd(nu));
     }
 
+    function formatAdresUitNominatim(data, fallbackCoords) {
+      if (!data || !data.address) return fallbackCoords;
+      var a = data.address;
+      var straat = a.road || a.pedestrian || a.footway || a.cycleway || a.path || "";
+      var huisnr = a.house_number ? (" " + a.house_number) : "";
+      var straatRegel = (straat + huisnr).trim();
+      var plaats = a.city || a.town || a.village || a.municipality || a.hamlet || a.suburb || "";
+      var delen = [straatRegel, plaats].filter(Boolean);
+      if (delen.length) return delen.join(", ");
+      if (data.display_name) {
+        return String(data.display_name).split(",").slice(0, 2).join(",").trim();
+      }
+      return fallbackCoords;
+    }
+
+    function coordNaarAdres(lat, lon) {
+      var fallback = lat.toFixed(6) + ", " + lon.toFixed(6);
+      var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat="
+        + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
+
+      return fetch(url, { headers: { "Accept": "application/json" } })
+        .then(function(res) { return res.ok ? res.json() : null; })
+        .then(function(data) { return formatAdresUitNominatim(data, fallback); })
+        .catch(function() { return fallback; });
+    }
+
     function zetTussenGpsNu() {
       var rit = vindActieveRit();
       if (!rit) return;
@@ -569,11 +594,15 @@
       rit.tussenTijd = nu;
 
       if (navigator.geolocation) {
-        zetMelding("GPS-positie ophalen...");
+        zetMelding("Adres opzoeken via GPS...");
         navigator.geolocation.getCurrentPosition(
           function(pos) {
-            rit.tussenGps = pos.coords.latitude.toFixed(6) + ", " + pos.coords.longitude.toFixed(6);
-            slaRitOpInFirebase(rit, "Tussen adres GPS en tijd opgeslagen!");
+            var lat = pos.coords.latitude;
+            var lon = pos.coords.longitude;
+            coordNaarAdres(lat, lon).then(function(adres) {
+              rit.tussenGps = adres;
+              slaRitOpInFirebase(rit, "Tussen adres opgeslagen: " + adres);
+            });
           },
           function() {
             slaRitOpInFirebase(rit, "Tijd opgeslagen (GPS niet beschikbaar of geweigerd).");
