@@ -167,22 +167,9 @@
       background: linear-gradient(180deg, #2468a1 0%, #154773 100%);
     }
 
-    .tile-icoon {
-      font-size: 38px;
-      line-height: 1;
-    }
-
-    .tile-titel {
-      font-size: 19px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
-    .tile-sub {
-      font-size: 12px;
-      font-weight: bold;
-      color: #ffe600;
-    }
+    .tile-icoon { font-size: 38px; line-height: 1; }
+    .tile-titel { font-size: 19px; font-weight: 900; color: #ffffff; }
+    .tile-sub { font-size: 12px; font-weight: bold; color: #ffe600; }
 
     .tile-badge {
       position: absolute;
@@ -208,26 +195,9 @@
       padding: 12px;
     }
 
-    .status-kaart .k {
-      font-size: 12px;
-      color: #9ed4ff;
-      font-weight: bold;
-      text-transform: uppercase;
-    }
-
-    .status-kaart .v {
-      font-size: 22px;
-      color: #ffe600;
-      font-weight: 900;
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .status-kaart .d {
-      font-size: 12px;
-      color: #d8efff;
-      margin-top: 2px;
-    }
+    .status-kaart .k { font-size: 12px; color: #9ed4ff; font-weight: bold; text-transform: uppercase; }
+    .status-kaart .v { font-size: 22px; color: #ffe600; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .status-kaart .d { font-size: 12px; color: #d8efff; margin-top: 2px; }
 
     .taskbar {
       max-width: 1120px;
@@ -243,11 +213,7 @@
       gap: 8px;
     }
 
-    .task-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .task-links { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .task-btn {
       background: #c0c0c0;
@@ -288,33 +254,33 @@
 
     <div class="beurt-banner">
       <div>
-        <div class="label">★ Eerst aan de beurt — Dialyse overzicht</div>
+        <div class="label">★ Eerst aan de beurt — Dialyse-overzicht</div>
         <div class="tekst" id="beurtTekst">Geen openstaande sessie gepland</div>
       </div>
-      <a class="btn-actie" href="dialyse-overzicht.html">📅 Open Dialyse overzicht</a>
+      <a class="btn-actie" href="./dialyse-overzicht.html">📅 Open dialyse-overzicht</a>
     </div>
 
     <div class="tiles-grid">
-      <a class="tile dialyse-overzicht" href="dialyse-overzicht.html">
-        <span class="tile-badge" id="badgeOverzicht">0</span>
-        <span class="tile-icoon">📅</span>
-        <span class="tile-titel">Dialyse overzicht</span>
-        <span class="tile-sub">Planning • Herhaling • PDF</span>
-      </a>
-
-      <a class="tile dialyse-console" href="dialyse.html">
+      <a class="tile dialyse-console" href="./dialyse.html">
         <span class="tile-icoon">⏱️</span>
-        <span class="tile-titel">Dialyse console</span>
+        <span class="tile-titel">Dialyse</span>
         <span class="tile-sub">UF goal • Rate • Klok</span>
       </a>
 
-      <a class="tile vervoer" href="vervoer.html">
+      <a class="tile dialyse-overzicht" href="./dialyse-overzicht.html">
+        <span class="tile-badge" id="badgeOverzicht">0</span>
+        <span class="tile-icoon">📅</span>
+        <span class="tile-titel">Dialyse-overzicht</span>
+        <span class="tile-sub">Planning • Herhaling • PDF</span>
+      </a>
+
+      <a class="tile vervoer" href="./vervoer.html">
         <span class="tile-icoon">🚕</span>
         <span class="tile-titel">Vervoer</span>
         <span class="tile-sub">Privé • Comtax • Bluecab</span>
       </a>
 
-      <a class="tile" href="index.html">
+      <a class="tile" href="./index.html">
         <span class="tile-icoon">🏠</span>
         <span class="tile-titel">Start</span>
         <span class="tile-sub">Portal &amp; snelkoppelingen</span>
@@ -342,10 +308,10 @@
 
   <div class="taskbar">
     <div class="task-links">
-      <a class="task-btn" href="index.html">Start</a>
-      <a class="task-btn" href="dialyse-overzicht.html">Dialyse overzicht</a>
-      <a class="task-btn" href="dialyse.html">Dialyse console</a>
-      <a class="task-btn" href="vervoer.html">Vervoer</a>
+      <a class="task-btn" href="./windows.html">Windows</a>
+      <a class="task-btn" href="./dialyse.html">Dialyse</a>
+      <a class="task-btn" href="./dialyse-overzicht.html">Dialyse-overzicht</a>
+      <a class="task-btn" href="./vervoer.html">Vervoer</a>
     </div>
     <div style="font-size:12px;font-weight:bold;color:#d8efff;">L. Wagt Systems</div>
   </div>
