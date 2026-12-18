@@ -301,6 +301,12 @@
       margin-bottom: 8px;
       font-size: 13px;
       line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .lijst-item.actief-rij {
+      border: 2px solid #000080;
+      background: #eef4ff;
     }
 
     .lijst-kop {
@@ -376,18 +382,18 @@
       <span>Drooggewicht: <strong>109,0 kg</strong></span>
     </div>
 
-    <!-- 1. Grote dropdown met geplande dialyses (eerstkomende afspraak bovenaan) -->
+    <!-- 1. Grote dropdown uit dialyse overzicht (eerstkomende afspraak bovenaan) -->
     <fieldset>
-      <legend>Kies dialyse (eerstkomende afspraak bovenaan)</legend>
+      <legend>Dialyse uit overzicht (eerstkomende bovenaan)</legend>
       <select id="dialyseSelect" class="grote-select" onchange="bijDialyseKeuze()">
-        <option value="">Dialyses laden...</option>
+        <option value="">Overzicht laden...</option>
       </select>
       <div class="rij-kop">
-        <button type="button" class="btn btn-mini" onclick="nieuweDialysePlanning()">+ Nieuwe dialyse</button>
+        <button type="button" class="btn btn-mini" onclick="nieuweDialyseInOverzicht()">+ Nieuwe dialyse</button>
         <button type="button" class="btn btn-mini" onclick="maakFormulierLeeg()">Velden leeg</button>
       </div>
 
-      <label>Afspraak datum / tijd</label>
+      <label>Afspraak datum / tijd (voor gekozen dialyse)</label>
       <div class="dt-rij">
         <input type="date" id="afspraakDatum" onchange="bijAfspraakWijziging()">
         <input type="time" id="afspraakTijd" onchange="bijAfspraakWijziging()">
@@ -464,7 +470,7 @@
       <textarea id="verslag" placeholder="Verslag van de dialyse..." oninput="bijInvoerWijziging('verslag')"></textarea>
     </fieldset>
 
-    <!-- 6. Overzicht over twee regels -->
+    <!-- 6. Overzicht dialyses (bron van de dropdown, over twee regels) -->
     <fieldset>
       <legend>Overzicht dialyses</legend>
       <div id="metingenLijst">Laden...</div>
@@ -531,9 +537,17 @@
       return m ? (m[3] + '-' + m[2] + '-' + m[1]) : (iso || '');
     }
 
+    function getAfspraakDatum(m) {
+      return m.afspraakDatum || m.geplandDatum || '';
+    }
+
+    function getAfspraakTijd(m) {
+      return m.afspraakTijd || m.geplandTijd || '';
+    }
+
     function parseDialyseSleutel(m) {
-      var bron = m.afspraakDatum || m.geplandDatum || m.startDatum || '';
-      var tijd = m.afspraakTijd || m.geplandTijd || m.startTijd || '00:00';
+      var bron = getAfspraakDatum(m) || m.startDatum || '';
+      var tijd = getAfspraakTijd(m) || m.startTijd || '00:00';
       var match = String(bron).match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (!match) return Number.MAX_SAFE_INTEGER;
       var tm = String(tijd).match(/^(\d{1,2}):(\d{2})/);
@@ -543,6 +557,9 @@
 
     function getGesorteerdeMetingen() {
       return metingen.slice().sort(function(a, b) {
+        var aMistAfspraak = !getAfspraakDatum(a);
+        var bMistAfspraak = !getAfspraakDatum(b);
+        if (aMistAfspraak !== bMistAfspraak) return aMistAfspraak ? -1 : 1;
         var ka = parseDialyseSleutel(a);
         var kb = parseDialyseSleutel(b);
         if (ka !== kb) return ka - kb;
@@ -619,7 +636,7 @@
       var sel = document.getElementById('dialyseSelect');
       var gesorteerd = getGesorteerdeMetingen();
       if (!gesorteerd.length) {
-        sel.innerHTML = '<option value="">Geen dialyses — klik op + Nieuwe dialyse</option>';
+        sel.innerHTML = '<option value="">Geen dialyses in overzicht</option>';
         actieveId = '';
         vulFormulier(null);
         return;
@@ -628,13 +645,13 @@
         actieveId = gesorteerd[0].id;
       }
       sel.innerHTML = gesorteerd.map(function(m) {
-        var afspDatum = m.afspraakDatum || m.geplandDatum || m.startDatum;
-        var afspTijd = m.afspraakTijd || m.geplandTijd || m.startTijd || '';
-        var d = formatNlDatum(afspDatum) || 'Geen afspraak';
-        var typeLbl = (m.dialyseType === 'nacht') ? 'Nacht' : 'Dag';
+        var afspDatum = getAfspraakDatum(m);
+        var afspTijd = getAfspraakTijd(m);
+        var d = afspDatum ? (formatNlDatum(afspDatum) + (afspTijd ? ' ' + afspTijd : '')) : '[Afspraak invullen]';
+        var startLbl = m.startDatum ? (' | Start ' + formatNlDatum(m.startDatum)) : '';
         var statusLbl = m.eindTijd ? ' [Gereed]' : (m.startTijd ? ' [Bezig]' : '');
         var selected = (m.id === actieveId) ? ' selected' : '';
-        return '<option value="' + escapeHtml(m.id) + '"' + selected + '>' + escapeHtml(d + (afspTijd ? ' ' + afspTijd : '') + ' — ' + typeLbl + statusLbl) + '</option>';
+        return '<option value="' + escapeHtml(m.id) + '"' + selected + '>' + escapeHtml(d + startLbl + statusLbl) + '</option>';
       }).join('');
       sel.value = actieveId;
       vulFormulier(getActieveMeting());
@@ -660,8 +677,8 @@
       document.getElementById('btnDag').classList.toggle('actief', dialyseType === 'dag');
       document.getElementById('btnNacht').classList.toggle('actief', dialyseType === 'nacht');
 
-      document.getElementById('afspraakDatum').value = m.afspraakDatum || m.geplandDatum || '';
-      document.getElementById('afspraakTijd').value = m.afspraakTijd || m.geplandTijd || '';
+      document.getElementById('afspraakDatum').value = getAfspraakDatum(m);
+      document.getElementById('afspraakTijd').value = getAfspraakTijd(m);
 
       document.getElementById('subStart').textContent = m.startDatum || m.startTijd
         ? ('Gestart: ' + formatNlDatum(m.startDatum) + ' ' + (m.startTijd || ''))
@@ -681,9 +698,17 @@
       berekenUf();
     }
 
+    function kiesUitOverzicht(id) {
+      actieveId = id;
+      renderDropdown();
+      renderLijst();
+      toonToast('✓ Dialyse geselecteerd', 'ok');
+    }
+
     function bijDialyseKeuze() {
       actieveId = document.getElementById('dialyseSelect').value;
       vulFormulier(getActieveMeting());
+      renderLijst();
       toonToast('✓ Dialyse geselecteerd', 'ok');
     }
 
@@ -692,13 +717,12 @@
       toonToast('✓ Velden leeggemaakt', 'ok');
     }
 
-    function nieuweDialysePlanning() {
+    function nieuweDialyseInOverzicht() {
       var n = nuDatumTijd();
-      var datumInv = prompt('Afspraak datum (JJJJ-MM-DD):', n.datum);
+      var datumInv = prompt('Afspraak datum (JJJJ-MM-DD, of leeg laten):', n.datum);
       if (datumInv === null) return;
       var datum = datumInv.trim();
-      if (!datum) return;
-      var tijdInv = prompt('Afspraak tijd (HH:MM):', '08:00');
+      var tijdInv = prompt('Afspraak tijd (HH:MM, of leeg laten):', '08:00');
       var tijd = (tijdInv || '').trim();
       var typeInv = prompt('Dag of nacht? (dag / nacht)', 'dag');
       var type = (String(typeInv || 'dag').toLowerCase().indexOf('nacht') !== -1) ? 'nacht' : 'dag';
@@ -735,7 +759,7 @@
 
       if (metingenRef) {
         metingenRef.child(id).set(item).then(function() {
-          toonToast('✓ Nieuwe dialyse toegevoegd', 'ok');
+          toonToast('✓ Dialyse toegevoegd aan overzicht', 'ok');
         }).catch(function(err) {
           toonToast('Fout: ' + err.message, 'fout');
         });
@@ -788,7 +812,7 @@
     function stuurDirect(veld, waarde, toastTekst) {
       var m = getActieveMeting();
       if (!m) {
-        toonToast('Kies of maak eerst een dialyse', 'fout');
+        toonToast('Kies eerst een dialyse uit het overzicht', 'fout');
         return;
       }
       m[veld] = waarde;
@@ -874,7 +898,8 @@
       }
     }
 
-    function verwijderMeting(id) {
+    function verwijderMeting(ev, id) {
+      if (ev) ev.stopPropagation();
       if (!confirm('Deze dialyse verwijderen?')) return;
       metingen = metingen.filter(function(m) { return m.id !== id; });
       if (actieveId === id) actieveId = '';
@@ -894,22 +919,23 @@
       if (!el) return;
       var lijst = getGesorteerdeMetingen();
       if (!lijst.length) {
-        el.innerHTML = '<div>Nog geen dialyses.</div>';
+        el.innerHTML = '<div>Nog geen dialyses in overzicht.</div>';
         return;
       }
       el.innerHTML = lijst.slice(0, 20).map(function(m) {
-        var afspDatum = m.afspraakDatum || m.geplandDatum || '';
-        var afspTijd = m.afspraakTijd || m.geplandTijd || '';
-        var afspTekst = afspDatum ? (formatNlDatum(afspDatum) + (afspTijd ? ' ' + afspTijd : '')) : '—';
+        var afspDatum = getAfspraakDatum(m);
+        var afspTijd = getAfspraakTijd(m);
+        var afspTekst = afspDatum ? (formatNlDatum(afspDatum) + (afspTijd ? ' ' + afspTijd : '')) : 'Nog invullen';
         var ufTekst = (m.ufAdvies !== '' && m.ufAdvies !== undefined) ? (String(m.ufAdvies).replace('.', ',') + ' L') : '—';
         var typeTekst = (m.dialyseType === 'nacht') ? 'Nacht' : 'Dag';
         var epoIjzerChk = heeftEpoIjzer(m) ? '☑' : '☐';
         var shuntChk = m.shuntFlowmeting ? '☑' : '☐';
+        var actiefKlasse = (m.id === actieveId) ? ' actief-rij' : '';
 
-        return '<div class="lijst-item">'
+        return '<div class="lijst-item' + actiefKlasse + '" onclick="kiesUitOverzicht(\'' + escapeHtml(m.id) + '\')">'
           + '<div class="lijst-kop">'
             + '<span>Afspraak: ' + escapeHtml(afspTekst) + ' (' + typeTekst + ')</span>'
-            + '<button type="button" class="btn btn-mini btn-rood-del" onclick="verwijderMeting(\'' + escapeHtml(m.id) + '\')">Del</button>'
+            + '<button type="button" class="btn btn-mini btn-rood-del" onclick="verwijderMeting(event,\'' + escapeHtml(m.id) + '\')">Del</button>'
           + '</div>'
           + '<div class="lijst-regel-1">'
             + 'Start: <strong>' + escapeHtml(formatNlDatum(m.startDatum) + (m.startTijd ? ' ' + m.startTijd : '') || '—') + '</strong> | '
