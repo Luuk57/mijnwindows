@@ -206,9 +206,9 @@
   </div>
 
   <div class="wrap">
-    <!-- EERSTVOLGENDE RIT BOVENAAN -->
+    <!-- EERSTE RIT UIT RITTENOVERZICHT -->
     <div class="card">
-      <div class="next-label">Afspraak datum / tijd</div>
+      <div class="next-label">Afspraak datum / tijd (1e uit Ritten overzicht)</div>
       <div class="next-time" id="nextAfspraakText">Geen rit gevonden</div>
       <div class="next-route" id="nextRouteText">-</div>
       <div class="prive-pill" id="privePill">PRIVE</div>
@@ -537,7 +537,7 @@
       });
     });
 
-    function isPlannedDoneOrOpen(evId, isoLocal) {
+    function isAlreadyInTrips(evId, isoLocal) {
       return trips.some(t =>
         (t.planningId && t.planningId === evId && t.afspraak === isoLocal) ||
         (!t.planningId && t.afspraak === isoLocal)
@@ -548,39 +548,18 @@
       if (document.activeElement !== el) el.value = val || "";
     }
 
+    // Exact dezelfde volgorde als Ritten overzicht op de tablet:
+    // 1. Eerstvolgende uit planning (nog niet in ritten/archief)
+    // 2. Daarna eerste openstaande rit (zonder Stop)
     function loadFirstUpcoming() {
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      // 1. Eerst een openstaande rit (zonder Stop)
-      const openTrips = trips
-        .filter(t => !(t.stop || "").trim())
-        .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
-
-      if (openTrips.length) {
-        const t = openTrips[0];
-        activeTripId = t.id;
-        activePlanningId = t.planningId || null;
-        activeVan = t.van || "";
-        activeNaar = t.naar || "";
-        els.nextAfspraakText.textContent = (t.afspraak || "-").replace("T", " ");
-        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
-        setInputIfNotFocused(els.afspraakDt, t.afspraak || toLocalInput());
-        setInputIfNotFocused(els.startDt, t.start || "");
-        setInputIfNotFocused(els.stopDt, t.stop || "");
-        setInputIfNotFocused(els.stopAdresInput, t.stopAdres || "");
-        setInputIfNotFocused(els.tussenstopTijd, t.tussenstopTijd || "");
-        setInputIfNotFocused(els.chauffeurInput, t.chauffeur || "");
-        setInputIfNotFocused(els.bedrijfInput, t.bedrijf || "");
-        evaluate();
-        return;
-      }
-
-      // 2. Anders eerstvolgende geplande rit die nog niet in ritten/archief staat
+      // 1. Eerst geplande ritten (gelijk aan tablet Ritten overzicht)
       let planned = [];
       plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
       planned = planned
-        .filter(x => x.dt >= startOfToday && !isPlannedDoneOrOpen(x.id, toLocalInput(x.dt)))
+        .filter(x => x.dt >= startOfToday && !isAlreadyInTrips(x.id, toLocalInput(x.dt)))
         .sort((a, b) => a.dt - b.dt);
 
       if (planned.length) {
@@ -597,6 +576,27 @@
         setInputIfNotFocused(els.stopDt, "");
         setInputIfNotFocused(els.stopAdresInput, "");
         setInputIfNotFocused(els.tussenstopTijd, "");
+        evaluate();
+        return;
+      }
+
+      // 2. Anders eerste openstaande rit (zonder Stop)
+      const openTrips = trips.filter(t => !(t.stop || "").trim());
+      if (openTrips.length) {
+        const t = openTrips[0];
+        activeTripId = t.id;
+        activePlanningId = t.planningId || null;
+        activeVan = t.van || "";
+        activeNaar = t.naar || "";
+        els.nextAfspraakText.textContent = (t.afspraak || "-").replace("T", " ");
+        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
+        setInputIfNotFocused(els.afspraakDt, t.afspraak || toLocalInput());
+        setInputIfNotFocused(els.startDt, t.start || "");
+        setInputIfNotFocused(els.stopDt, t.stop || "");
+        setInputIfNotFocused(els.stopAdresInput, t.stopAdres || "");
+        setInputIfNotFocused(els.tussenstopTijd, t.tussenstopTijd || "");
+        setInputIfNotFocused(els.chauffeurInput, t.chauffeur || "");
+        setInputIfNotFocused(els.bedrijfInput, t.bedrijf || "");
         evaluate();
         return;
       }
@@ -643,7 +643,7 @@
           }
           await saveNow("✅ Tussenstop GPS & tijd opgeslagen!");
         },
-        async (err) => {
+        async () => {
           await saveNow("✅ Tussenstoptijd opgeslagen (GPS mislukt)");
           els.stopAdresInput.focus();
         },
@@ -676,7 +676,7 @@
     onValue(ref(db, "proggies/vervoer/ritten"), (snap) => {
       els.fbState.textContent = "Live";
       const val = snap.val() || {};
-      trips = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+      trips = Object.entries(val).map(([id, item]) => ({ id, ...item })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
       loadFirstUpcoming();
     });
 
