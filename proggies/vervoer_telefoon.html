@@ -29,6 +29,15 @@
       z-index: 10;
     }
 
+    .back-btn {
+      color: #fff;
+      text-decoration: none;
+      font-size: 15px;
+      background: #1084d0;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
     .wrap {
       padding: 12px;
       display: flex;
@@ -160,7 +169,8 @@
 <body>
 
   <div class="topbar">
-    <span>🚕 Vervoer (Eerstvolgende)</span>
+    <a class="back-btn" href="../telefoon.html">◀ Terug</a>
+    <span>🚕 Vervoer</span>
     <span id="fbState" style="font-size:13px;">Laden...</span>
   </div>
 
@@ -183,17 +193,17 @@
       <span class="btn-sub" id="startSub">Nog niet gestart</span>
     </button>
 
-    <!-- GROTE BLAUWE KNOP: TUSSENSTOP -->
+    <!-- GROTE BLAUWE KNOP: TUSSENSTOP (GPS ADRES + HUIDIGE TIJD) -->
     <button type="button" class="big-btn blue" id="btnTussenstop">
-      <span>📍 TUSSENSTOP</span>
-      <span class="btn-sub" id="tussenSub">Tik om tijd &amp; adres in te vullen</span>
+      <span>📍 TUSSENSTOP (GPS)</span>
+      <span class="btn-sub" id="tussenSub">Tik voor huidige tijd &amp; GPS-adres</span>
     </button>
 
     <!-- TUSSENSTOP VELDEN -->
-    <div class="card" id="tussenCard">
+    <div class="card">
       <div class="field">
-        <label for="stopAdresInput">Tussenstop adres (zelflerend)</label>
-        <input type="text" id="stopAdresInput" list="dlAdressen" placeholder="Bijv. ziekenhuis, apotheek...">
+        <label for="stopAdresInput">Tussenstop adres (GPS / zelflerend)</label>
+        <input type="text" id="stopAdresInput" list="dlAdressen" placeholder="Wordt gevuld door GPS of typ zelf...">
       </div>
       <div class="field">
         <label for="tussenstopTijd">Tussenstop tijd</label>
@@ -273,6 +283,7 @@
     let trips = [];
     let plannedRaw = [];
     let activeTripId = null;
+    let activePlanningId = null;
     let activeVan = "";
     let activeNaar = "";
 
@@ -413,7 +424,7 @@
       els.punctText.textContent = status;
 
       els.startSub.textContent = els.startDt.value ? `Gestart: ${els.startDt.value.replace("T", " ")}` : "Nog niet gestart";
-      els.tussenSub.textContent = els.tussenstopTijd.value ? `Tussenstop: ${els.tussenstopTijd.value}` : "Tik om tijd & adres in te vullen";
+      els.tussenSub.textContent = els.tussenstopTijd.value ? `Tussenstop: ${els.tussenstopTijd.value}` : "Tik voor huidige tijd & GPS-adres";
 
       const bLow = els.bedrijfInput.value.trim().toLowerCase();
       const cLow = els.chauffeurInput.value.trim().toLowerCase();
@@ -428,11 +439,18 @@
       el.addEventListener("change", evaluate);
     });
 
+    function isPlannedDoneOrOpen(evId, isoLocal) {
+      return trips.some(t =>
+        (t.planningId && t.planningId === evId && t.afspraak === isoLocal) ||
+        (!t.planningId && t.afspraak === isoLocal)
+      );
+    }
+
     function loadFirstUpcoming() {
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      // 1. Eerst checken op een openstaande rit (zonder Stop)
+      // 1. Eerst een openstaande rit (zonder Stop)
       const openTrips = trips
         .filter(t => !(t.stop || "").trim())
         .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
@@ -440,6 +458,7 @@
       if (openTrips.length) {
         const t = openTrips[0];
         activeTripId = t.id;
+        activePlanningId = t.planningId || null;
         activeVan = t.van || "";
         activeNaar = t.naar || "";
         els.nextAfspraakText.textContent = (t.afspraak || "-").replace("T", " ");
@@ -455,25 +474,33 @@
         return;
       }
 
-      // 2. Anders eerstvolgende uit planning
+      // 2. Anders eerstvolgende geplande rit die nog niet in ritten/archief staat
       let planned = [];
       plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
-      planned = planned.filter(x => x.dt >= startOfToday).sort((a, b) => a.dt - b.dt);
+      planned = planned
+        .filter(x => x.dt >= startOfToday && !isPlannedDoneOrOpen(x.id, toLocalInput(x.dt)))
+        .sort((a, b) => a.dt - b.dt);
 
       if (planned.length) {
         const ev = planned[0];
         const iso = toLocalInput(ev.dt);
         activeTripId = null;
+        activePlanningId = ev.id;
         activeVan = ev.van || "";
         activeNaar = ev.naar || "";
         els.nextAfspraakText.textContent = iso.replace("T", " ");
         els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
         els.afspraakDt.value = iso;
+        els.startDt.value = "";
+        els.stopDt.value = "";
+        els.stopAdresInput.value = "";
+        els.tussenstopTijd.value = "";
         evaluate();
         return;
       }
 
       activeTripId = null;
+      activePlanningId = null;
       els.nextAfspraakText.textContent = "Geen geplande rit";
       els.nextRouteText.textContent = "Voeg een rit toe op de tablet";
       evaluate();
@@ -485,11 +512,42 @@
       els.msgBar.textContent = "Starttijd ingevuld.";
     };
 
+    // Blauwe knop: huidige tijd + GPS-adres ophalen
     document.getElementById("btnTussenstop").onclick = () => {
       els.tussenstopTijd.value = toTimeInput();
       evaluate();
-      els.stopAdresInput.focus();
-      els.msgBar.textContent = "Tussenstoptijd ingevuld — kies of typ adres.";
+      els.msgBar.textContent = "Tussenstoptijd ingevuld — GPS-adres ophalen...";
+
+      if (!navigator.geolocation) {
+        els.msgBar.textContent = "Geen GPS beschikbaar op dit toestel. Typ adres handmatig.";
+        els.stopAdresInput.focus();
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const data = await resp.json();
+            const addr = data.address || {};
+            const straat = [addr.road || "", addr.house_number || ""].filter(Boolean).join(" ").trim();
+            const plaats = addr.city || addr.town || addr.village || addr.municipality || "";
+            const mooiAdres = [straat, plaats].filter(Boolean).join(", ") || (data.display_name ? data.display_name.split(",").slice(0, 2).join(", ") : `${lat.toFixed(5)}, ${lon.toFixed(5)}`);
+            els.stopAdresInput.value = mooiAdres;
+            els.msgBar.textContent = "Tussenstop GPS-adres & tijd ingevuld!";
+          } catch {
+            els.stopAdresInput.value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+            els.msgBar.textContent = "GPS-coördinaten & tijd ingevuld.";
+          }
+        },
+        (err) => {
+          els.msgBar.textContent = "GPS niet gelukt (" + err.message + "). Typ adres handmatig.";
+          els.stopAdresInput.focus();
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     };
 
     document.getElementById("btnStopNow").onclick = () => {
@@ -501,6 +559,7 @@
     document.getElementById("btnSave").onclick = async () => {
       const info = evaluate();
       const payload = {
+        planningId: activePlanningId || "",
         afspraak: els.afspraakDt.value,
         start: els.startDt.value,
         stop: els.stopDt.value,
