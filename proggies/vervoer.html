@@ -78,13 +78,11 @@
     @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
 
     .field { display: flex; flex-direction: column; gap: 3px; }
-    .field.span-2 { grid-column: span 2; }
-    @media (max-width: 720px) { .field.span-2 { grid-column: span 1; } }
     .field label { font-size: 13px; font-weight: bold; }
 
     input, select {
-      font-size: 15px;
-      padding: 7px 8px;
+      font-size: 14px;
+      padding: 6px 7px;
       background: #fff;
       border-top: 2px solid #808080;
       border-left: 2px solid #808080;
@@ -93,16 +91,14 @@
       font-family: inherit;
     }
 
-    .calc-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      background: #c0c0c0;
+    .inline-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+      background: #efefef;
+      border: 1px dashed #000080;
       padding: 8px;
-      border: 2px solid #808080;
-      font-size: 15px;
-      font-weight: bold;
+      margin-top: 4px;
     }
 
     .badge {
@@ -128,8 +124,8 @@
       border-left: 2px solid #fff;
       border-right: 2px solid #000;
       border-bottom: 2px solid #000;
-      padding: 7px 12px;
-      font-size: 14px;
+      padding: 6px 10px;
+      font-size: 13px;
       font-weight: bold;
       cursor: pointer;
       text-decoration: none;
@@ -204,7 +200,7 @@
         margin-bottom: 10px;
       }
       .win-box { background: #fff !important; border: 1px solid #888 !important; }
-      .trip-card { page-break-inside: avoid; background: #fff !important; }
+      .trip-card, .plan-card { page-break-inside: avoid; background: #fff !important; }
       .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
@@ -228,7 +224,7 @@
   </div>
 
   <div class="container">
-    <!-- TAB 1: RITTEN OVERZICHT (alleen overzicht: eerstvolgende geplande bovenaan, daarna ritten) -->
+    <!-- TAB 1: RITTEN OVERZICHT -->
     <div class="page active" id="page-overzicht">
       <div class="win-box">
         <div class="box-head">
@@ -295,75 +291,11 @@
       </div>
     </div>
 
-    <!-- TAB 3: ARCHIEF (alle ritten + bewerkformulier bij bewerken) -->
+    <!-- TAB 3: ARCHIEF (alle afgeronde ritten met Stop datum/tijd) -->
     <div class="page" id="page-archief">
-      <form class="win-box no-print" id="tripForm" style="display:none;">
-        <div class="box-head">
-          <span class="box-title">Rit bewerken</span>
-          <span class="badge plan">BEWERKEN</span>
-        </div>
-
-        <div class="form-grid">
-          <div class="field">
-            <label for="afspraakDt">Afspraak datum/tijd</label>
-            <input type="datetime-local" id="afspraakDt" required>
-          </div>
-          <div class="field">
-            <label for="startDt">Start datum/tijd</label>
-            <input type="datetime-local" id="startDt" required>
-          </div>
-          <div class="field">
-            <label for="stopDt">Stop datum/tijd</label>
-            <input type="datetime-local" id="stopDt">
-          </div>
-
-          <div class="field">
-            <label for="vanInput">Van</label>
-            <input type="text" id="vanInput" list="dlAdressen" required>
-          </div>
-          <div class="field">
-            <label for="naarInput">Naar</label>
-            <input type="text" id="naarInput" list="dlAdressen" required>
-          </div>
-          <div class="field">
-            <label for="bedrijfInput">Bedrijf</label>
-            <input type="text" id="bedrijfInput" list="dlBedrijven">
-          </div>
-
-          <div class="field span-2">
-            <label for="stopAdresInput">Tussenstop adres</label>
-            <input type="text" id="stopAdresInput" list="dlAdressen">
-          </div>
-          <div class="field">
-            <label for="tussenstopTijd">Tussenstop tijd</label>
-            <input type="time" id="tussenstopTijd">
-          </div>
-
-          <div class="field">
-            <label for="chauffeurInput">Chauffeur</label>
-            <input type="text" id="chauffeurInput" list="dlChauffeurs">
-          </div>
-          <div class="field span-2">
-            <label for="opmerkingInput">Opmerking</label>
-            <input type="text" id="opmerkingInput">
-          </div>
-        </div>
-
-        <div class="calc-bar">
-          <span>Rit duur: <strong id="calcDuration">-</strong></span>
-          <span id="calcPunctuality" class="badge ok">OP TIJD</span>
-          <span id="calcPrive" class="badge prive" style="display:none;">PRIVE</span>
-        </div>
-
-        <div class="btn-row">
-          <button type="submit" class="win-btn primary">💾 Wijziging opslaan</button>
-          <button type="button" class="win-btn" id="btnCancelEdit">✕ Annuleren</button>
-        </div>
-      </form>
-
       <div class="win-box">
         <div class="box-head">
-          <span class="box-title">🗄️ Archief — Alle ritten (laatste bovenaan)</span>
+          <span class="box-title">🗄️ Archief — Afgeronde ritten (laatste bovenaan)</span>
           <div class="btn-row no-print">
             <input type="text" id="archiveSearch" placeholder="Zoek op plaats, chauffeur, bedrijf..." style="width:240px;">
             <button type="button" class="win-btn primary" id="btnProPdfArchief">📄 PRO PDF</button>
@@ -409,24 +341,10 @@
     let lists = loadLocalLists();
     let trips = [];
     let plannedRaw = [];
-    let editingId = null;
     let planFilter = "upcoming";
+    let inlineEditKey = null; // bv. "plan_<id>_<iso>" of "trip_<id>"
 
     const els = {
-      tripForm: document.getElementById("tripForm"),
-      afspraakDt: document.getElementById("afspraakDt"),
-      startDt: document.getElementById("startDt"),
-      stopDt: document.getElementById("stopDt"),
-      vanInput: document.getElementById("vanInput"),
-      naarInput: document.getElementById("naarInput"),
-      bedrijfInput: document.getElementById("bedrijfInput"),
-      stopAdresInput: document.getElementById("stopAdresInput"),
-      tussenstopTijd: document.getElementById("tussenstopTijd"),
-      chauffeurInput: document.getElementById("chauffeurInput"),
-      opmerkingInput: document.getElementById("opmerkingInput"),
-      calcDuration: document.getElementById("calcDuration"),
-      calcPunctuality: document.getElementById("calcPunctuality"),
-      calcPrive: document.getElementById("calcPrive"),
       overviewList: document.getElementById("overviewList"),
       overviewCount: document.getElementById("overviewCount"),
       archiveTripList: document.getElementById("archiveTripList"),
@@ -476,6 +394,21 @@
       fill("dlBedrijven", lists.bedrijven);
     }
 
+    async function learnLists(vals) {
+      const addU = (arr, v) => {
+        const c = (v || "").trim();
+        if (c && !arr.some(x => x.toLowerCase() === c.toLowerCase())) arr.push(c);
+      };
+      addU(lists.adressen, vals.van);
+      addU(lists.adressen, vals.naar);
+      addU(lists.adressen, vals.stopAdres);
+      addU(lists.chauffeurs, vals.chauffeur);
+      addU(lists.bedrijven, vals.bedrijf);
+      localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
+      fillDatalists();
+      try { await set(ref(db, "proggies/vervoer/lijsten"), lists); } catch {}
+    }
+
     function switchMode(mode) {
       document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
       document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + mode));
@@ -513,79 +446,15 @@
       return { status, badgeClass, durationText, isPrive };
     }
 
-    function updateCalcPreview() {
-      const info = evaluateTrip(
-        els.afspraakDt.value, els.startDt.value, els.stopDt.value,
-        els.bedrijfInput.value, els.chauffeurInput.value
-      );
-      els.calcDuration.textContent = info.durationText;
-      els.calcPunctuality.textContent = info.status;
-      els.calcPunctuality.className = `badge ${info.badgeClass}`;
-      els.calcPrive.style.display = info.isPrive ? "inline-block" : "none";
-    }
-
-    [els.afspraakDt, els.startDt, els.stopDt, els.bedrijfInput, els.chauffeurInput].forEach(el => {
-      el.addEventListener("input", updateCalcPreview);
-      el.addEventListener("change", updateCalcPreview);
-    });
-
     function triggerProPdf(metaText) {
       document.getElementById("printMeta").textContent = metaText;
       window.print();
     }
 
     document.getElementById("btnProPdfArchief").onclick = () => {
-      triggerProPdf(`Archief (${trips.length} ritten totaal)  |  ${new Date().toLocaleString("nl-NL")}`);
+      const doneCount = trips.filter(t => (t.stop || "").trim()).length;
+      triggerProPdf(`Archief (${doneCount} afgeronde ritten)  |  ${new Date().toLocaleString("nl-NL")}`);
     };
-
-    document.getElementById("btnCancelEdit").onclick = () => {
-      editingId = null;
-      els.tripForm.style.display = "none";
-    };
-
-    async function learnLists(vals) {
-      const addU = (arr, v) => {
-        const c = (v || "").trim();
-        if (c && !arr.some(x => x.toLowerCase() === c.toLowerCase())) arr.push(c);
-      };
-      addU(lists.adressen, vals.van);
-      addU(lists.adressen, vals.naar);
-      addU(lists.adressen, vals.stopAdres);
-      addU(lists.chauffeurs, vals.chauffeur);
-      addU(lists.bedrijven, vals.bedrijf);
-      localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
-      fillDatalists();
-      try { await set(ref(db, "proggies/vervoer/lijsten"), lists); } catch {}
-    }
-
-    els.tripForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!editingId) return;
-      const payload = {
-        afspraak: els.afspraakDt.value,
-        start: els.startDt.value,
-        stop: els.stopDt.value,
-        van: els.vanInput.value.trim(),
-        naar: els.naarInput.value.trim(),
-        bedrijf: els.bedrijfInput.value.trim(),
-        stopAdres: els.stopAdresInput.value.trim(),
-        tussenstopTijd: els.tussenstopTijd.value,
-        chauffeur: els.chauffeurInput.value.trim(),
-        opmerking: els.opmerkingInput.value.trim(),
-        ts: trips.find(t => t.id === editingId)?.ts || Date.now()
-      };
-      const info = evaluateTrip(payload.afspraak, payload.start, payload.stop, payload.bedrijf, payload.chauffeur);
-      payload.ritDuur = info.durationText;
-      payload.status = info.status;
-      payload.badgeClass = info.badgeClass;
-      payload.isPrive = info.isPrive;
-
-      await update(ref(db, `proggies/vervoer/ritten/${editingId}`), payload);
-      await learnLists(payload);
-      els.statusBar.textContent = `Rit bijgewerkt: ${payload.van} → ${payload.naar}`;
-      editingId = null;
-      els.tripForm.style.display = "none";
-    });
 
     document.getElementById("planForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -652,17 +521,49 @@
       return list.filter(x => x.dt >= startOfToday).sort((a, b) => a.dt - b.dt);
     }
 
-    // TAB 1: Ritten overzicht (eerstvolgende geplande bovenaan, daarna laatste ritten bovenaan)
+    function buildInlineEditor(data, onSave, onCancel) {
+      const wrap = document.createElement("div");
+      wrap.className = "inline-edit-grid no-print";
+      wrap.innerHTML = `
+        <div class="field"><label>Afspraak</label><input type="datetime-local" data-f="afspraak" value="${data.afspraak || ""}"></div>
+        <div class="field"><label>Start</label><input type="datetime-local" data-f="start" value="${data.start || ""}"></div>
+        <div class="field"><label>Stop (→ archief)</label><input type="datetime-local" data-f="stop" value="${data.stop || ""}"></div>
+        <div class="field"><label>Van</label><input type="text" list="dlAdressen" data-f="van" value="${data.van || ""}"></div>
+        <div class="field"><label>Naar</label><input type="text" list="dlAdressen" data-f="naar" value="${data.naar || ""}"></div>
+        <div class="field"><label>Bedrijf</label><input type="text" list="dlBedrijven" data-f="bedrijf" value="${data.bedrijf || ""}"></div>
+        <div class="field"><label>Chauffeur</label><input type="text" list="dlChauffeurs" data-f="chauffeur" value="${data.chauffeur || ""}"></div>
+        <div class="field"><label>Tussenstop adres</label><input type="text" list="dlAdressen" data-f="stopAdres" value="${data.stopAdres || ""}"></div>
+        <div class="field"><label>Tussenstop tijd</label><input type="time" data-f="tussenstopTijd" value="${data.tussenstopTijd || ""}"></div>
+        <div class="field"><label>Opmerking</label><input type="text" data-f="opmerking" value="${data.opmerking || ""}"></div>
+        <div class="field" style="justify-content:flex-end;">
+          <div class="btn-row">
+            <button type="button" class="win-btn primary save-inline">💾 Opslaan</button>
+            <button type="button" class="win-btn cancel-inline">✕ Annuleer</button>
+          </div>
+        </div>
+      `;
+      wrap.querySelector(".save-inline").onclick = () => {
+        const out = {};
+        wrap.querySelectorAll("[data-f]").forEach(el => { out[el.dataset.f] = el.value.trim(); });
+        onSave(out);
+      };
+      wrap.querySelector(".cancel-inline").onclick = onCancel;
+      return wrap;
+    }
+
+    // TAB 1: Ritten overzicht (gepland + open ritten zonder Stop datum/tijd)
     function renderOverview() {
       const upcoming = getUpcomingExpanded();
+      const openTrips = trips.filter(t => !(t.stop || "").trim());
+
       const items = [
-        ...upcoming.map((ev, idx) => ({ kind: "plan", isFirst: idx === 0, ev })),
-        ...trips.map((t, idx) => ({ kind: "trip", isFirst: upcoming.length === 0 && idx === 0, t }))
+        ...upcoming.map((ev, idx) => ({ kind: "plan", isFirst: idx === 0, ev, key: `plan_${ev.id}_${toLocalInputValue(ev.dt)}` })),
+        ...openTrips.map((t, idx) => ({ kind: "trip", isFirst: upcoming.length === 0 && idx === 0, t, key: `trip_${t.id}` }))
       ];
 
-      els.overviewCount.textContent = `${items.length} items`;
+      els.overviewCount.textContent = `${items.length} open/gepland`;
       if (!items.length) {
-        els.overviewList.innerHTML = `<div style="padding:8px;color:#555;">Geen geplande of geregistreerde ritten.</div>`;
+        els.overviewList.innerHTML = `<div style="padding:8px;color:#555;">Geen geplande of openstaande ritten.</div>`;
         return;
       }
 
@@ -670,7 +571,8 @@
       items.forEach(entry => {
         if (entry.kind === "plan") {
           const ev = entry.ev;
-          const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ev.van)}&destination=${encodeURIComponent(ev.naar)}`;
+          const isoLocal = toLocalInputValue(ev.dt);
+          const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ev.van || "")}&destination=${encodeURIComponent(ev.naar || "")}`;
           const card = document.createElement("div");
           card.className = "plan-card" + (entry.isFirst ? " first" : "");
           card.innerHTML = `
@@ -679,12 +581,39 @@
                 ${entry.isFirst ? `<span class="badge next">EERSTVOLGENDE</span>` : `<span class="badge plan">GEPLAND</span>`}
                 ${ev.van} → ${ev.naar}
               </div>
-              <a class="win-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Kaart</a>
+              <div class="btn-row no-print">
+                <a class="win-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Kaart</a>
+                <button type="button" class="win-btn edit-btn">✏️ Bewerk</button>
+                <button type="button" class="win-btn danger del-btn">🗑️ Delete</button>
+                <button type="button" class="win-btn pdf-btn">📄 PRO PDF</button>
+              </div>
             </div>
             <div class="line-2">
-              <span>Datum/tijd: <strong>${toLocalInputValue(ev.dt).replace("T", " ")}</strong> | Herhaling: ${ev.herhaling || "Geen"}${ev.eindDatum ? ` t/m ${ev.eindDatum}` : ""}</span>
+              <span>Datum/tijd: <strong>${isoLocal.replace("T", " ")}</strong> | Herhaling: ${ev.herhaling || "Geen"}${ev.eindDatum ? ` t/m ${ev.eindDatum}` : ""}</span>
             </div>
           `;
+          card.querySelector(".edit-btn").onclick = () => {
+            inlineEditKey = inlineEditKey === entry.key ? null : entry.key;
+            renderOverview();
+          };
+          card.querySelector(".del-btn").onclick = () => remove(ref(db, `proggies/planning/afspraken/${ev.id}`));
+          card.querySelector(".pdf-btn").onclick = () => triggerProPdf(`Gepland: ${ev.van} → ${ev.naar} | ${isoLocal.replace("T", " ")}`);
+
+          if (inlineEditKey === entry.key) {
+            card.appendChild(buildInlineEditor(
+              { afspraak: isoLocal, start: toLocalInputValue(), stop: "", van: ev.van, naar: ev.naar },
+              async (vals) => {
+                const info = evaluateTrip(vals.afspraak, vals.start, vals.stop, vals.bedrijf, vals.chauffeur);
+                await set(push(ref(db, "proggies/vervoer/ritten")), {
+                  ...vals, ritDuur: info.durationText, status: info.status, badgeClass: info.badgeClass, isPrive: info.isPrive, ts: Date.now()
+                });
+                await learnLists(vals);
+                inlineEditKey = null;
+                els.statusBar.textContent = vals.stop ? `Opgeslagen & verplaatst naar Archief: ${vals.van} → ${vals.naar}` : `Rit opgeslagen: ${vals.van} → ${vals.naar}`;
+              },
+              () => { inlineEditKey = null; renderOverview(); }
+            ));
+          }
           els.overviewList.appendChild(card);
         } else {
           const t = entry.t;
@@ -699,18 +628,45 @@
                 <span class="badge ${info.badgeClass}">${info.status}</span>
                 ${info.isPrive ? `<span class="badge prive">PRIVE</span>` : ""}
               </div>
-              <a class="win-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Kaart</a>
+              <div class="btn-row no-print">
+                <a class="win-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Kaart</a>
+                <button type="button" class="win-btn edit-btn">✏️ Bewerk</button>
+                <button type="button" class="win-btn danger del-btn">🗑️ Delete</button>
+                <button type="button" class="win-btn pdf-btn">📄 PRO PDF</button>
+              </div>
             </div>
             <div class="line-2">
-              <span>Afspraak: ${(t.afspraak || "-").replace("T", " ")} | Duur: ${info.durationText} | Chauffeur: ${t.chauffeur || "-"} | Bedrijf: ${t.bedrijf || "-"}</span>
+              <span>Afspraak: ${(t.afspraak || "-").replace("T", " ")} | Start: ${(t.start || "-").replace("T", " ")} | Chauffeur: ${t.chauffeur || "-"} | Bedrijf: ${t.bedrijf || "-"}</span>
             </div>
           `;
+          card.querySelector(".edit-btn").onclick = () => {
+            inlineEditKey = inlineEditKey === entry.key ? null : entry.key;
+            renderOverview();
+          };
+          card.querySelector(".del-btn").onclick = () => remove(ref(db, `proggies/vervoer/ritten/${t.id}`));
+          card.querySelector(".pdf-btn").onclick = () => triggerProPdf(`Rit: ${t.van} → ${t.naar} | Status: ${info.status}`);
+
+          if (inlineEditKey === entry.key) {
+            card.appendChild(buildInlineEditor(
+              t,
+              async (vals) => {
+                const nInfo = evaluateTrip(vals.afspraak, vals.start, vals.stop, vals.bedrijf, vals.chauffeur);
+                await update(ref(db, `proggies/vervoer/ritten/${t.id}`), {
+                  ...vals, ritDuur: nInfo.durationText, status: nInfo.status, badgeClass: nInfo.badgeClass, isPrive: nInfo.isPrive, ts: t.ts || Date.now()
+                });
+                await learnLists(vals);
+                inlineEditKey = null;
+                els.statusBar.textContent = vals.stop ? `Afgerond & naar Archief verplaatst: ${vals.van} → ${vals.naar}` : `Rit bijgewerkt: ${vals.van} → ${vals.naar}`;
+              },
+              () => { inlineEditKey = null; renderOverview(); }
+            ));
+          }
           els.overviewList.appendChild(card);
         }
       });
     }
 
-    // TAB 2: Planning beheren (eerstvolgende bovenaan)
+    // TAB 2: Planning beheren (alleen planning, eerstvolgende bovenaan)
     function renderPlanManage() {
       const now = new Date();
       const todayStr = toDateStr(now);
@@ -746,21 +702,23 @@
       });
     }
 
-    // TAB 3: Archief (laatste bovenaan)
+    // TAB 3: Archief (alleen ritten met ingevulde Stop datum/tijd)
     function renderArchive() {
+      const doneTrips = trips.filter(t => (t.stop || "").trim());
       const q = (els.archiveSearch.value || "").trim().toLowerCase();
-      const items = !q ? trips : trips.filter(t =>
+      const items = !q ? doneTrips : doneTrips.filter(t =>
         [t.van, t.naar, t.chauffeur, t.bedrijf, t.stopAdres, t.opmerking]
           .some(v => (v || "").toLowerCase().includes(q))
       );
 
       if (!items.length) {
-        els.archiveTripList.innerHTML = `<div style="padding:8px;color:#555;">Geen ritten gevonden.</div>`;
+        els.archiveTripList.innerHTML = `<div style="padding:8px;color:#555;">Nog geen afgeronde ritten in het archief.</div>`;
         return;
       }
 
       els.archiveTripList.innerHTML = "";
       items.forEach((t, idx) => {
+        const key = `arch_${t.id}`;
         const info = evaluateTrip(t.afspraak, t.start, t.stop, t.bedrijf, t.chauffeur);
         const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(t.van || "")}&destination=${encodeURIComponent(t.naar || "")}`;
         const card = document.createElement("div");
@@ -774,10 +732,10 @@
               <span>| Duur: ${info.durationText}</span>
             </div>
             <div class="btn-row no-print">
+              <a class="win-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Kaart</a>
               <button type="button" class="win-btn edit-btn">✏️ Bewerk</button>
               <button type="button" class="win-btn danger del-btn">🗑️ Delete</button>
-              <a class="win-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Kaart</a>
-              <button type="button" class="win-btn pdf-row-btn">📄 PRO PDF</button>
+              <button type="button" class="win-btn pdf-btn">📄 PRO PDF</button>
             </div>
           </div>
           <div class="line-2">
@@ -793,25 +751,27 @@
           </div>
         `;
         card.querySelector(".edit-btn").onclick = () => {
-          editingId = t.id;
-          els.tripForm.style.display = "flex";
-          els.afspraakDt.value = t.afspraak || "";
-          els.startDt.value = t.start || "";
-          els.stopDt.value = t.stop || "";
-          els.vanInput.value = t.van || "";
-          els.naarInput.value = t.naar || "";
-          els.stopAdresInput.value = t.stopAdres || "";
-          els.tussenstopTijd.value = t.tussenstopTijd || "";
-          els.chauffeurInput.value = t.chauffeur || "";
-          els.bedrijfInput.value = t.bedrijf || "";
-          els.opmerkingInput.value = t.opmerking || "";
-          updateCalcPreview();
-          els.tripForm.scrollIntoView({ behavior: "smooth" });
+          inlineEditKey = inlineEditKey === key ? null : key;
+          renderArchive();
         };
         card.querySelector(".del-btn").onclick = () => remove(ref(db, `proggies/vervoer/ritten/${t.id}`));
-        card.querySelector(".pdf-row-btn").onclick = () => {
-          triggerProPdf(`Rit: ${t.van} → ${t.naar} | Afspraak: ${(t.afspraak || "").replace("T", " ")} | Status: ${info.status}`);
-        };
+        card.querySelector(".pdf-btn").onclick = () => triggerProPdf(`Rit: ${t.van} → ${t.naar} | Afspraak: ${(t.afspraak || "").replace("T", " ")} | Status: ${info.status}`);
+
+        if (inlineEditKey === key) {
+          card.appendChild(buildInlineEditor(
+            t,
+            async (vals) => {
+              const nInfo = evaluateTrip(vals.afspraak, vals.start, vals.stop, vals.bedrijf, vals.chauffeur);
+              await update(ref(db, `proggies/vervoer/ritten/${t.id}`), {
+                ...vals, ritDuur: nInfo.durationText, status: nInfo.status, badgeClass: nInfo.badgeClass, isPrive: nInfo.isPrive, ts: t.ts || Date.now()
+              });
+              await learnLists(vals);
+              inlineEditKey = null;
+              els.statusBar.textContent = vals.stop ? `Archief bijgewerkt: ${vals.van} → ${vals.naar}` : `Stop leeggemaakt, terug in Ritten overzicht`;
+            },
+            () => { inlineEditKey = null; renderArchive(); }
+          ));
+        }
         els.archiveTripList.appendChild(card);
       });
     }
