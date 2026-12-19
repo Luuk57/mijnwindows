@@ -16,7 +16,6 @@
       font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
     }
 
-    /* Bureaublad */
     #desktop {
       position: relative;
       width: 100%;
@@ -59,13 +58,12 @@
       word-wrap: break-word;
     }
 
-    /* Windows 95/98 Vensters */
     .os-window {
       position: absolute;
       top: 40px;
       left: 60px;
-      width: 780px;
-      height: 540px;
+      width: 820px;
+      height: 560px;
       min-width: 300px;
       min-height: 220px;
       max-width: 100%;
@@ -106,10 +104,7 @@
       gap: 8px;
     }
 
-    .win-controls {
-      display: flex;
-      gap: 4px;
-    }
+    .win-controls { display: flex; gap: 4px; }
 
     .win-btn {
       width: 32px;
@@ -128,13 +123,6 @@
       justify-content: center;
     }
 
-    .win-btn:active {
-      border-top: 2px solid #000000;
-      border-left: 2px solid #000000;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-    }
-
     .win-body {
       flex: 1;
       background: #ffffff;
@@ -146,13 +134,8 @@
       overflow: hidden;
     }
 
-    .win-body iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
+    .win-body iframe { width: 100%; height: 100%; border: none; }
 
-    /* Onderste Taakbalk */
     #taskbar {
       position: fixed;
       bottom: 0;
@@ -202,11 +185,7 @@
       background: #dfdfdf;
     }
 
-    #taskbar-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    #taskbar-right { display: flex; align-items: center; gap: 6px; }
 
     .tb-btn {
       height: 40px;
@@ -224,13 +203,6 @@
       gap: 6px;
     }
 
-    .tb-btn:active {
-      border-top: 2px solid #000000;
-      border-left: 2px solid #000000;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-    }
-
     #clock {
       height: 40px;
       padding: 0 12px;
@@ -245,7 +217,6 @@
       background: #c0c0c0;
     }
 
-    /* Start Menu (rechts boven de Start-knop) */
     #start-menu {
       position: fixed;
       bottom: 52px;
@@ -261,9 +232,7 @@
       z-index: 2000;
     }
 
-    #start-menu.open {
-      display: flex;
-    }
+    #start-menu.open { display: flex; }
 
     .start-sidebar {
       width: 36px;
@@ -275,17 +244,9 @@
       font-size: 20px;
       padding: 12px 4px;
       letter-spacing: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
     }
 
-    .start-items {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 4px;
-    }
+    .start-items { flex: 1; display: flex; flex-direction: column; padding: 4px; }
 
     .start-item {
       padding: 12px 14px;
@@ -298,10 +259,7 @@
       text-decoration: none;
     }
 
-    .start-item:hover, .start-item:active {
-      background: #000080;
-      color: #ffffff;
-    }
+    .start-item:hover { background: #000080; color: #ffffff; }
 
     .start-sep {
       height: 2px;
@@ -313,15 +271,14 @@
 </head>
 <body>
 
-  <!-- Bureaublad met iconen -->
   <div id="desktop"></div>
 
-  <!-- Start Menu -->
   <div id="start-menu">
     <div class="start-sidebar">Windows 98</div>
     <div class="start-items">
       <div class="start-item" onclick="openApp('kladblok')">📝 Kladblok</div>
       <div class="start-item" onclick="openApp('vocht')">💧 Vocht POS</div>
+      <div class="start-item" onclick="openApp('vochtlijst')">📋 Vochtlijst</div>
       <div class="start-sep"></div>
       <div class="start-item" onclick="toggleFullscreen()">⛶ Volledig beeld</div>
       <div class="start-item" onclick="location.reload()">🔄 Vernieuwen</div>
@@ -330,17 +287,13 @@
     </div>
   </div>
 
-  <!-- Onderste Taakbalk -->
   <div id="taskbar">
     <div id="taskbar-tasks"></div>
-
     <div id="taskbar-right">
       <button class="tb-btn" onclick="location.reload()" title="Vernieuwen">🔄 Refresh</button>
       <button class="tb-btn" onclick="toggleFullscreen()" title="Volledig beeld">⛶ Volledig</button>
       <div id="clock">00:00</div>
-      <button class="tb-btn" id="start-btn" onclick="toggleStartMenu()">
-        🪟 <span>Start</span>
-      </button>
+      <button class="tb-btn" id="start-btn" onclick="toggleStartMenu()">🪟 <span>Start</span></button>
     </div>
   </div>
 
@@ -361,7 +314,6 @@
     const app = initializeApp(firebaseConfig);
     window.winDB = getDatabase(app);
 
-    // Lijst met Proggies
     const PROGGIES = [
       {
         id: "kladblok",
@@ -374,6 +326,12 @@
         name: "Vocht POS",
         url: "proggies/vocht.html",
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M24 4 C24 4 8 22 8 32 C8 40 15 44 24 44 C33 44 40 40 40 32 C40 22 24 4 24 4 Z' fill='%231084d0' stroke='%23000' stroke-width='3'/></svg>"
+      },
+      {
+        id: "vochtlijst",
+        name: "Vochtlijst",
+        url: "proggies/vochtlijst.html",
+        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><line x1='13' y1='23' x2='35' y2='23' stroke='%231084d0' stroke-width='3'/><line x1='13' y1='30' x2='35' y2='30' stroke='%23000' stroke-width='2'/><line x1='13' y1='36' x2='29' y2='36' stroke='%23000' stroke-width='2'/></svg>"
       }
     ];
 
@@ -382,7 +340,6 @@
     let zIndexCounter = 20;
     const openWindows = {};
 
-    // Iconen op bureaublad plaatsen
     PROGGIES.forEach(p => {
       const el = document.createElement("div");
       el.className = "desktop-icon";
@@ -391,7 +348,6 @@
       desktop.appendChild(el);
     });
 
-    // Venster openen
     window.openApp = function(id) {
       document.getElementById("start-menu").classList.remove("open");
       const prog = PROGGIES.find(p => p.id === id);
@@ -428,7 +384,6 @@
       win.addEventListener("mousedown", () => focusWindow(id));
       desktop.appendChild(win);
 
-      // Taakbalk knop toevoegen
       const tab = document.createElement("div");
       tab.className = "task-tab active";
       tab.id = "tab-" + id;
@@ -461,7 +416,6 @@
       }
     }
 
-    // Vensters verslepen (muis + touch)
     let dragData = null;
     window.startDrag = function(e, id) {
       if (e.target.closest(".win-btn")) return;
@@ -470,11 +424,7 @@
       focusWindow(id);
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      dragData = {
-        win,
-        offsetX: clientX - win.offsetLeft,
-        offsetY: clientY - win.offsetTop
-      };
+      dragData = { win, offsetX: clientX - win.offsetLeft, offsetY: clientY - win.offsetTop };
     };
 
     const onMove = (e) => {
@@ -490,7 +440,6 @@
     document.addEventListener("mouseup", onEnd);
     document.addEventListener("touchend", onEnd);
 
-    // Start menu toggle
     window.toggleStartMenu = function() {
       document.getElementById("start-menu").classList.toggle("open");
     };
@@ -501,7 +450,6 @@
       }
     });
 
-    // Volledig beeld
     window.toggleFullscreen = function() {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -510,7 +458,6 @@
       }
     };
 
-    // Klok
     function updateClock() {
       const now = new Date();
       document.getElementById("clock").textContent =
