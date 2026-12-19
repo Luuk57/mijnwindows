@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vochtlijst &amp; PRO PDF</title>
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #c0c0c0;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+      color: #000;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      background: #c0c0c0;
+      border-bottom: 3px solid #808080;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .toolbar label {
+      font-size: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .toolbar input[type="date"] {
+      font-size: 15px;
+      font-weight: bold;
+      padding: 4px 6px;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      background: #fff;
+    }
+
+    .win-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #000000;
+      border-bottom: 2px solid #000000;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .win-btn:active {
+      border-top: 2px solid #000000;
+      border-left: 2px solid #000000;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+
+    .win-btn.pdf-btn {
+      background: #000080;
+      color: #ffffff;
+      margin-left: auto;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 8px;
+    }
+
+    .sum-card {
+      background: #dfdfdf;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #808080;
+      border-bottom: 2px solid #808080;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .sum-label { font-size: 12px; font-weight: bold; color: #333; }
+    .sum-val { font-size: 22px; font-weight: bold; margin-top: 2px; }
+
+    .table-wrap {
+      padding: 0 8px 12px 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 2px solid #808080;
+      font-size: 15px;
+    }
+
+    th {
+      background: #000080;
+      color: #ffffff;
+      padding: 8px;
+      text-align: left;
+      position: sticky;
+      top: 56px;
+    }
+
+    td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #c0c0c0;
+    }
+
+    tr:first-child td {
+      background: #e6f0ff;
+      font-weight: bold;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .badge.ok { background: #1e9e35; }
+    .badge.warn { background: #e67e00; }
+    .badge.over { background: #cc0000; }
+
+    .status-bar {
+      padding: 6px 10px;
+      font-size: 13px;
+      background: #c0c0c0;
+      border-top: 2px solid #808080;
+    }
+
+    /* PRO PDF / Print weergave */
+    #printHeader {
+      display: none;
+    }
+
+    @media print {
+      body, html {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .toolbar, .status-bar, .no-print {
+        display: none !important;
+      }
+      #printHeader {
+        display: block !important;
+        padding: 0 0 12px 0;
+        border-bottom: 3px solid #000080;
+        margin-bottom: 14px;
+      }
+      #printHeader h1 {
+        margin: 0 0 4px 0;
+        font-size: 22px;
+        color: #000080;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+        padding: 0 0 12px 0;
+      }
+      .sum-card {
+        background: #f4f6fa !important;
+        border: 1px solid #888 !important;
+      }
+      table {
+        font-size: 12px;
+      }
+      th {
+        position: static;
+        background: #000080 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      tr:first-child td {
+        background: #ffffff !important;
+        font-weight: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <label>Van: <input type="date" id="dateFrom"></label>
+    <label>Tot: <input type="date" id="dateTo"></label>
+    <button class="win-btn" id="btnToday">Vandaag</button>
+    <button class="win-btn" id="btn7d">7 dagen</button>
+    <button class="win-btn" id="btn30d">30 dagen</button>
+    <button class="win-btn pdf-btn" id="btnPdf">📄 Maak PRO PDF</button>
+  </div>
+
+  <div id="printHeader">
+    <h1>L. Wagt Systems — Vochtlijst Rapport (PRO PDF)</h1>
+    <div id="printMeta" style="font-size:13px;color:#333;"></div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-label">TOTAAL PERIODE</div>
+      <div class="sum-val" id="sumTotal">0 ml</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">GEMIDDELD / DAG</div>
+      <div class="sum-val" id="sumAvg">0 ml</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">AANTAL INNAMES</div>
+      <div class="sum-val" id="sumCount">0</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">DAGEN &ge; 1000 ML</div>
+      <div class="sum-val" id="sumOverDays">0</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Datum</th>
+          <th>Tijd</th>
+          <th>Drank</th>
+          <th>Hoeveelheid</th>
+          <th>Dag totaal</th>
+          <th>Status (1000 ml)</th>
+        </tr>
+      </thead>
+      <tbody id="listBody">
+        <tr><td colspan="6">Laden uit Firebase...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="status-bar" id="statusBar">Verbinden met Firebase...</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+      authDomain: "mijnwindows.firebaseapp.com",
+      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mijnwindows",
+      storageBucket: "mijnwindows.firebasestorage.app",
+      messagingSenderId: "252947278224",
+      appId: "1:252947278224:web:94931928686134337bab15"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const LIMIT_DAY = 1000;
+    let allLogs = {};
+
+    const fromEl = document.getElementById("dateFrom");
+    const toEl = document.getElementById("dateTo");
+
+    function isoOffset(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().split("T")[0];
+    }
+
+    function setRange(daysBack) {
+      toEl.value = isoOffset(0);
+      fromEl.value = isoOffset(daysBack);
+      render();
+    }
+
+    setRange(6); // Standaard laatste 7 dagen
+
+    document.getElementById("btnToday").onclick = () => setRange(0);
+    document.getElementById("btn7d").onclick = () => setRange(6);
+    document.getElementById("btn30d").onclick = () => setRange(29);
+    fromEl.addEventListener("change", render);
+    toEl.addEventListener("change", render);
+
+    document.getElementById("btnPdf").onclick = () => {
+      const now = new Date().toLocaleString("nl-NL");
+      document.getElementById("printMeta").textContent =
+        `Periode: ${fromEl.value} t/m ${toEl.value}  |  Daglimiet: ${LIMIT_DAY} ml  |  Gegenereerd: ${now}`;
+      window.print();
+    };
+
+    onValue(ref(db, "proggies/vocht/logs"), (snap) => {
+      allLogs = snap.val() || {};
+      document.getElementById("statusBar").textContent = "Firebase verbonden (live gesynchroniseerd)";
+      render();
+    });
+
+    function render() {
+      const fromKey = fromEl.value;
+      const toKey = toEl.value;
+
+      // Dagtotalen over alle dagen berekenen
+      const dayTotals = {};
+      Object.entries(allLogs).forEach(([dateKey, entriesObj]) => {
+        const sum = Object.values(entriesObj || {}).reduce((acc, item) => acc + (Number(item.ml) || 0), 0);
+        dayTotals[dateKey] = sum;
+      });
+
+      // Entries binnen gekozen periode verzamelen
+      const rows = [];
+      Object.entries(allLogs).forEach(([dateKey, entriesObj]) => {
+        if (fromKey && dateKey < fromKey) return;
+        if (toKey && dateKey > toKey) return;
+
+        Object.entries(entriesObj || {}).forEach(([id, item]) => {
+          rows.push({
+            id,
+            dateKey,
+            tijd: item.tijd || "00:00",
+            drank: item.drank || "Onbekend",
+            ml: Number(item.ml) || 0,
+            ts: Number(item.ts) || 0
+          });
+        });
+      });
+
+      // Laatste invoer bovenaan
+      rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+      const totalMl = rows.reduce((acc, r) => acc + r.ml, 0);
+      const uniqueDaysInPeriod = [...new Set(rows.map(r => r.dateKey))];
+      const avgMl = uniqueDaysInPeriod.length ? Math.round(totalMl / uniqueDaysInPeriod.length) : 0;
+      const overDays = uniqueDaysInPeriod.filter(d => (dayTotals[d] || 0) >= LIMIT_DAY).length;
+
+      document.getElementById("sumTotal").textContent = totalMl + " ml";
+      document.getElementById("sumAvg").textContent = avgMl + " ml";
+      document.getElementById("sumCount").textContent = String(rows.length);
+      document.getElementById("sumOverDays").textContent = String(overDays);
+
+      const tbody = document.getElementById("listBody");
+      tbody.innerHTML = "";
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6">Geen vochtinnames gevonden in deze periode.</td></tr>`;
+        return;
+      }
+
+      rows.forEach(r => {
+        const daySum = dayTotals[r.dateKey] || 0;
+        let badgeClass = "ok";
+        let badgeText = "OK";
+        if (daySum >= LIMIT_DAY) {
+          badgeClass = "over";
+          badgeText = "LIMIET";
+        } else if (daySum >= LIMIT_DAY * 0.8) {
+          badgeClass = "warn";
+          badgeText = "BIJNA";
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.dateKey}</td>
+          <td>${r.tijd}</td>
+          <td>${r.drank}</td>
+          <td><strong>${r.ml} ml</strong></td>
+          <td>${daySum} ml</td>
+          <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
