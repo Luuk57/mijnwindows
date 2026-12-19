@@ -32,6 +32,7 @@
 
     .mode-bar {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       padding: 8px 10px 0 10px;
     }
@@ -215,8 +216,9 @@
   </div>
 
   <div class="mode-bar no-print">
-    <button type="button" class="win-btn active" data-mode="ritten">🚕 Ritten &amp; Gepland</button>
-    <button type="button" class="win-btn" data-mode="planning">📅 Planning beheren</button>
+    <button type="button" class="win-btn active" data-mode="overzicht">📊 Overzicht</button>
+    <button type="button" class="win-btn" data-mode="planning">📅 Planning</button>
+    <button type="button" class="win-btn" data-mode="archief">🗄️ Archief</button>
   </div>
 
   <div id="printHeader">
@@ -225,8 +227,8 @@
   </div>
 
   <div class="container">
-    <!-- TAB 1: RITTEN & GEPLAND -->
-    <div class="page active" id="page-ritten">
+    <!-- TAB 1: OVERZICHT -->
+    <div class="page active" id="page-overzicht">
       <div class="win-box no-print" id="plannedBox">
         <div class="box-head">
           <span class="box-title">📅 Geplande ritten</span>
@@ -305,16 +307,16 @@
 
       <div class="win-box">
         <div class="box-head">
-          <span class="box-title">Opgeslagen ritten (laatste bovenaan)</span>
-          <button type="button" class="win-btn primary no-print" id="btnProPdf">📄 PRO PDF</button>
+          <span class="box-title">Laatste ritten (laatste bovenaan)</span>
+          <button type="button" class="win-btn primary no-print" id="btnProPdfOverzicht">📄 PRO PDF</button>
         </div>
-        <div class="trip-list" id="tripList">
+        <div class="trip-list" id="overviewTripList">
           <div style="padding:8px;color:#555;">Laden uit Firebase...</div>
         </div>
       </div>
     </div>
 
-    <!-- TAB 2: PLANNING BEHEREN -->
+    <!-- TAB 2: PLANNING -->
     <div class="page" id="page-planning">
       <form class="win-box" id="planForm">
         <div class="box-title">Nieuwe planning / herhaling toevoegen</div>
@@ -357,7 +359,7 @@
 
       <div class="win-box">
         <div class="box-head">
-          <span class="box-title">Alle geplande reeksen</span>
+          <span class="box-title">Geplande reeksen</span>
           <div class="btn-row">
             <button type="button" class="win-btn active" data-filter="upcoming">Komend</button>
             <button type="button" class="win-btn" data-filter="today">Vandaag</button>
@@ -365,6 +367,22 @@
           </div>
         </div>
         <div class="plan-list" id="planManageList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ARCHIEF -->
+    <div class="page" id="page-archief">
+      <div class="win-box">
+        <div class="box-head">
+          <span class="box-title">🗄️ Archief — Alle ritten</span>
+          <div class="btn-row no-print">
+            <input type="text" id="archiveSearch" placeholder="Zoek op plaats, chauffeur, bedrijf..." style="width:240px;">
+            <button type="button" class="win-btn primary" id="btnProPdfArchief">📄 PRO PDF</button>
+          </div>
+        </div>
+        <div class="trip-list" id="archiveTripList">
+          <div style="padding:8px;color:#555;">Laden uit Firebase...</div>
+        </div>
       </div>
     </div>
   </div>
@@ -404,6 +422,7 @@
     let plannedRaw = [];
     let editingId = null;
     let planFilter = "upcoming";
+    let activeMode = "overzicht";
 
     const els = {
       afspraakDt: document.getElementById("afspraakDt"),
@@ -419,7 +438,9 @@
       calcDuration: document.getElementById("calcDuration"),
       calcPunctuality: document.getElementById("calcPunctuality"),
       calcPrive: document.getElementById("calcPrive"),
-      tripList: document.getElementById("tripList"),
+      overviewTripList: document.getElementById("overviewTripList"),
+      archiveTripList: document.getElementById("archiveTripList"),
+      archiveSearch: document.getElementById("archiveSearch"),
       plannedList: document.getElementById("plannedList"),
       plannedCount: document.getElementById("plannedCount"),
       planManageList: document.getElementById("planManageList"),
@@ -470,13 +491,14 @@
       fill("dlBedrijven", lists.bedrijven);
     }
 
+    function switchMode(mode) {
+      activeMode = mode;
+      document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + mode));
+    }
+
     document.querySelectorAll("[data-mode]").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("page-" + btn.dataset.mode).classList.add("active");
-      };
+      btn.onclick = () => switchMode(btn.dataset.mode);
     });
 
     function evaluateTrip(afspraakStr, startStr, stopStr, bedrijfStr, chauffeurStr) {
@@ -539,10 +561,16 @@
     document.getElementById("btnNowStop").onclick = () => { els.stopDt.value = toLocalInputValue(); updateCalcPreview(); };
     document.getElementById("btnClear").onclick = resetForm;
 
-    document.getElementById("btnProPdf").onclick = () => {
-      document.getElementById("printMeta").textContent =
-        `Aantal ritten: ${trips.length}  |  Gegenereerd: ${new Date().toLocaleString("nl-NL")}`;
+    function triggerProPdf(metaText) {
+      document.getElementById("printMeta").textContent = metaText;
       window.print();
+    }
+
+    document.getElementById("btnProPdfOverzicht").onclick = () => {
+      triggerProPdf(`Overzicht (${Math.min(trips.length, 10)} laatste ritten)  |  ${new Date().toLocaleString("nl-NL")}`);
+    };
+    document.getElementById("btnProPdfArchief").onclick = () => {
+      triggerProPdf(`Archief (${trips.length} ritten totaal)  |  ${new Date().toLocaleString("nl-NL")}`);
     };
 
     async function learnLists(vals) {
@@ -596,7 +624,6 @@
       }
     });
 
-    // Planning opslaan
     document.getElementById("planForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const afspraak = document.getElementById("planAfspraakDt").value;
@@ -622,6 +649,8 @@
         renderPlanManage();
       };
     });
+
+    els.archiveSearch.addEventListener("input", renderArchive);
 
     function expandPlanning(item) {
       const start = new Date(item.afspraak);
@@ -657,7 +686,7 @@
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       let list = [];
       plannedRaw.forEach(item => { list = list.concat(expandPlanning(item)); });
-      list = list.filter(x => x.dt >= startOfToday).sort((a, b) => a.dt - b.dt).slice(0, 12);
+      list = list.filter(x => x.dt >= startOfToday).sort((a, b) => a.dt - b.dt).slice(0, 10);
 
       els.plannedCount.textContent = `${list.length} gepland`;
       if (!list.length) {
@@ -683,14 +712,13 @@
           </div>
         `;
         card.querySelector(".use-plan").onclick = () => {
-          editingId = null;
-          els.editingBadge.style.display = "none";
-          els.btnSubmit.textContent = "💾 Rit opslaan";
+          resetForm();
           els.afspraakDt.value = isoLocal;
           els.startDt.value = toLocalInputValue();
           els.vanInput.value = ev.van || "";
           els.naarInput.value = ev.naar || "";
           updateCalcPreview();
+          switchMode("overzicht");
           els.afspraakDt.scrollIntoView({ behavior: "smooth" });
         };
         els.plannedList.appendChild(card);
@@ -713,8 +741,7 @@
         return;
       }
       expanded.forEach(ev => {
-        const dStr = toDateStr(ev.dt);
-        const isToday = dStr === todayStr;
+        const isToday = toDateStr(ev.dt) === todayStr;
         const card = document.createElement("div");
         card.className = "plan-card" + (isToday ? " today" : "");
         card.innerHTML = `
@@ -731,13 +758,13 @@
       });
     }
 
-    function renderTrips() {
-      if (!trips.length) {
-        els.tripList.innerHTML = `<div style="padding:8px;color:#555;">Nog geen ritten opgeslagen.</div>`;
+    function buildTripCards(targetEl, items) {
+      if (!items.length) {
+        targetEl.innerHTML = `<div style="padding:8px;color:#555;">Geen ritten gevonden.</div>`;
         return;
       }
-      els.tripList.innerHTML = "";
-      trips.forEach(t => {
+      targetEl.innerHTML = "";
+      items.forEach(t => {
         const info = evaluateTrip(t.afspraak, t.start, t.stop, t.bedrijf, t.chauffeur);
         const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(t.van || "")}&destination=${encodeURIComponent(t.naar || "")}`;
         const card = document.createElement("div");
@@ -785,16 +812,29 @@
           els.bedrijfInput.value = t.bedrijf || "";
           els.opmerkingInput.value = t.opmerking || "";
           updateCalcPreview();
+          switchMode("overzicht");
           els.afspraakDt.scrollIntoView({ behavior: "smooth" });
         };
         card.querySelector(".del-btn").onclick = () => remove(ref(db, `proggies/vervoer/ritten/${t.id}`));
         card.querySelector(".pdf-row-btn").onclick = () => {
-          document.getElementById("printMeta").textContent =
-            `Rit: ${t.van} → ${t.naar} | Afspraak: ${(t.afspraak || "").replace("T", " ")} | Status: ${info.status}`;
-          window.print();
+          triggerProPdf(`Rit: ${t.van} → ${t.naar} | Afspraak: ${(t.afspraak || "").replace("T", " ")} | Status: ${info.status}`);
         };
-        els.tripList.appendChild(card);
+        targetEl.appendChild(card);
       });
+    }
+
+    function renderArchive() {
+      const q = (els.archiveSearch.value || "").trim().toLowerCase();
+      const filtered = !q ? trips : trips.filter(t =>
+        [t.van, t.naar, t.chauffeur, t.bedrijf, t.stopAdres, t.opmerking]
+          .some(v => (v || "").toLowerCase().includes(q))
+      );
+      buildTripCards(els.archiveTripList, filtered);
+    }
+
+    function renderTrips() {
+      buildTripCards(els.overviewTripList, trips.slice(0, 10));
+      renderArchive();
     }
 
     onValue(ref(db, "proggies/vervoer/lijsten"), (snap) => {
