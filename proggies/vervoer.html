@@ -63,11 +63,16 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-width: 1240px;
+      max-width: 1100px;
       margin: 0 auto;
     }
 
-    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .panel.active { display: flex; }
 
     .box {
@@ -79,7 +84,11 @@
       padding: 12px;
     }
 
-    .box h3 { margin: 0 0 10px 0; font-size: 16px; color: #000080; }
+    .box h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: #000080;
+    }
 
     .grid-form {
       display: grid;
@@ -88,8 +97,16 @@
       align-items: end;
     }
 
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 13px; font-weight: bold; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: bold;
+    }
 
     input, select {
       font-size: 15px;
@@ -109,7 +126,7 @@
       border-left: 2px solid #fff;
       border-right: 2px solid #000;
       border-bottom: 2px solid #000;
-      padding: 7px 12px;
+      padding: 8px 14px;
       font-size: 14px;
       font-weight: bold;
       color: #000;
@@ -130,8 +147,7 @@
     .win-btn.primary { background: #000080; color: #fff; }
     .win-btn.green { background: #1e9e35; color: #fff; }
     .win-btn.red { background: #b81d13; color: #fff; }
-    .win-btn.blue { background: #1084d0; color: #fff; }
-    .win-btn.small { padding: 5px 8px; font-size: 12px; }
+    .win-btn.small { padding: 5px 8px; font-size: 13px; }
 
     .table-wrap {
       overflow-x: auto;
@@ -146,7 +162,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 14px;
-      min-width: 860px;
+      min-width: 720px;
     }
 
     th, td {
@@ -156,14 +172,14 @@
       vertical-align: middle;
     }
 
-    th { background: #000080; color: #fff; position: sticky; top: 0; }
-    tr.prive-row { background: #fff9c4; }
-
-    .action-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
+    th {
+      background: #000080;
+      color: #fff;
+      position: sticky;
+      top: 0;
     }
+
+    tr.prive-row { background: #fff9c4; }
 
     .badge {
       display: inline-block;
@@ -188,78 +204,6 @@
       margin-bottom: 8px;
     }
 
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 1000;
-    }
-    .modal-bg.open { display: flex; }
-
-    .modal-card {
-      width: 100%;
-      max-width: 560px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: #c0c0c0;
-      border-top: 3px solid #fff;
-      border-left: 3px solid #fff;
-      border-right: 3px solid #000;
-      border-bottom: 3px solid #000;
-      box-shadow: 6px 6px 0 rgba(0,0,0,0.45);
-    }
-    .modal-head {
-      background: linear-gradient(90deg, #000080, #1084d0);
-      color: #fff;
-      padding: 8px 12px;
-      font-size: 16px;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .modal-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 480px) {
-      .row-2 { grid-template-columns: 1fr; }
-    }
-    .pdf-sheet {
-      background: #fff;
-      border: 2px solid #000;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 15px;
-    }
-    .pdf-sheet h2 {
-      margin: 0 0 6px 0;
-      color: #000080;
-      border-bottom: 2px solid #000080;
-      padding-bottom: 6px;
-      font-size: 20px;
-    }
-    .pdf-row {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid #ddd;
-      padding: 4px 0;
-      gap: 12px;
-    }
-
     #toast {
       position: fixed;
       left: 50%;
@@ -281,23 +225,10 @@
     #toast.err { background: #7a0000; border-color: #ff4d4d; }
 
     @media print {
-      body * { visibility: hidden; }
-      #pdfModal.open, #pdfModal.open .pdf-sheet, #pdfModal.open .pdf-sheet * {
-        visibility: visible;
-      }
-      #pdfModal.open {
-        position: absolute;
-        inset: 0;
-        background: #fff;
-        padding: 0;
-        display: block;
-      }
-      #pdfModal.open .modal-card {
-        border: none;
-        box-shadow: none;
-        max-width: 100%;
-      }
-      #pdfModal.open .no-print { display: none !important; }
+      .topbar, .tabs, .no-print, #toast { display: none !important; }
+      body, html, .box { background: #fff !important; border: none !important; padding: 0 !important; }
+      .panel { display: none !important; }
+      #panel-archief { display: block !important; }
     }
   </style>
 </head>
@@ -320,10 +251,10 @@
       <div class="box no-print">
         <div class="toolbar">
           <h3 style="margin:0;">Openstaande &amp; eerstvolgende ritten (Live met telefoon)</h3>
-          <button class="win-btn green" id="btnQuickTrip">➕ Nieuwe rit</button>
+          <button class="win-btn green" id="btnQuickTrip">➕ Losse rit starten</button>
         </div>
         <div style="font-size:13px;color:#333;">
-          Acties per rit: <strong>Bewerk</strong>, <strong>Kaart</strong>, <strong>Delete</strong> en <strong>PDF</strong>.
+          De <strong>1e rit</strong> in deze lijst verschijnt automatisch op je telefoon. Vul je op de telefoon Start, Tussenstop of Stop in, dan zie je dat hier direct live.
         </div>
       </div>
 
@@ -411,7 +342,7 @@
       <div class="box no-print">
         <div class="toolbar">
           <h3 style="margin:0;">Afgeronde ritten (Archief)</h3>
-          <span style="font-size:13px;color:#333;">Acties per rit: <strong>Bewerk</strong>, <strong>Kaart</strong>, <strong>Delete</strong> en <strong>PDF</strong>.</span>
+          <button class="win-btn primary" onclick="window.print()">🖨️ Print / PDF</button>
         </div>
       </div>
 
@@ -438,92 +369,13 @@
     </div>
   </div>
 
-  <!-- MODAL: BEWERK -->
-  <div class="modal-bg" id="editModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span>✏️ Bewerk rit</span>
-        <button class="win-btn small" type="button" onclick="closeModal('editModal')">×</button>
-      </div>
-      <form class="modal-body" id="editForm">
-        <input type="hidden" id="eId">
-        <input type="hidden" id="ePlanningId">
-        <div class="field">
-          <label for="eAfspraak">Afspraak datum/tijd</label>
-          <input type="datetime-local" id="eAfspraak" required>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="eVan">Van</label>
-            <input type="text" id="eVan" list="dlAdressen">
-          </div>
-          <div class="field">
-            <label for="eNaar">Naar</label>
-            <input type="text" id="eNaar" list="dlAdressen">
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="eStart">Start datum/tijd</label>
-            <input type="datetime-local" id="eStart">
-          </div>
-          <div class="field">
-            <label for="eStop">Stop datum/tijd (leeg = open)</label>
-            <input type="datetime-local" id="eStop">
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="eTussenTijd">Tussenstop tijd</label>
-            <input type="time" id="eTussenTijd">
-          </div>
-          <div class="field">
-            <label for="eStopAdres">Tussenstop adres</label>
-            <input type="text" id="eStopAdres" list="dlAdressen">
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label for="eChauffeur">Chauffeur</label>
-            <input type="text" id="eChauffeur" list="dlChauffeurs">
-          </div>
-          <div class="field">
-            <label for="eBedrijf">Bedrijf</label>
-            <input type="text" id="eBedrijf" list="dlBedrijven">
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
-          <button type="button" class="win-btn" onclick="closeModal('editModal')">Annuleren</button>
-          <button type="submit" class="win-btn primary">💾 Opslaan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: PDF KAART -->
-  <div class="modal-bg" id="pdfModal">
-    <div class="modal-card">
-      <div class="modal-head no-print">
-        <span>📄 PDF Kaart</span>
-        <button class="win-btn small" type="button" onclick="closeModal('pdfModal')">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="pdf-sheet" id="pdfSheet"></div>
-        <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" class="win-btn" onclick="closeModal('pdfModal')">Sluiten</button>
-          <button type="button" class="win-btn primary" onclick="window.print()">🖨️ Print / Opslaan als PDF</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="toast"></div>
   <datalist id="dlAdressen"></datalist>
   <datalist id="dlChauffeurs"></datalist>
   <datalist id="dlBedrijven"></datalist>
 
   <script type="module">
-    import { PATHS, DEFAULT_LISTS, subscribe, setData, pushData, removeData, saveTrip } from "../core/firebase-bus.js";
+    import { PATHS, DEFAULT_LISTS, subscribe, setData, pushData, updateData, removeData, saveTrip, finishTrip } from "../core/firebase-bus.js";
 
     let lists = structuredClone(DEFAULT_LISTS);
     let trips = [];
@@ -531,7 +383,6 @@
     let toastTimer = null;
 
     const $ = id => document.getElementById(id);
-    window.closeModal = (id) => $(id).classList.remove("open");
 
     function toast(msg, isErr = false) {
       const el = $("toast");
@@ -552,139 +403,11 @@
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
-    function fmtDT(iso) { return iso ? iso.replace("T", " ") : "-"; }
-
-    function calcMeta(t) {
-      const aMs = t.afspraak ? new Date(t.afspraak).getTime() : NaN;
-      const sMs = t.start ? new Date(t.start).getTime() : NaN;
-      const eMs = t.stop ? new Date(t.stop).getTime() : NaN;
-      let dur = "-";
-      if (!Number.isNaN(sMs) && !Number.isNaN(eMs) && eMs >= sMs) {
-        const dm = Math.round((eMs - sMs) / 60000);
-        const u = Math.floor(dm / 60), m = dm % 60;
-        dur = u > 0 ? `${u}u ${m}m` : `${dm} min`;
-      }
-      let badgeClass = "ok", status = t.stop ? "Afgerond" : (t.start ? "Actief" : "Gepland");
-      if (!Number.isNaN(aMs) && !Number.isNaN(sMs)) {
-        const diff = Math.round((sMs - aMs) / 60000);
-        if (diff < -15) { badgeClass = "early"; status = `TE VROEG (${diff} min)`; }
-        else if (diff > 15) { badgeClass = "late"; status = `TE LAAT (+${diff} min)`; }
-        else { badgeClass = "ok"; status = `OP TIJD (${diff >= 0 ? "+" : ""}${diff} min)`; }
-      }
-      const bLow = (t.bedrijf || "").trim().toLowerCase();
-      const cLow = (t.chauffeur || "").trim().toLowerCase();
-      const isPrive = bLow === "prive" || bLow === "privé" || cLow === "luuk" || cLow === "jenny";
-      return { ritDuur: dur, status, badgeClass, isPrive };
+    function fmtDT(iso) {
+      return iso ? iso.replace("T", " ") : "-";
     }
 
-    function openEditCard(data) {
-      $("eId").value = data.id || "";
-      $("ePlanningId").value = data.planningId || "";
-      $("eAfspraak").value = data.afspraak || nowLocalDT();
-      $("eVan").value = data.van || "";
-      $("eNaar").value = data.naar || "";
-      $("eStart").value = data.start || "";
-      $("eStop").value = data.stop || "";
-      $("eTussenTijd").value = data.tussenstopTijd || "";
-      $("eStopAdres").value = data.stopAdres || "";
-      $("eChauffeur").value = data.chauffeur || "";
-      $("eBedrijf").value = data.bedrijf || "";
-      $("editModal").classList.add("open");
-    }
-
-    function openPdfCard(data) {
-      const m = calcMeta(data);
-      const tussen = [data.tussenstopTijd, data.stopAdres].filter(Boolean).join(" • ") || "-";
-      $("pdfSheet").innerHTML = `
-        <h2>🚕 Ritkaart — L. Wagt Vervoer</h2>
-        <div class="pdf-row"><strong>Afspraak:</strong><span>${fmtDT(data.afspraak)}</span></div>
-        <div class="pdf-row"><strong>Route:</strong><span>${data.van || "?"} → ${data.naar || "?"}</span></div>
-        <div class="pdf-row"><strong>Start:</strong><span>${fmtDT(data.start)}</span></div>
-        <div class="pdf-row"><strong>Stop:</strong><span>${fmtDT(data.stop)}</span></div>
-        <div class="pdf-row"><strong>Duur rit:</strong><span>${m.ritDuur}</span></div>
-        <div class="pdf-row"><strong>Tussenstop:</strong><span>${tussen}</span></div>
-        <div class="pdf-row"><strong>Chauffeur:</strong><span>${data.chauffeur || "-"}</span></div>
-        <div class="pdf-row"><strong>Bedrijf:</strong><span>${data.bedrijf || "-"}${m.isPrive ? " (PRIVE)" : ""}</span></div>
-        <div class="pdf-row"><strong>Status:</strong><span>${m.status}</span></div>
-      `;
-      $("pdfModal").classList.add("open");
-    }
-
-    function openMaps(t) {
-      const origin = encodeURIComponent(t.van || "");
-      const dest = encodeURIComponent(t.naar || "");
-      const wp = t.stopAdres ? `&waypoints=${encodeURIComponent(t.stopAdres)}` : "";
-      window.open(`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${wp}`, "_blank");
-    }
-
-    function addActionButtons(container, item, isPlanned = false) {
-      const group = document.createElement("div");
-      group.className = "action-group";
-
-      const bEdit = document.createElement("button");
-      bEdit.className = "win-btn blue small";
-      bEdit.textContent = "✏️ Bewerk";
-      bEdit.onclick = () => openEditCard(item);
-
-      const bMap = document.createElement("button");
-      bMap.className = "win-btn green small";
-      bMap.textContent = "🗺️ Kaart";
-      bMap.onclick = () => openMaps(item);
-
-      const bDel = document.createElement("button");
-      bDel.className = "win-btn red small";
-      bDel.textContent = "🗑️ Delete";
-      bDel.onclick = async () => {
-        if (!confirm("Deze rit definitief verwijderen?")) return;
-        try {
-          if (isPlanned && item.planningId) {
-            await removeData(`${PATHS.planning}/${item.planningId}`);
-            toast("🗑️ Geplande rit verwijderd");
-          } else if (item.id) {
-            await removeData(`${PATHS.ritten}/${item.id}`);
-            toast("🗑️ Rit verwijderd");
-          } else {
-            toast("⚠️ Nog niet opgeslagen rit");
-          }
-        } catch (err) { toast("❌ Fout: " + err.message, true); }
-      };
-
-      const bPdf = document.createElement("button");
-      bPdf.className = "win-btn small";
-      bPdf.textContent = "📄 PDF";
-      bPdf.onclick = () => openPdfCard(item);
-
-      group.appendChild(bEdit);
-      group.appendChild(bMap);
-      group.appendChild(bDel);
-      group.appendChild(bPdf);
-      container.appendChild(group);
-    }
-
-    $("editForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const id = $("eId").value || null;
-      const base = {
-        planningId: $("ePlanningId").value || "",
-        afspraak: $("eAfspraak").value,
-        van: $("eVan").value.trim(),
-        naar: $("eNaar").value.trim(),
-        start: $("eStart").value,
-        stop: $("eStop").value,
-        tussenstopTijd: $("eTussenTijd").value,
-        stopAdres: $("eStopAdres").value.trim(),
-        chauffeur: $("eChauffeur").value.trim(),
-        bedrijf: $("eBedrijf").value.trim()
-      };
-      const meta = calcMeta(base);
-      try {
-        await saveTrip(id, { ...base, ...meta }, "tablet");
-        await learnLists(base);
-        closeModal("editModal");
-        toast("✅ Rit opgeslagen!");
-      } catch (err) { toast("❌ Fout: " + err.message, true); }
-    });
-
+    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -717,7 +440,6 @@
       };
       add(lists.adressen, vals.van);
       add(lists.adressen, vals.naar);
-      add(lists.adressen, vals.stopAdres);
       add(lists.chauffeurs, vals.chauffeur);
       add(lists.bedrijven, vals.bedrijf);
       if (!changed) return;
@@ -765,6 +487,7 @@
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+      // 1. Openstaande ritten (zonder stop)
       const openTrips = trips
         .filter(t => !(t.stop || "").trim())
         .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
@@ -772,6 +495,7 @@
       openTrips.forEach(t => {
         const tr = document.createElement("tr");
         if (t.isPrive) tr.className = "prive-row";
+        const badgeCls = t.badgeClass || "ok";
         const stopInfo = [t.tussenstopTijd, t.stopAdres].filter(Boolean).join(" • ") || "-";
         const cbInfo = [t.chauffeur, t.bedrijf].filter(Boolean).join(" / ") || "-";
         tr.innerHTML = `
@@ -780,13 +504,43 @@
           <td>${fmtDT(t.start)}</td>
           <td>${stopInfo}</td>
           <td>${cbInfo}</td>
-          <td><span class="badge ${t.badgeClass || "ok"}">${t.status || "Actief"}</span></td>
-          <td class="no-print"></td>
+          <td><span class="badge ${badgeCls}">${t.status || "Actief"}</span></td>
+          <td class="no-print" style="white-space:nowrap;"></td>
         `;
-        addActionButtons(tr.lastElementChild, t, false);
+        const actions = tr.lastElementChild;
+        if (!t.start) {
+          const bStart = document.createElement("button");
+          bStart.className = "win-btn green small"; bStart.textContent = "▶ Start";
+          bStart.onclick = async () => {
+            await updateData(`${PATHS.ritten}/${t.id}`, { start: nowLocalDT(), stop: "", source: "tablet", ts: Date.now() });
+            toast("✅ Starttijd gezet");
+          };
+          actions.appendChild(bStart);
+        }
+        const bStop = document.createElement("button");
+        bStop.className = "win-btn red small"; bStop.textContent = "🏁 Stop";
+        bStop.style.marginLeft = "4px";
+        bStop.onclick = async () => {
+          if (!confirm("Rit afronden en naar Archief verplaatsen?")) return;
+          const stopIso = nowLocalDT();
+          await finishTrip(t.id, stopIso, {}, "tablet");
+          toast("🏁 Naar Archief verplaatst");
+        };
+        const bDel = document.createElement("button");
+        bDel.className = "win-btn small"; bDel.textContent = "🗑️";
+        bDel.style.marginLeft = "4px";
+        bDel.onclick = async () => {
+          if (confirm("Deze open rit verwijderen?")) {
+            await removeData(`${PATHS.ritten}/${t.id}`);
+            toast("🗑️ Rit verwijderd");
+          }
+        };
+        actions.appendChild(bStop);
+        actions.appendChild(bDel);
         tb.appendChild(tr);
       });
 
+      // 2. Eerstvolgende geplande ritten (nog niet gestart)
       let planned = [];
       plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
       planned = planned
@@ -796,10 +550,6 @@
 
       planned.forEach(ev => {
         const iso = toIsoLocal(ev.dt);
-        const itemData = {
-          id: "", planningId: ev.id, afspraak: iso, van: ev.van || "", naar: ev.naar || "",
-          start: "", stop: "", tussenstopTijd: "", stopAdres: "", chauffeur: "", bedrijf: ""
-        };
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${fmtDT(iso)}</strong></td>
@@ -810,12 +560,23 @@
           <td><span class="badge plan">Gepland</span></td>
           <td class="no-print"></td>
         `;
-        addActionButtons(tr.lastElementChild, itemData, true);
+        const bStart = document.createElement("button");
+        bStart.className = "win-btn green small"; bStart.textContent = "▶ Start";
+        bStart.onclick = async () => {
+          await saveTrip(null, {
+            planningId: ev.id, afspraak: iso, start: nowLocalDT(), stop: "",
+            van: ev.van || "", naar: ev.naar || "",
+            stopAdres: "", tussenstopTijd: "", chauffeur: "", bedrijf: "",
+            status: "Actief", badgeClass: "ok", isPrive: false
+          }, "tablet");
+          toast("✅ Geplande rit gestart");
+        };
+        tr.lastElementChild.appendChild(bStart);
         tb.appendChild(tr);
       });
 
       if (!openTrips.length && !planned.length) {
-        tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#555;padding:16px;">Geen openstaande of geplande ritten.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#555;padding:16px;">Geen openstaande of geplande ritten. Voeg er een toe bij <strong>Planning</strong>.</td></tr>`;
       }
     }
 
@@ -837,7 +598,7 @@
           <td></td>
         `;
         const del = document.createElement("button");
-        del.className = "win-btn red small"; del.textContent = "🗑️ Delete";
+        del.className = "win-btn small"; del.textContent = "🗑️ Verwijderen";
         del.onclick = async () => {
           if (confirm("Deze geplande afspraak verwijderen?")) {
             await removeData(`${PATHS.planning}/${p.id}`);
@@ -875,14 +636,32 @@
           <td>${stopInfo}</td>
           <td>${cbInfo}</td>
           <td><span class="badge ${t.badgeClass || "ok"}">${t.status || "Afgerond"}</span></td>
-          <td class="no-print"></td>
+          <td class="no-print" style="white-space:nowrap;"></td>
         `;
-        addActionButtons(tr.lastElementChild, t, false);
+        const actions = tr.lastElementChild;
+        const bReopen = document.createElement("button");
+        bReopen.className = "win-btn small"; bReopen.textContent = "↩️ Heropen";
+        bReopen.onclick = async () => {
+          await updateData(`${PATHS.ritten}/${t.id}`, { stop: "", source: "tablet", ts: Date.now() });
+          toast("↩️ Teruggezet naar Ritten overzicht");
+        };
+        const bDel = document.createElement("button");
+        bDel.className = "win-btn small"; bDel.textContent = "🗑️";
+        bDel.style.marginLeft = "4px";
+        bDel.onclick = async () => {
+          if (confirm("Definitief verwijderen uit Archief?")) {
+            await removeData(`${PATHS.ritten}/${t.id}`);
+            toast("🗑️ Verwijderd uit Archief");
+          }
+        };
+        actions.appendChild(bReopen);
+        actions.appendChild(bDel);
         tb.appendChild(tr);
       });
     }
 
     $("pAfspraak").value = nowLocalDT();
+
     $("planForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = {
@@ -900,7 +679,18 @@
       } catch (err) { toast("❌ Fout: " + err.message, true); }
     });
 
-    $("btnQuickTrip").onclick = () => openEditCard({ afspraak: nowLocalDT(), van: "Stadskanaal", naar: "Emmen" });
+    $("btnQuickTrip").onclick = async () => {
+      const iso = nowLocalDT();
+      try {
+        await saveTrip(null, {
+          planningId: "", afspraak: iso, start: iso, stop: "",
+          van: "Stadskanaal", naar: "Emmen",
+          stopAdres: "", tussenstopTijd: "", chauffeur: "", bedrijf: "",
+          status: "Actief", badgeClass: "ok", isPrive: false
+        }, "tablet");
+        toast("✅ Losse rit gestart (live op telefoon)");
+      } catch (err) { toast("❌ Fout: " + err.message, true); }
+    };
 
     subscribe(PATHS.lijsten, (val) => {
       $("fbState").textContent = "Live";
