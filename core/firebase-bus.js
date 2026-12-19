@@ -83,4 +83,3 @@ export const WinBus = {
 if (typeof window !== "undefined") {
   window.WinBus = WinBus;
 }
-
