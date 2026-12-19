@@ -1,102 +1,176 @@
-
 <!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <title>L. Wagt Systems — Kies scherm</title>
+  <title>Windows 95/98 - Keuzemenu</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
+      padding: 20px;
       background-color: #008080;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+      color: #000;
+      min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
     }
 
-    .win-venster {
+    .win-window {
+      background: #c0c0c0;
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #000000;
+      border-bottom: 3px solid #000000;
+      box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf, 4px 4px 0 rgba(0,0,0,0.4);
       width: 100%;
-      max-width: 480px;
-      background-color: #c0c0c0;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      box-shadow: 2px 2px 0px #000000;
-      padding: 3px;
+      max-width: 720px;
+      padding: 4px;
     }
 
-    .win-titel {
+    .title-bar {
       background: linear-gradient(90deg, #000080, #1084d0);
       color: #ffffff;
-      padding: 7px 10px;
+      padding: 10px 14px;
       font-weight: bold;
-      font-size: 16px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      letter-spacing: 0.5px;
     }
 
-    .win-body {
-      padding: 18px 14px;
+    .content {
+      padding: 24px 16px;
       text-align: center;
     }
 
-    .uitleg {
-      font-size: 17px;
+    .subtitle {
+      font-size: 20px;
+      margin: 0 0 24px 0;
       font-weight: bold;
-      margin: 0 0 18px 0;
-      color: #000000;
     }
 
-    .keuze-lijst {
+    .grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
 
-    .win-btn {
-      display: block;
-      width: 100%;
-      padding: 22px 14px;
-      background-color: #c0c0c0;
-      color: #000000;
-      text-decoration: none;
-      font-size: 22px;
-      font-weight: bold;
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .title-bar { font-size: 18px; }
+    }
+
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #c0c0c0;
       border-top: 3px solid #ffffff;
       border-left: 3px solid #ffffff;
-      border-right: 3px solid #404040;
-      border-bottom: 3px solid #404040;
-      box-shadow: 2px 2px 0px #000000;
+      border-right: 3px solid #000000;
+      border-bottom: 3px solid #000000;
+      box-shadow: inset -1px -1px 0 #808080;
+      padding: 36px 20px;
+      text-decoration: none;
+      color: #000000;
+      cursor: pointer;
+      min-height: 200px;
+      user-select: none;
     }
 
-    .win-btn:active {
-      border-top: 3px solid #404040;
-      border-left: 3px solid #404040;
+    .choice-btn:active {
+      border-top: 3px solid #000000;
+      border-left: 3px solid #000000;
       border-right: 3px solid #ffffff;
       border-bottom: 3px solid #ffffff;
-      background-color: #dfdfdf;
+      padding: 38px 18px 34px 22px;
+    }
+
+    .choice-icon {
+      font-size: 64px;
+      margin-bottom: 14px;
+    }
+
+    .choice-title {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .choice-desc {
+      font-size: 16px;
+      margin-top: 8px;
+      color: #222;
+    }
+
+    .status-bar {
+      margin-top: 16px;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 6px 10px;
+      font-size: 15px;
+      text-align: left;
+      background: #c0c0c0;
     }
   </style>
 </head>
 <body>
-  <div class="win-venster">
-    <div class="win-titel">L. Wagt Systems</div>
-    <div class="win-body">
-      <p class="uitleg">Kies uw scherm:</p>
-      <div class="keuze-lijst">
-        <a class="win-btn" href="telefoon.html">📱 Telefoon</a>
-        <a class="win-btn" href="windows.html">💻 Tablet / PC</a>
+  <div class="win-window">
+    <div class="title-bar">
+      <span>🖥️ Windows 95/98 Systeem - Kies Apparaat</span>
+    </div>
+    <div class="content">
+      <p class="subtitle">Kies hoe je het systeem wilt starten:</p>
+      <div class="grid">
+        <a href="tablet.html" class="choice-btn">
+          <div class="choice-icon">💻</div>
+          <div class="choice-title">TABLET / PC</div>
+          <div class="choice-desc">Volledig Windows 95/98 bureaublad</div>
+        </a>
+
+        <a href="telefoon.html" class="choice-btn">
+          <div class="choice-icon">📱</div>
+          <div class="choice-title">TELEFOON</div>
+          <div class="choice-desc">Aangepaste mobiele weergave</div>
+        </a>
+      </div>
+
+      <div class="status-bar" id="fbStatus">
+        Firebase: verbinden...
       </div>
     </div>
   </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+      authDomain: "mijnwindows.firebaseapp.com",
+      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mijnwindows",
+      storageBucket: "mijnwindows.firebasestorage.app",
+      messagingSenderId: "252947278224",
+      appId: "1:252947278224:web:94931928686134337bab15"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      document.getElementById("fbStatus").textContent = "Firebase verbonden: mijnwindows";
+    } catch (e) {
+      document.getElementById("fbStatus").textContent = "Firebase fout: " + e.message;
+    }
+  </script>
 </body>
 </html>
