@@ -16,7 +16,6 @@
       font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
     }
 
-    /* Bureaublad */
     #desktop {
       position: relative;
       width: 100%;
@@ -59,13 +58,12 @@
       word-wrap: break-word;
     }
 
-    /* Windows 95/98 Vensters */
     .os-window {
       position: absolute;
       top: 40px;
       left: 60px;
-      width: 820px;
-      height: 560px;
+      width: 860px;
+      height: 580px;
       min-width: 300px;
       min-height: 220px;
       max-width: 100%;
@@ -100,12 +98,7 @@
       cursor: move;
     }
 
-    .win-titlebar .win-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .win-titlebar .win-title { display: flex; align-items: center; gap: 8px; }
     .win-controls { display: flex; gap: 4px; }
 
     .win-btn {
@@ -125,13 +118,6 @@
       justify-content: center;
     }
 
-    .win-btn:active {
-      border-top: 2px solid #000000;
-      border-left: 2px solid #000000;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-    }
-
     .win-body {
       flex: 1;
       background: #ffffff;
@@ -145,7 +131,6 @@
 
     .win-body iframe { width: 100%; height: 100%; border: none; }
 
-    /* Onderste Taakbalk */
     #taskbar {
       position: fixed;
       bottom: 0;
@@ -213,13 +198,6 @@
       gap: 6px;
     }
 
-    .tb-btn:active {
-      border-top: 2px solid #000000;
-      border-left: 2px solid #000000;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
-    }
-
     #clock {
       height: 40px;
       padding: 0 12px;
@@ -234,7 +212,6 @@
       background: #c0c0c0;
     }
 
-    /* Start Menu (rechts boven de Start-knop) */
     #start-menu {
       position: fixed;
       bottom: 52px;
@@ -262,9 +239,6 @@
       font-size: 20px;
       padding: 12px 4px;
       letter-spacing: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
     }
 
     .start-items { flex: 1; display: flex; flex-direction: column; padding: 4px; }
@@ -280,7 +254,7 @@
       text-decoration: none;
     }
 
-    .start-item:hover, .start-item:active { background: #000080; color: #ffffff; }
+    .start-item:hover { background: #000080; color: #ffffff; }
 
     .start-sep {
       height: 2px;
@@ -292,16 +266,15 @@
 </head>
 <body>
 
-  <!-- Bureaublad met iconen -->
   <div id="desktop"></div>
 
-  <!-- Start Menu -->
   <div id="start-menu">
     <div class="start-sidebar">Windows 98</div>
     <div class="start-items">
       <div class="start-item" onclick="openApp('kladblok')">📝 Kladblok</div>
       <div class="start-item" onclick="openApp('vocht')">💧 Vocht POS</div>
       <div class="start-item" onclick="openApp('vochtlijst')">📋 Vochtlijst</div>
+      <div class="start-item" onclick="openApp('vervoer')">🚕 Vervoer</div>
       <div class="start-item" onclick="openApp('instellingen')">⚙️ Instellingen</div>
       <div class="start-sep"></div>
       <div class="start-item" onclick="toggleFullscreen()">⛶ Volledig beeld</div>
@@ -311,7 +284,6 @@
     </div>
   </div>
 
-  <!-- Onderste Taakbalk -->
   <div id="taskbar">
     <div id="taskbar-tasks"></div>
     <div id="taskbar-right">
@@ -357,6 +329,12 @@
         name: "Vochtlijst",
         url: "proggies/vochtlijst.html",
         icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><line x1='13' y1='23' x2='35' y2='23' stroke='%231084d0' stroke-width='3'/><line x1='13' y1='30' x2='35' y2='30' stroke='%23000' stroke-width='2'/><line x1='13' y1='36' x2='29' y2='36' stroke='%23000' stroke-width='2'/></svg>"
+      },
+      {
+        id: "vervoer",
+        name: "Vervoer",
+        url: "proggies/vervoer.html",
+        icon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='20' width='36' height='14' rx='3' fill='%23ffd400' stroke='%23000' stroke-width='3'/><circle cx='14' cy='36' r='5' fill='%23333' stroke='%23000' stroke-width='2'/><circle cx='34' cy='36' r='5' fill='%23333' stroke='%23000' stroke-width='2'/></svg>"
       },
       {
         id: "instellingen",
@@ -482,11 +460,8 @@
     });
 
     window.toggleFullscreen = function() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
     };
 
     function updateClock() {
