@@ -3,154 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Telefoon — Keuzescherm</title>
+  <title>Windows 95/98 OS - Telefoon</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
-    }
-
-    html, body {
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
+      background: #008080;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
       min-height: 100vh;
-      background-color: #c0c0c0;
-      color: #000000;
       display: flex;
       flex-direction: column;
-    }
-
-    .balk {
-      background: linear-gradient(90deg, #000080, #1084d0);
-      color: #ffffff;
-      padding: 10px 12px;
-      font-weight: bold;
-      font-size: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .inhoud {
-      flex: 1;
       padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      justify-content: center;
+      padding-bottom: 70px;
     }
-
-    .tegel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: #000000;
-      background-color: #dfdfdf;
-      border-top: 3px solid #ffffff;
-      border-left: 3px solid #ffffff;
-      border-right: 3px solid #404040;
-      border-bottom: 3px solid #404040;
-      box-shadow: 2px 2px 0px #000000;
-      padding: 28px 16px;
-      font-size: 22px;
-      font-weight: bold;
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .app-tile {
+      background: #c0c0c0;
+      border-top: 3px solid #fff;
+      border-left: 3px solid #fff;
+      border-right: 3px solid #000;
+      border-bottom: 3px solid #000;
+      padding: 20px 10px;
       text-align: center;
-      gap: 8px;
-      cursor: pointer;
+      text-decoration: none;
+      color: #000;
+      font-weight: bold;
+      font-size: 18px;
     }
-
-    .tegel:active {
-      border-top: 3px solid #404040;
-      border-left: 3px solid #404040;
-      border-right: 3px solid #ffffff;
-      border-bottom: 3px solid #ffffff;
-      box-shadow: inset 1px 1px 0px #000000;
-      background-color: #cfcfcf;
-    }
-
-    .tegel-dialyse {
-      background-color: #d9f2d9;
-    }
-
-    .tegel-vervoer {
-      background-color: #d9ecff;
-    }
-
-    .icoon {
-      font-size: 42px;
-      line-height: 1;
-    }
-
-    .sub {
-      font-size: 13px;
-      font-weight: normal;
-      color: #333333;
-    }
-
-    .onderbalk {
-      padding: 8px 12px;
-      font-size: 12px;
-      background: #dfdfdf;
-      border-top: 2px solid #808080;
+    .taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 52px;
+      background: #c0c0c0;
+      border-top: 3px solid #fff;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
     }
-
-    .btn-mini {
-      background-color: #c0c0c0;
-      color: #000000;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      padding: 6px 10px;
-      font-size: 12px;
+    .tb-btn {
+      height: 40px;
+      padding: 0 12px;
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      font-size: 16px;
       font-weight: bold;
       text-decoration: none;
-      cursor: pointer;
+      color: #000;
+      display: flex;
+      align-items: center;
     }
   </style>
 </head>
 <body>
-  <div class="balk">
-    <span>L. Wagt — Telefoon</span>
-    <button type="button" class="btn-mini" onclick="toggleFullscreen()">⛶</button>
+  <div class="grid">
+    <a href="proggies/kladblok.html" class="app-tile">📝<br><br>Kladblok</a>
   </div>
 
-  <div class="inhoud">
-    <a class="tegel tegel-dialyse" href="telefoon_dialyse.html">
-      <span class="icoon">🩸</span>
-      <span>Dialyse</span>
-      <span class="sub">Gewicht, UF-advies, bloeddruk &amp; hartslag</span>
-    </a>
-
-    <a class="tegel tegel-vervoer" href="telefoon_vervoer.html">
-      <span class="icoon">🚕</span>
-      <span>Vervoer</span>
-      <span class="sub">Ritten invullen voor overzicht</span>
-    </a>
+  <div class="taskbar">
+    <a href="index.html" class="tb-btn">🏠 Menu</a>
+    <button class="tb-btn" onclick="location.reload()">🔄 Refresh</button>
   </div>
-
-  <div class="onderbalk">
-    <span>Kies een onderdeel</span>
-    <a class="btn-mini" href="vervoer.html">Overzicht tablet</a>
-  </div>
-
-  <script>
-    function toggleFullscreen() {
-      var el = document.documentElement;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (el.requestFullscreen) el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-      }
-    }
-  </script>
 </body>
 </html>
