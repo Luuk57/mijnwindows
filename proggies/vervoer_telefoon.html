@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vervoer Telefoon</title>
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #101820;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .topbar {
+      background: #000080;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .wrap {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1e2a36;
+      border: 2px solid #3c546a;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .next-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #8fd3ff;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .next-time {
+      font-size: 28px;
+      font-weight: bold;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .next-route {
+      font-size: 20px;
+      color: #ffd400;
+      font-weight: bold;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 18px 14px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .big-btn:active { transform: scale(0.98); }
+    .big-btn.green { background: #1e9e35; }
+    .big-btn.blue { background: #0066cc; }
+    .big-btn.red { background: #b81d13; }
+    .big-btn.dark { background: #37474f; font-size: 18px; padding: 14px; }
+
+    .btn-sub {
+      font-size: 14px;
+      font-weight: normal;
+      opacity: 0.95;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #c8d8e6;
+    }
+
+    input {
+      width: 100%;
+      font-size: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid #4a657d;
+      background: #fff;
+      color: #000;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-box {
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      background: #2b3b4b;
+      border: 2px solid #4a657d;
+    }
+
+    .status-box.ok { background: #145a24; border-color: #2ecc71; }
+    .status-box.early { background: #8a4f00; border-color: #f39c12; }
+    .status-box.late { background: #7a0000; border-color: #ff4d4d; }
+
+    .prive-pill {
+      display: none;
+      background: #ffd400;
+      color: #000;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      align-self: flex-start;
+    }
+
+    .msg {
+      text-align: center;
+      font-size: 14px;
+      color: #a9d6ff;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span>🚕 Vervoer (Eerstvolgende)</span>
+    <span id="fbState" style="font-size:13px;">Laden...</span>
+  </div>
+
+  <div class="wrap">
+    <!-- EERSTVOLGENDE RIT BOVENAAN -->
+    <div class="card">
+      <div class="next-label">Afspraak datum / tijd</div>
+      <div class="next-time" id="nextAfspraakText">Geen rit gevonden</div>
+      <div class="next-route" id="nextRouteText">-</div>
+      <div class="prive-pill" id="privePill">PRIVE</div>
+      <div class="field" style="margin-top:4px;">
+        <label for="afspraakDt">Afspraak datum/tijd (aanpassen indien nodig)</label>
+        <input type="datetime-local" id="afspraakDt">
+      </div>
+    </div>
+
+    <!-- GROTE GROENE KNOP: START -->
+    <button type="button" class="big-btn green" id="btnStart">
+      <span>▶ START NU</span>
+      <span class="btn-sub" id="startSub">Nog niet gestart</span>
+    </button>
+
+    <!-- GROTE BLAUWE KNOP: TUSSENSTOP -->
+    <button type="button" class="big-btn blue" id="btnTussenstop">
+      <span>📍 TUSSENSTOP</span>
+      <span class="btn-sub" id="tussenSub">Tik om tijd &amp; adres in te vullen</span>
+    </button>
+
+    <!-- TUSSENSTOP VELDEN -->
+    <div class="card" id="tussenCard">
+      <div class="field">
+        <label for="stopAdresInput">Tussenstop adres (zelflerend)</label>
+        <input type="text" id="stopAdresInput" list="dlAdressen" placeholder="Bijv. ziekenhuis, apotheek...">
+      </div>
+      <div class="field">
+        <label for="tussenstopTijd">Tussenstop tijd</label>
+        <input type="time" id="tussenstopTijd">
+      </div>
+    </div>
+
+    <!-- CHAUFFEUR & BEDRIJF -->
+    <div class="card">
+      <div class="row-2">
+        <div class="field">
+          <label for="chauffeurInput">Chauffeur</label>
+          <input type="text" id="chauffeurInput" list="dlChauffeurs" placeholder="Luuk, Jenny">
+        </div>
+        <div class="field">
+          <label for="bedrijfInput">Bedrijf</label>
+          <input type="text" id="bedrijfInput" list="dlBedrijven" placeholder="Prive, Comtax">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="startDt">Start datum/tijd</label>
+          <input type="datetime-local" id="startDt">
+        </div>
+        <div class="field">
+          <label for="stopDt">Stop datum/tijd</label>
+          <input type="datetime-local" id="stopDt">
+        </div>
+      </div>
+    </div>
+
+    <!-- DUUR & STATUS -->
+    <div class="status-box" id="statusBox">
+      <div>Duur rit: <span id="durText">-</span></div>
+      <div id="punctText" style="margin-top:4px;font-size:18px;">Wacht op starttijd...</div>
+    </div>
+
+    <!-- STOP & OPSLAAN -->
+    <button type="button" class="big-btn red" id="btnStopNow">
+      <span>🏁 STOP NU</span>
+      <span class="btn-sub">Vult huidige tijd in bij Stop</span>
+    </button>
+
+    <button type="button" class="big-btn dark" id="btnSave">💾 Rit opslaan (naar Archief bij Stop)</button>
+    <div class="msg" id="msgBar"></div>
+  </div>
+
+  <datalist id="dlAdressen"></datalist>
+  <datalist id="dlChauffeurs"></datalist>
+  <datalist id="dlBedrijven"></datalist>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+      authDomain: "mijnwindows.firebaseapp.com",
+      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mijnwindows",
+      storageBucket: "mijnwindows.firebasestorage.app",
+      messagingSenderId: "252947278224",
+      appId: "1:252947278224:web:94931928686134337bab15"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const LOCAL_LISTS_KEY = "vervoer_lists_v1";
+    const DEFAULT_LISTS = {
+      adressen: ["Stadskanaal", "Emmen"],
+      chauffeurs: ["Luuk", "Jenny"],
+      bedrijven: ["Prive", "Comtax", "Bluecab"]
+    };
+
+    let lists = loadLocalLists();
+    let trips = [];
+    let plannedRaw = [];
+    let activeTripId = null;
+    let activeVan = "";
+    let activeNaar = "";
+
+    const els = {
+      fbState: document.getElementById("fbState"),
+      nextAfspraakText: document.getElementById("nextAfspraakText"),
+      nextRouteText: document.getElementById("nextRouteText"),
+      afspraakDt: document.getElementById("afspraakDt"),
+      startDt: document.getElementById("startDt"),
+      stopDt: document.getElementById("stopDt"),
+      startSub: document.getElementById("startSub"),
+      tussenSub: document.getElementById("tussenSub"),
+      stopAdresInput: document.getElementById("stopAdresInput"),
+      tussenstopTijd: document.getElementById("tussenstopTijd"),
+      chauffeurInput: document.getElementById("chauffeurInput"),
+      bedrijfInput: document.getElementById("bedrijfInput"),
+      statusBox: document.getElementById("statusBox"),
+      durText: document.getElementById("durText"),
+      punctText: document.getElementById("punctText"),
+      privePill: document.getElementById("privePill"),
+      msgBar: document.getElementById("msgBar")
+    };
+
+    function toLocalInput(d = new Date()) {
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function toTimeInput(d = new Date()) {
+      const p = n => String(n).padStart(2, "0");
+      return `${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function loadLocalLists() {
+      try {
+        const raw = localStorage.getItem(LOCAL_LISTS_KEY);
+        if (!raw) return structuredClone(DEFAULT_LISTS);
+        const p = JSON.parse(raw);
+        return {
+          adressen: Array.isArray(p.adressen) ? p.adressen : [...DEFAULT_LISTS.adressen],
+          chauffeurs: Array.isArray(p.chauffeurs) ? p.chauffeurs : [...DEFAULT_LISTS.chauffeurs],
+          bedrijven: Array.isArray(p.bedrijven) ? p.bedrijven : [...DEFAULT_LISTS.bedrijven]
+        };
+      } catch {
+        return structuredClone(DEFAULT_LISTS);
+      }
+    }
+
+    function fillDatalists() {
+      const fill = (id, arr) => {
+        const dl = document.getElementById(id);
+        dl.innerHTML = "";
+        [...new Set(arr)].sort().forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v;
+          dl.appendChild(opt);
+        });
+      };
+      fill("dlAdressen", lists.adressen);
+      fill("dlChauffeurs", lists.chauffeurs);
+      fill("dlBedrijven", lists.bedrijven);
+    }
+
+    async function learnLists(vals) {
+      const addU = (arr, v) => {
+        const c = (v || "").trim();
+        if (c && !arr.some(x => x.toLowerCase() === c.toLowerCase())) arr.push(c);
+      };
+      addU(lists.adressen, vals.van);
+      addU(lists.adressen, vals.naar);
+      addU(lists.adressen, vals.stopAdres);
+      addU(lists.chauffeurs, vals.chauffeur);
+      addU(lists.bedrijven, vals.bedrijf);
+      localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
+      fillDatalists();
+      try { await set(ref(db, "proggies/vervoer/lijsten"), lists); } catch {}
+    }
+
+    function expandPlanning(item) {
+      const start = new Date(item.afspraak);
+      if (Number.isNaN(start.getTime())) return [];
+      const h = item.herhaling || "Geen";
+      if (h === "Geen" || !item.eindDatum) return [{ ...item, dt: start }];
+      const end = new Date(item.eindDatum + "T23:59:59");
+      if (end < start) return [{ ...item, dt: start }];
+
+      const out = [];
+      let steps = 0;
+      const cur = new Date(start);
+      if (h === "Elke dag" || h === "Om de dag") {
+        const step = h === "Elke dag" ? 1 : 2;
+        while (cur <= end && steps++ < 250) { out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + step); }
+      } else if (h === "Ma-wo-vrij" || h === "Di-do-za") {
+        const days = h === "Ma-wo-vrij" ? new Set([1, 3, 5]) : new Set([2, 4, 6]);
+        while (cur <= end && steps++ < 250) { if (days.has(cur.getDay())) out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + 1); }
+      } else if (h === "Wekelijks") {
+        while (cur <= end && steps++ < 250) { out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + 7); }
+      } else if (h === "Maandelijks") {
+        let m = 0;
+        while (steps++ < 250) { const d = new Date(start); d.setMonth(start.getMonth() + m++); if (d > end) break; out.push({ ...item, dt: d }); }
+      } else if (h === "Jaarlijks") {
+        let y = 0;
+        while (steps++ < 250) { const d = new Date(start); d.setFullYear(start.getFullYear() + y++); if (d > end) break; out.push({ ...item, dt: d }); }
+      }
+      return out;
+    }
+
+    function evaluate() {
+      const aMs = els.afspraakDt.value ? new Date(els.afspraakDt.value).getTime() : NaN;
+      const sMs = els.startDt.value ? new Date(els.startDt.value).getTime() : NaN;
+      const eMs = els.stopDt.value ? new Date(els.stopDt.value).getTime() : NaN;
+
+      let dur = "-";
+      if (!Number.isNaN(sMs) && !Number.isNaN(eMs) && eMs >= sMs) {
+        const dm = Math.round((eMs - sMs) / 60000);
+        const u = Math.floor(dm / 60);
+        const m = dm % 60;
+        dur = u > 0 ? `${u}u ${m}m` : `${dm} min`;
+      }
+      els.durText.textContent = dur;
+
+      let cls = "";
+      let status = "Wacht op starttijd...";
+      if (!Number.isNaN(aMs) && !Number.isNaN(sMs)) {
+        const diff = Math.round((sMs - aMs) / 60000);
+        if (diff < -15) {
+          cls = "early";
+          status = `TE VROEG (${diff} min)`;
+        } else if (diff > 15) {
+          cls = "late";
+          status = `TE LAAT (+${diff} min)`;
+        } else {
+          cls = "ok";
+          status = `OP TIJD (${diff >= 0 ? "+" : ""}${diff} min)`;
+        }
+      }
+      els.statusBox.className = "status-box" + (cls ? " " + cls : "");
+      els.punctText.textContent = status;
+
+      els.startSub.textContent = els.startDt.value ? `Gestart: ${els.startDt.value.replace("T", " ")}` : "Nog niet gestart";
+      els.tussenSub.textContent = els.tussenstopTijd.value ? `Tussenstop: ${els.tussenstopTijd.value}` : "Tik om tijd & adres in te vullen";
+
+      const bLow = els.bedrijfInput.value.trim().toLowerCase();
+      const cLow = els.chauffeurInput.value.trim().toLowerCase();
+      const isPrive = bLow === "prive" || bLow === "privé" || cLow === "luuk" || cLow === "jenny";
+      els.privePill.style.display = isPrive ? "inline-block" : "none";
+
+      return { dur, status, badgeClass: cls || "ok", isPrive };
+    }
+
+    [els.afspraakDt, els.startDt, els.stopDt, els.tussenstopTijd, els.chauffeurInput, els.bedrijfInput].forEach(el => {
+      el.addEventListener("input", evaluate);
+      el.addEventListener("change", evaluate);
+    });
+
+    function loadFirstUpcoming() {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // 1. Eerst checken op een openstaande rit (zonder Stop)
+      const openTrips = trips
+        .filter(t => !(t.stop || "").trim())
+        .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
+
+      if (openTrips.length) {
+        const t = openTrips[0];
+        activeTripId = t.id;
+        activeVan = t.van || "";
+        activeNaar = t.naar || "";
+        els.nextAfspraakText.textContent = (t.afspraak || "-").replace("T", " ");
+        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
+        els.afspraakDt.value = t.afspraak || toLocalInput();
+        els.startDt.value = t.start || "";
+        els.stopDt.value = t.stop || "";
+        els.stopAdresInput.value = t.stopAdres || "";
+        els.tussenstopTijd.value = t.tussenstopTijd || "";
+        els.chauffeurInput.value = t.chauffeur || "";
+        els.bedrijfInput.value = t.bedrijf || "";
+        evaluate();
+        return;
+      }
+
+      // 2. Anders eerstvolgende uit planning
+      let planned = [];
+      plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
+      planned = planned.filter(x => x.dt >= startOfToday).sort((a, b) => a.dt - b.dt);
+
+      if (planned.length) {
+        const ev = planned[0];
+        const iso = toLocalInput(ev.dt);
+        activeTripId = null;
+        activeVan = ev.van || "";
+        activeNaar = ev.naar || "";
+        els.nextAfspraakText.textContent = iso.replace("T", " ");
+        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
+        els.afspraakDt.value = iso;
+        evaluate();
+        return;
+      }
+
+      activeTripId = null;
+      els.nextAfspraakText.textContent = "Geen geplande rit";
+      els.nextRouteText.textContent = "Voeg een rit toe op de tablet";
+      evaluate();
+    }
+
+    document.getElementById("btnStart").onclick = () => {
+      els.startDt.value = toLocalInput();
+      evaluate();
+      els.msgBar.textContent = "Starttijd ingevuld.";
+    };
+
+    document.getElementById("btnTussenstop").onclick = () => {
+      els.tussenstopTijd.value = toTimeInput();
+      evaluate();
+      els.stopAdresInput.focus();
+      els.msgBar.textContent = "Tussenstoptijd ingevuld — kies of typ adres.";
+    };
+
+    document.getElementById("btnStopNow").onclick = () => {
+      els.stopDt.value = toLocalInput();
+      evaluate();
+      els.msgBar.textContent = "Stoptijd ingevuld — druk op Rit opslaan.";
+    };
+
+    document.getElementById("btnSave").onclick = async () => {
+      const info = evaluate();
+      const payload = {
+        afspraak: els.afspraakDt.value,
+        start: els.startDt.value,
+        stop: els.stopDt.value,
+        van: activeVan || "Stadskanaal",
+        naar: activeNaar || "Emmen",
+        stopAdres: els.stopAdresInput.value.trim(),
+        tussenstopTijd: els.tussenstopTijd.value,
+        chauffeur: els.chauffeurInput.value.trim(),
+        bedrijf: els.bedrijfInput.value.trim(),
+        ritDuur: info.dur,
+        status: info.status,
+        badgeClass: info.badgeClass,
+        isPrive: info.isPrive,
+        ts: Date.now()
+      };
+
+      try {
+        if (activeTripId) {
+          await update(ref(db, `proggies/vervoer/ritten/${activeTripId}`), payload);
+        } else {
+          await set(push(ref(db, "proggies/vervoer/ritten")), payload);
+        }
+        await learnLists(payload);
+        els.msgBar.textContent = payload.stop ? "Opgeslagen & verplaatst naar Archief!" : "Rit opgeslagen!";
+      } catch (err) {
+        els.msgBar.textContent = "Fout bij opslaan: " + err.message;
+      }
+    };
+
+    onValue(ref(db, "proggies/vervoer/lijsten"), (snap) => {
+      els.fbState.textContent = "Live";
+      if (snap.exists()) {
+        const v = snap.val();
+        lists = {
+          adressen: Array.isArray(v.adressen) ? v.adressen : [...DEFAULT_LISTS.adressen],
+          chauffeurs: Array.isArray(v.chauffeurs) ? v.chauffeurs : [...DEFAULT_LISTS.chauffeurs],
+          bedrijven: Array.isArray(v.bedrijven) ? v.bedrijven : [...DEFAULT_LISTS.bedrijven]
+        };
+        localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
+        fillDatalists();
+      }
+    });
+
+    onValue(ref(db, "proggies/vervoer/ritten"), (snap) => {
+      els.fbState.textContent = "Live";
+      const val = snap.val() || {};
+      trips = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+      loadFirstUpcoming();
+    });
+
+    onValue(ref(db, "proggies/planning/afspraken"), (snap) => {
+      els.fbState.textContent = "Live";
+      const val = snap.val() || {};
+      plannedRaw = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+      loadFirstUpcoming();
+    });
+
+    fillDatalists();
+  </script>
+</body>
+</html>
