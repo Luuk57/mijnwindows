@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Instellingen</title>
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #c0c0c0;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+      color: #000;
+    }
+
+    .header {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      min-height: calc(100vh - 76px);
+    }
+
+    .sidebar {
+      background: #c0c0c0;
+      border-right: 2px solid #808080;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: bold;
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #000080;
+      color: #fff;
+      border-top: 2px solid #000;
+      border-left: 2px solid #000;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+
+    .content {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section.active {
+      display: flex;
+    }
+
+    .box {
+      background: #dfdfdf;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #808080;
+      border-bottom: 2px solid #808080;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .box-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #000080;
+    }
+
+    .limit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .limit-row label {
+      font-size: 15px;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input {
+      font-size: 16px;
+      padding: 6px 8px;
+      background: #fff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+
+    .add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .win-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+
+    .win-btn:active {
+      border-top: 2px solid #000;
+      border-left: 2px solid #000;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+
+    .win-btn.primary {
+      background: #000080;
+      color: #fff;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .del-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      padding: 2px 8px;
+      font-weight: bold;
+      color: #900;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      height: 32px;
+      background: #c0c0c0;
+      border-top: 2px solid #808080;
+      padding: 6px 10px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span>⚙️ Systeem Instellingen</span>
+    <span id="fbBadge" style="font-size:13px;">Verbinden...</span>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <button class="nav-btn active" data-tab="vocht">💧 Vocht</button>
+      <button class="nav-btn" data-tab="algemeen">🖥️ Algemeen</button>
+    </div>
+
+    <div class="content">
+      <!-- Vocht instellingen -->
+      <div class="section active" id="tab-vocht">
+        <div class="box">
+          <div class="box-title">Vochtlimieten</div>
+          <div class="limit-row">
+            <label>
+              Daglimiet (ml)
+              <input type="number" id="limitDayInput" min="100" max="10000" step="50" value="1000" style="width:140px;">
+            </label>
+            <label>
+              48-uurs limiet (ml)
+              <input type="number" id="limit48Input" min="200" max="20000" step="50" value="2000" style="width:140px;">
+            </label>
+            <button class="win-btn primary" id="btnSaveLimits" style="align-self:flex-end;">💾 Limieten opslaan</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">Dranken (toevoegen &amp; verwijderen)</div>
+          <div class="add-row">
+            <input type="text" id="drinkIconInput" value="☕" maxlength="4" style="width:66px;text-align:center;" placeholder="Icoon">
+            <input type="text" id="drinkNameInput" style="flex:1;min-width:140px;" placeholder="Bijv. Koffie, Thee, Water, Melk">
+            <button class="win-btn" id="btnAddDrink">+ Drank toevoegen</button>
+          </div>
+          <div class="chip-list" id="drinksList"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">Hoeveelheden in ml (toevoegen &amp; verwijderen)</div>
+          <div class="add-row">
+            <input type="number" id="amountMlInput" min="1" max="5000" style="width:150px;" placeholder="Bijv. 180">
+            <button class="win-btn" id="btnAddAmount">+ Hoeveelheid toevoegen</button>
+          </div>
+          <div class="chip-list" id="amountsList"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="win-btn" id="btnResetVocht">↺ Standaard Vocht-instellingen herstellen</button>
+        </div>
+      </div>
+
+      <!-- Algemene instellingen -->
+      <div class="section" id="tab-algemeen">
+        <div class="box">
+          <div class="box-title">Systeeminfo</div>
+          <div style="font-size:15px;line-height:1.5;">
+            <div><strong>Systeem:</strong> L. Wagt Systems — Windows 95/98 OS</div>
+            <div><strong>Database:</strong> Firebase Realtime Database (<code>mijnwindows</code>)</div>
+            <div><strong>Opslagpad vochtconfig:</strong> <code>proggies/vocht/config</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusText">Gereed</span>
+    <span>Synchroniseert direct met Vocht POS &amp; Vochtlijst</span>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+      authDomain: "mijnwindows.firebaseapp.com",
+      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mijnwindows",
+      storageBucket: "mijnwindows.firebasestorage.app",
+      messagingSenderId: "252947278224",
+      appId: "1:252947278224:web:94931928686134337bab15"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const LOCAL_CFG_KEY = "vocht_pos_config_v1";
+    const DEFAULT_CONFIG = {
+      limitDay: 1000,
+      limit48: 2000,
+      drinks: [
+        { icon: "☕", name: "Koffie" },
+        { icon: "🍵", name: "Thee" },
+        { icon: "💧", name: "Water" },
+        { icon: "🧃", name: "Ranja" },
+        { icon: "🥤", name: "Fris" },
+        { icon: "🥛", name: "Overig" }
+      ],
+      amounts: [50, 75, 100, 130, 150, 200, 250, 330, 500]
+    };
+
+    let config = loadLocal();
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CFG_KEY);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        const p = JSON.parse(raw);
+        return {
+          limitDay: Number(p.limitDay) || DEFAULT_CONFIG.limitDay,
+          limit48: Number(p.limit48) || ((Number(p.limitDay) || DEFAULT_CONFIG.limitDay) * 2),
+          drinks: Array.isArray(p.drinks) && p.drinks.length ? p.drinks : structuredClone(DEFAULT_CONFIG.drinks),
+          amounts: Array.isArray(p.amounts) && p.amounts.length ? p.amounts : structuredClone(DEFAULT_CONFIG.amounts)
+        };
+      } catch {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    async function saveConfig(msg = "Opgeslagen") {
+      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(config));
+      renderAll();
+      document.getElementById("statusText").textContent = "Opslaan...";
+      try {
+        await set(ref(db, "proggies/vocht/config"), config);
+        document.getElementById("statusText").textContent = msg + " (Firebase live)";
+      } catch (e) {
+        document.getElementById("statusText").textContent = "Alleen lokaal opgeslagen: " + e.message;
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("limitDayInput").value = config.limitDay;
+      document.getElementById("limit48Input").value = config.limit48;
+
+      const drinksEl = document.getElementById("drinksList");
+      drinksEl.innerHTML = "";
+      config.drinks.forEach((d, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${d.icon} ${d.name}</span>`;
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.onclick = () => {
+          if (config.drinks.length <= 1) return alert("Minstens 1 drank behouden.");
+          config.drinks.splice(idx, 1);
+          saveConfig(`Drank "${d.name}" verwijderd`);
+        };
+        chip.appendChild(del);
+        drinksEl.appendChild(chip);
+      });
+
+      const amountsEl = document.getElementById("amountsList");
+      amountsEl.innerHTML = "";
+      config.amounts.forEach((ml, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${ml} ml</span>`;
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.onclick = () => {
+          if (config.amounts.length <= 1) return alert("Minstens 1 hoeveelheid behouden.");
+          config.amounts.splice(idx, 1);
+          saveConfig(`${ml} ml verwijderd`);
+        };
+        chip.appendChild(del);
+        amountsEl.appendChild(chip);
+      });
+    }
+
+    // Tab navigatie
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    // Limieten opslaan
+    document.getElementById("limitDayInput").addEventListener("change", (e) => {
+      const day = Math.max(50, parseInt(e.target.value, 10) || 1000);
+      document.getElementById("limit48Input").value = day * 2;
+    });
+
+    document.getElementById("btnSaveLimits").onclick = () => {
+      const day = Math.max(50, parseInt(document.getElementById("limitDayInput").value, 10) || 1000);
+      const h48 = Math.max(day, parseInt(document.getElementById("limit48Input").value, 10) || day * 2);
+      config.limitDay = day;
+      config.limit48 = h48;
+      saveConfig(`Limieten opgeslagen: ${day} ml / ${h48} ml`);
+    };
+
+    // Drank toevoegen
+    document.getElementById("btnAddDrink").onclick = () => {
+      const icon = (document.getElementById("drinkIconInput").value || "🥤").trim();
+      const name = document.getElementById("drinkNameInput").value.trim();
+      if (!name) return;
+      config.drinks.push({ icon, name });
+      document.getElementById("drinkNameInput").value = "";
+      saveConfig(`Drank "${name}" toegevoegd`);
+    };
+
+    // Hoeveelheid toevoegen
+    document.getElementById("btnAddAmount").onclick = () => {
+      const ml = parseInt(document.getElementById("amountMlInput").value, 10);
+      if (!ml || ml <= 0) return;
+      if (!config.amounts.includes(ml)) {
+        config.amounts.push(ml);
+        config.amounts.sort((a, b) => a - b);
+      }
+      document.getElementById("amountMlInput").value = "";
+      saveConfig(`${ml} ml toegevoegd`);
+    };
+
+    // Standaard herstellen
+    document.getElementById("btnResetVocht").onclick = () => {
+      config = structuredClone(DEFAULT_CONFIG);
+      saveConfig("Standaard Vocht-instellingen hersteld");
+    };
+
+    onValue(ref(db, "proggies/vocht/config"), (snap) => {
+      document.getElementById("fbBadge").textContent = "Firebase verbonden";
+      if (snap.exists()) {
+        const p = snap.val();
+        config = {
+          limitDay: Number(p.limitDay) || DEFAULT_CONFIG.limitDay,
+          limit48: Number(p.limit48) || ((Number(p.limitDay) || DEFAULT_CONFIG.limitDay) * 2),
+          drinks: Array.isArray(p.drinks) && p.drinks.length ? p.drinks : structuredClone(DEFAULT_CONFIG.drinks),
+          amounts: Array.isArray(p.amounts) && p.amounts.length ? p.amounts : structuredClone(DEFAULT_CONFIG.amounts)
+        };
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(config));
+        renderAll();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
