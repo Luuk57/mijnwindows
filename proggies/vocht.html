@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vocht Monitor POS</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #c0c0c0;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+      color: #000;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bovenbalk met totalen */
+    .top-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      padding: 8px;
+      background: #c0c0c0;
+      border-bottom: 3px solid #808080;
+    }
+
+    .stat-box {
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 8px 12px;
+      text-align: center;
+      background: #dfdfdf;
+    }
+
+    .stat-box.green { background: #1e9e35; color: #fff; }
+    .stat-box.orange { background: #e67e00; color: #fff; }
+    .stat-box.red { background: #cc0000; color: #fff; animation: blink 1.2s infinite; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .stat-label { font-size: 13px; font-weight: bold; }
+    .stat-val { font-size: 26px; font-weight: bold; }
+
+    .date-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .date-box input {
+      font-size: 16px;
+      font-weight: bold;
+      padding: 4px;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+
+    /* Hoofdindeling: Links POS knoppen, Rechts Loglijst */
+    .main-area {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #808080;
+      border-bottom: 2px solid #808080;
+      background: #c0c0c0;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #000080;
+    }
+
+    /* Drank knoppen */
+    .drink-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .win-btn {
+      background: #c0c0c0;
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #000000;
+      border-bottom: 3px solid #000000;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 12px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .win-btn:active {
+      border-top: 3px solid #000000;
+      border-left: 3px solid #000000;
+      border-right: 3px solid #ffffff;
+      border-bottom: 3px solid #ffffff;
+    }
+
+    .win-btn.selected {
+      background: #000080;
+      color: #ffffff;
+      border-top: 3px solid #000000;
+      border-left: 3px solid #000000;
+      border-right: 3px solid #ffffff;
+      border-bottom: 3px solid #ffffff;
+    }
+
+    /* Hoeveelheid knoppen */
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex: 1;
+    }
+
+    .amount-btn {
+      font-size: 20px;
+      background: #dfdfdf;
+    }
+
+    /* Loglijst rechts */
+    .log-list {
+      flex: 1;
+      overflow-y: auto;
+      background: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 4px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px;
+      border-bottom: 1px solid #c0c0c0;
+      font-size: 16px;
+    }
+
+    .log-item:first-child {
+      background: #e6f0ff;
+      font-weight: bold;
+    }
+
+    .log-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-time {
+      font-size: 12px;
+      color: #555;
+    }
+
+    .del-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      padding: 4px 10px;
+      font-weight: bold;
+      color: #900;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      padding: 4px 8px;
+      font-size: 13px;
+      border-top: 2px solid #808080;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="stat-box" id="boxToday">
+      <div class="stat-label">VANDAAG (Limiet 1000 ml)</div>
+      <div class="stat-val" id="valToday">0 ml</div>
+    </div>
+    <div class="stat-box" id="box48">
+      <div class="stat-label">48 UUR (Limiet 2000 ml)</div>
+      <div class="stat-val" id="val48">0 ml</div>
+    </div>
+    <div class="date-box">
+      <input type="date" id="datePicker">
+      <span id="remainingText" style="font-size:13px;font-weight:bold;">Over: 1000 ml</span>
+    </div>
+  </div>
+
+  <div class="main-area">
+    <!-- Linkerkant: POS knoppen -->
+    <div class="panel">
+      <div class="panel-title">1. Kies Drank:</div>
+      <div class="drink-grid" id="drinkGrid">
+        <button class="win-btn selected" data-drink="Koffie">☕<span>Koffie</span></button>
+        <button class="win-btn" data-drink="Thee">🍵<span>Thee</span></button>
+        <button class="win-btn" data-drink="Water">💧<span>Water</span></button>
+        <button class="win-btn" data-drink="Ranja">🧃<span>Ranja</span></button>
+        <button class="win-btn" data-drink="Frisdrank">🥤<span>Fris</span></button>
+        <button class="win-btn" data-drink="Overig">🥛<span>Overig</span></button>
+      </div>
+
+      <div class="panel-title">2. Tik Hoeveelheid (direct opslaan):</div>
+      <div class="amount-grid" id="amountGrid">
+        <button class="win-btn amount-btn" data-ml="50">50 ml</button>
+        <button class="win-btn amount-btn" data-ml="75">75 ml</button>
+        <button class="win-btn amount-btn" data-ml="100">100 ml</button>
+        <button class="win-btn amount-btn" data-ml="130">130 ml</button>
+        <button class="win-btn amount-btn" data-ml="150">150 ml</button>
+        <button class="win-btn amount-btn" data-ml="200">200 ml</button>
+        <button class="win-btn amount-btn" data-ml="250">250 ml</button>
+        <button class="win-btn amount-btn" data-ml="330">330 ml</button>
+        <button class="win-btn amount-btn" data-ml="500">500 ml</button>
+      </div>
+    </div>
+
+    <!-- Rechterkant: Logboek -->
+    <div class="panel">
+      <div class="panel-title">Invoer van gekozen dag:</div>
+      <div class="log-list" id="logList">
+        <div style="padding:10px;color:#555;">Laden...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="fbStatus">Verbinden met Firebase...</span>
+    <span id="selectedDrinkLabel">Gekozen: Koffie</span>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+      authDomain: "mijnwindows.firebaseapp.com",
+      databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mijnwindows",
+      storageBucket: "mijnwindows.firebasestorage.app",
+      messagingSenderId: "252947278224",
+      appId: "1:252947278224:web:94931928686134337bab15"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const LIMIT_DAY = 1000;
+    const LIMIT_48 = 2000;
+
+    let selectedDrink = "Koffie";
+    let allLogs = {};
+
+    const datePicker = document.getElementById("datePicker");
+    const todayStr = new Date().toISOString().split("T")[0];
+    datePicker.value = todayStr;
+
+    // Drank selecteren
+    document.querySelectorAll("#drinkGrid .win-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#drinkGrid .win-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedDrink = btn.dataset.drink;
+        document.getElementById("selectedDrinkLabel").textContent = "Gekozen: " + selectedDrink;
+      });
+    });
+
+    // Hoeveelheid tikken -> direct opslaan in Firebase
+    document.querySelectorAll("#amountGrid .win-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const ml = parseInt(btn.dataset.ml, 10);
+        const dateKey = datePicker.value;
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+
+        const entryRef = push(ref(db, `proggies/vocht/logs/${dateKey}`));
+        document.getElementById("fbStatus").textContent = "Opslaan...";
+        try {
+          await set(entryRef, {
+            drank: selectedDrink,
+            ml: ml,
+            tijd: timeStr,
+            ts: Date.now()
+          });
+          document.getElementById("fbStatus").textContent = `Opgeslagen: ${selectedDrink} ${ml} ml`;
+        } catch (e) {
+          document.getElementById("fbStatus").textContent = "Fout bij opslaan: " + e.message;
+        }
+      });
+    });
+
+    // Datum wijzigen
+    datePicker.addEventListener("change", render);
+
+    // Realtime luisteren naar Firebase
+    onValue(ref(db, "proggies/vocht/logs"), (snapshot) => {
+      allLogs = snapshot.val() || {};
+      document.getElementById("fbStatus").textContent = "Firebase verbonden (live)";
+      render();
+    });
+
+    function getPrevDateStr(dateStr) {
+      const d = new Date(dateStr + "T12:00:00");
+      d.setDate(d.getDate() - 1);
+      return d.toISOString().split("T")[0];
+    }
+
+    function applyColor(box, val, limit) {
+      box.classList.remove("green", "orange", "red");
+      if (val >= limit) {
+        box.classList.add("red");
+      } else if (val >= limit * 0.8) {
+        box.classList.add("orange");
+      } else {
+        box.classList.add("green");
+      }
+    }
+
+    function render() {
+      const dateKey = datePicker.value;
+      const prevKey = getPrevDateStr(dateKey);
+
+      const dayData = allLogs[dateKey] || {};
+      const prevData = allLogs[prevKey] || {};
+
+      // Totalen berekenen
+      const entries = Object.entries(dayData).map(([key, val]) => ({ key, ...val }));
+      entries.sort((a, b) => (b.ts || 0) - (a.ts || 0)); // Nieuwste bovenaan
+
+      const totalToday = entries.reduce((sum, item) => sum + (item.ml || 0), 0);
+      const totalPrev = Object.values(prevData).reduce((sum, item) => sum + (item.ml || 0), 0);
+      const total48 = totalToday + totalPrev;
+
+      document.getElementById("valToday").textContent = totalToday + " ml";
+      document.getElementById("val48").textContent = total48 + " ml";
+      const over = LIMIT_DAY - totalToday;
+      document.getElementById("remainingText").textContent =
+        over >= 0 ? `Over: ${over} ml` : `Te veel: ${Math.abs(over)} ml`;
+
+      applyColor(document.getElementById("boxToday"), totalToday, LIMIT_DAY);
+      applyColor(document.getElementById("box48"), total48, LIMIT_48);
+
+      // Lijst tekenen
+      const listEl = document.getElementById("logList");
+      listEl.innerHTML = "";
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div style="padding:12px;color:#555;">Nog niets ingevoerd op ${dateKey}.</div>`;
+        return;
+      }
+
+      entries.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "log-item";
+        row.innerHTML = `
+          <div class="log-info">
+            <span>${item.drank} - <strong>${item.ml} ml</strong></span>
+            <span class="log-time">${item.tijd || ""}</span>
+          </div>
+          <button class="del-btn" title="Verwijderen">✕</button>
+        `;
+        row.querySelector(".del-btn").onclick = async () => {
+          await remove(ref(db, `proggies/vocht/logs/${dateKey}/${item.key}`));
+        };
+        listEl.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>
