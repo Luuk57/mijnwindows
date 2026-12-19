@@ -22,7 +22,7 @@
     /* Bovenbalk met totalen */
     .top-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: 1fr 1fr auto auto;
       gap: 8px;
       padding: 8px;
       background: #c0c0c0;
@@ -98,12 +98,13 @@
       color: #000080;
     }
 
-    /* Drank knoppen */
     .drink-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 12px;
+      max-height: 190px;
+      overflow-y: auto;
     }
 
     .win-btn {
@@ -139,20 +140,20 @@
       border-bottom: 3px solid #ffffff;
     }
 
-    /* Hoeveelheid knoppen */
     .amount-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       flex: 1;
+      overflow-y: auto;
     }
 
     .amount-btn {
       font-size: 20px;
       background: #dfdfdf;
+      min-height: 58px;
     }
 
-    /* Loglijst rechts */
     .log-list {
       flex: 1;
       overflow-y: auto;
@@ -178,15 +179,8 @@
       font-weight: bold;
     }
 
-    .log-info {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .log-time {
-      font-size: 12px;
-      color: #555;
-    }
+    .log-info { display: flex; flex-direction: column; }
+    .log-time { font-size: 12px; color: #555; }
 
     .del-btn {
       background: #c0c0c0;
@@ -207,6 +201,99 @@
       display: flex;
       justify-content: space-between;
     }
+
+    /* Tegels beheren venster */
+    #manageModal {
+      display: none;
+      position: fixed;
+      inset: 10px;
+      background: #c0c0c0;
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #000000;
+      border-bottom: 3px solid #000000;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+      z-index: 500;
+      flex-direction: column;
+    }
+
+    #manageModal.open { display: flex; }
+
+    .modal-header {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      padding: 8px 10px;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .manage-box {
+      background: #dfdfdf;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #808080;
+      border-bottom: 2px solid #808080;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .add-row input {
+      font-size: 16px;
+      padding: 6px 8px;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      background: #fff;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-footer {
+      padding: 8px 10px;
+      border-top: 2px solid #808080;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -224,36 +311,18 @@
       <input type="date" id="datePicker">
       <span id="remainingText" style="font-size:13px;font-weight:bold;">Over: 1000 ml</span>
     </div>
+    <button class="win-btn" id="btnManage" style="padding:0 14px;">⚙️ Tegels beheren</button>
   </div>
 
   <div class="main-area">
-    <!-- Linkerkant: POS knoppen -->
     <div class="panel">
       <div class="panel-title">1. Kies Drank:</div>
-      <div class="drink-grid" id="drinkGrid">
-        <button class="win-btn selected" data-drink="Koffie">☕<span>Koffie</span></button>
-        <button class="win-btn" data-drink="Thee">🍵<span>Thee</span></button>
-        <button class="win-btn" data-drink="Water">💧<span>Water</span></button>
-        <button class="win-btn" data-drink="Ranja">🧃<span>Ranja</span></button>
-        <button class="win-btn" data-drink="Frisdrank">🥤<span>Fris</span></button>
-        <button class="win-btn" data-drink="Overig">🥛<span>Overig</span></button>
-      </div>
+      <div class="drink-grid" id="drinkGrid"></div>
 
       <div class="panel-title">2. Tik Hoeveelheid (direct opslaan):</div>
-      <div class="amount-grid" id="amountGrid">
-        <button class="win-btn amount-btn" data-ml="50">50 ml</button>
-        <button class="win-btn amount-btn" data-ml="75">75 ml</button>
-        <button class="win-btn amount-btn" data-ml="100">100 ml</button>
-        <button class="win-btn amount-btn" data-ml="130">130 ml</button>
-        <button class="win-btn amount-btn" data-ml="150">150 ml</button>
-        <button class="win-btn amount-btn" data-ml="200">200 ml</button>
-        <button class="win-btn amount-btn" data-ml="250">250 ml</button>
-        <button class="win-btn amount-btn" data-ml="330">330 ml</button>
-        <button class="win-btn amount-btn" data-ml="500">500 ml</button>
-      </div>
+      <div class="amount-grid" id="amountGrid"></div>
     </div>
 
-    <!-- Rechterkant: Logboek -->
     <div class="panel">
       <div class="panel-title">Invoer van gekozen dag:</div>
       <div class="log-list" id="logList">
@@ -265,6 +334,38 @@
   <div class="status-bar">
     <span id="fbStatus">Verbinden met Firebase...</span>
     <span id="selectedDrinkLabel">Gekozen: Koffie</span>
+  </div>
+
+  <!-- Tegels Beheren Modal -->
+  <div id="manageModal">
+    <div class="modal-header">
+      <span>⚙️ Tegels beheren (Dranken &amp; Hoeveelheden)</span>
+      <button class="win-btn" id="btnCloseManage" style="padding:2px 10px;font-size:16px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="manage-box">
+        <div class="panel-title" style="margin:0;">Drank-tegels</div>
+        <div class="add-row">
+          <input type="text" id="newDrinkIcon" value="☕" style="width:64px;text-align:center;" maxlength="4" placeholder="Icoon">
+          <input type="text" id="newDrinkName" style="flex:1;min-width:120px;" placeholder="Naam (bijv. Melk)">
+          <button class="win-btn" id="btnAddDrink" style="padding:6px 12px;">+ Toevoegen</button>
+        </div>
+        <div class="chip-list" id="manageDrinksList"></div>
+      </div>
+
+      <div class="manage-box">
+        <div class="panel-title" style="margin:0;">Hoeveelheid-tegels (ml)</div>
+        <div class="add-row">
+          <input type="number" id="newAmountMl" min="1" max="2000" style="width:130px;" placeholder="ml (bijv. 180)">
+          <button class="win-btn" id="btnAddAmount" style="padding:6px 12px;">+ Toevoegen</button>
+        </div>
+        <div class="chip-list" id="manageAmountsList"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="win-btn" id="btnResetDefaults" style="padding:8px 14px;">↺ Standaard herstellen</button>
+      <button class="win-btn" id="btnDoneManage" style="padding:8px 20px;background:#000080;color:#fff;">✔ Gereed</button>
+    </div>
   </div>
 
   <script type="module">
@@ -286,56 +387,197 @@
 
     const LIMIT_DAY = 1000;
     const LIMIT_48 = 2000;
+    const LOCAL_CFG_KEY = "vocht_pos_config_v1";
 
-    let selectedDrink = "Koffie";
+    const DEFAULT_CONFIG = {
+      drinks: [
+        { icon: "☕", name: "Koffie" },
+        { icon: "🍵", name: "Thee" },
+        { icon: "💧", name: "Water" },
+        { icon: "🧃", name: "Ranja" },
+        { icon: "🥤", name: "Fris" },
+        { icon: "🥛", name: "Overig" }
+      ],
+      amounts: [50, 75, 100, 130, 150, 200, 250, 330, 500]
+    };
+
+    let config = loadLocalConfig();
+    let selectedDrink = config.drinks[0]?.name || "Koffie";
     let allLogs = {};
 
     const datePicker = document.getElementById("datePicker");
-    const todayStr = new Date().toISOString().split("T")[0];
-    datePicker.value = todayStr;
+    datePicker.value = new Date().toISOString().split("T")[0];
 
-    // Drank selecteren
-    document.querySelectorAll("#drinkGrid .win-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#drinkGrid .win-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        selectedDrink = btn.dataset.drink;
-        document.getElementById("selectedDrinkLabel").textContent = "Gekozen: " + selectedDrink;
+    function loadLocalConfig() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CFG_KEY);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        return {
+          drinks: Array.isArray(parsed.drinks) && parsed.drinks.length ? parsed.drinks : structuredClone(DEFAULT_CONFIG.drinks),
+          amounts: Array.isArray(parsed.amounts) && parsed.amounts.length ? parsed.amounts : structuredClone(DEFAULT_CONFIG.amounts)
+        };
+      } catch {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    async function saveConfig() {
+      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(config));
+      renderTiles();
+      renderManageLists();
+      try {
+        await set(ref(db, "proggies/vocht/config"), config);
+        document.getElementById("fbStatus").textContent = "Tegels opgeslagen in Firebase";
+      } catch (e) {
+        document.getElementById("fbStatus").textContent = "Alleen lokaal opgeslagen: " + e.message;
+      }
+    }
+
+    function renderTiles() {
+      const drinkGrid = document.getElementById("drinkGrid");
+      drinkGrid.innerHTML = "";
+
+      if (!config.drinks.some(d => d.name === selectedDrink)) {
+        selectedDrink = config.drinks[0]?.name || "Koffie";
+      }
+
+      config.drinks.forEach(d => {
+        const btn = document.createElement("button");
+        btn.className = "win-btn" + (d.name === selectedDrink ? " selected" : "");
+        btn.innerHTML = `${d.icon}<span>${d.name}</span>`;
+        btn.onclick = () => {
+          selectedDrink = d.name;
+          document.getElementById("selectedDrinkLabel").textContent = "Gekozen: " + selectedDrink;
+          renderTiles();
+        };
+        drinkGrid.appendChild(btn);
       });
+
+      document.getElementById("selectedDrinkLabel").textContent = "Gekozen: " + selectedDrink;
+
+      const amountGrid = document.getElementById("amountGrid");
+      amountGrid.innerHTML = "";
+
+      config.amounts.forEach(ml => {
+        const btn = document.createElement("button");
+        btn.className = "win-btn amount-btn";
+        btn.textContent = `${ml} ml`;
+        btn.onclick = async () => {
+          const dateKey = datePicker.value;
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+
+          const entryRef = push(ref(db, `proggies/vocht/logs/${dateKey}`));
+          document.getElementById("fbStatus").textContent = "Opslaan...";
+          try {
+            await set(entryRef, {
+              drank: selectedDrink,
+              ml: Number(ml),
+              tijd: timeStr,
+              ts: Date.now()
+            });
+            document.getElementById("fbStatus").textContent = `Opgeslagen: ${selectedDrink} ${ml} ml`;
+          } catch (e) {
+            document.getElementById("fbStatus").textContent = "Fout bij opslaan: " + e.message;
+          }
+        };
+        amountGrid.appendChild(btn);
+      });
+    }
+
+    function renderManageLists() {
+      const drinksEl = document.getElementById("manageDrinksList");
+      drinksEl.innerHTML = "";
+      config.drinks.forEach((d, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${d.icon} ${d.name}</span>`;
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.onclick = () => {
+          if (config.drinks.length <= 1) return alert("Minstens 1 dranktegel behouden.");
+          config.drinks.splice(idx, 1);
+          saveConfig();
+        };
+        chip.appendChild(del);
+        drinksEl.appendChild(chip);
+      });
+
+      const amountsEl = document.getElementById("manageAmountsList");
+      amountsEl.innerHTML = "";
+      config.amounts.forEach((ml, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${ml} ml</span>`;
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.onclick = () => {
+          if (config.amounts.length <= 1) return alert("Minstens 1 hoeveelheid behouden.");
+          config.amounts.splice(idx, 1);
+          saveConfig();
+        };
+        chip.appendChild(del);
+        amountsEl.appendChild(chip);
+      });
+    }
+
+    // Modal acties
+    const modal = document.getElementById("manageModal");
+    document.getElementById("btnManage").onclick = () => {
+      renderManageLists();
+      modal.classList.add("open");
+    };
+    document.getElementById("btnCloseManage").onclick = () => modal.classList.remove("open");
+    document.getElementById("btnDoneManage").onclick = () => modal.classList.remove("open");
+
+    document.getElementById("btnAddDrink").onclick = () => {
+      const icon = (document.getElementById("newDrinkIcon").value || "🥤").trim();
+      const name = document.getElementById("newDrinkName").value.trim();
+      if (!name) return;
+      config.drinks.push({ icon, name });
+      document.getElementById("newDrinkName").value = "";
+      saveConfig();
+    };
+
+    document.getElementById("btnAddAmount").onclick = () => {
+      const ml = parseInt(document.getElementById("newAmountMl").value, 10);
+      if (!ml || ml <= 0) return;
+      if (!config.amounts.includes(ml)) {
+        config.amounts.push(ml);
+        config.amounts.sort((a, b) => a - b);
+      }
+      document.getElementById("newAmountMl").value = "";
+      saveConfig();
+    };
+
+    document.getElementById("btnResetDefaults").onclick = () => {
+      config = structuredClone(DEFAULT_CONFIG);
+      selectedDrink = config.drinks[0].name;
+      saveConfig();
+    };
+
+    datePicker.addEventListener("change", renderLogs);
+
+    onValue(ref(db, "proggies/vocht/config"), (snap) => {
+      if (snap.exists()) {
+        const val = snap.val();
+        config = {
+          drinks: Array.isArray(val.drinks) && val.drinks.length ? val.drinks : structuredClone(DEFAULT_CONFIG.drinks),
+          amounts: Array.isArray(val.amounts) && val.amounts.length ? val.amounts : structuredClone(DEFAULT_CONFIG.amounts)
+        };
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(config));
+        renderTiles();
+        renderManageLists();
+      }
     });
 
-    // Hoeveelheid tikken -> direct opslaan in Firebase
-    document.querySelectorAll("#amountGrid .win-btn").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const ml = parseInt(btn.dataset.ml, 10);
-        const dateKey = datePicker.value;
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-
-        const entryRef = push(ref(db, `proggies/vocht/logs/${dateKey}`));
-        document.getElementById("fbStatus").textContent = "Opslaan...";
-        try {
-          await set(entryRef, {
-            drank: selectedDrink,
-            ml: ml,
-            tijd: timeStr,
-            ts: Date.now()
-          });
-          document.getElementById("fbStatus").textContent = `Opgeslagen: ${selectedDrink} ${ml} ml`;
-        } catch (e) {
-          document.getElementById("fbStatus").textContent = "Fout bij opslaan: " + e.message;
-        }
-      });
-    });
-
-    // Datum wijzigen
-    datePicker.addEventListener("change", render);
-
-    // Realtime luisteren naar Firebase
     onValue(ref(db, "proggies/vocht/logs"), (snapshot) => {
       allLogs = snapshot.val() || {};
       document.getElementById("fbStatus").textContent = "Firebase verbonden (live)";
-      render();
+      renderLogs();
     });
 
     function getPrevDateStr(dateStr) {
@@ -346,28 +588,23 @@
 
     function applyColor(box, val, limit) {
       box.classList.remove("green", "orange", "red");
-      if (val >= limit) {
-        box.classList.add("red");
-      } else if (val >= limit * 0.8) {
-        box.classList.add("orange");
-      } else {
-        box.classList.add("green");
-      }
+      if (val >= limit) box.classList.add("red");
+      else if (val >= limit * 0.8) box.classList.add("orange");
+      else box.classList.add("green");
     }
 
-    function render() {
+    function renderLogs() {
       const dateKey = datePicker.value;
       const prevKey = getPrevDateStr(dateKey);
 
       const dayData = allLogs[dateKey] || {};
       const prevData = allLogs[prevKey] || {};
 
-      // Totalen berekenen
       const entries = Object.entries(dayData).map(([key, val]) => ({ key, ...val }));
-      entries.sort((a, b) => (b.ts || 0) - (a.ts || 0)); // Nieuwste bovenaan
+      entries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
-      const totalToday = entries.reduce((sum, item) => sum + (item.ml || 0), 0);
-      const totalPrev = Object.values(prevData).reduce((sum, item) => sum + (item.ml || 0), 0);
+      const totalToday = entries.reduce((sum, item) => sum + (Number(item.ml) || 0), 0);
+      const totalPrev = Object.values(prevData).reduce((sum, item) => sum + (Number(item.ml) || 0), 0);
       const total48 = totalToday + totalPrev;
 
       document.getElementById("valToday").textContent = totalToday + " ml";
@@ -379,7 +616,6 @@
       applyColor(document.getElementById("boxToday"), totalToday, LIMIT_DAY);
       applyColor(document.getElementById("box48"), total48, LIMIT_48);
 
-      // Lijst tekenen
       const listEl = document.getElementById("logList");
       listEl.innerHTML = "";
       if (entries.length === 0) {
@@ -403,6 +639,8 @@
         listEl.appendChild(row);
       });
     }
+
+    renderTiles();
   </script>
 </body>
 </html>
