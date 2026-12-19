@@ -40,6 +40,7 @@
 
     .wrap {
       padding: 12px;
+      padding-bottom: 84px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -158,11 +159,41 @@
       align-self: flex-start;
     }
 
-    .msg {
+    /* TOAST MELDING */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      background: #145a24;
+      color: #fff;
+      border: 2px solid #2ecc71;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 9999;
+      max-width: 92vw;
       text-align: center;
-      font-size: 14px;
-      color: #a9d6ff;
-      min-height: 20px;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.error {
+      background: #7a0000;
+      border-color: #ff4d4d;
+    }
+
+    #toast.info {
+      background: #000080;
+      border-color: #66b2ff;
     }
   </style>
 </head>
@@ -182,7 +213,7 @@
       <div class="next-route" id="nextRouteText">-</div>
       <div class="prive-pill" id="privePill">PRIVE</div>
       <div class="field" style="margin-top:4px;">
-        <label for="afspraakDt">Afspraak datum/tijd (aanpassen indien nodig)</label>
+        <label for="afspraakDt">Afspraak datum/tijd</label>
         <input type="datetime-local" id="afspraakDt">
       </div>
     </div>
@@ -243,13 +274,14 @@
 
     <!-- STOP & OPSLAAN -->
     <button type="button" class="big-btn red" id="btnStopNow">
-      <span>🏁 STOP NU</span>
-      <span class="btn-sub">Vult huidige tijd in bij Stop</span>
+      <span>🏁 STOP NU (→ Archief)</span>
+      <span class="btn-sub">Vult huidige tijd in &amp; slaat direct op</span>
     </button>
 
-    <button type="button" class="big-btn dark" id="btnSave">💾 Rit opslaan (naar Archief bij Stop)</button>
-    <div class="msg" id="msgBar"></div>
+    <button type="button" class="big-btn dark" id="btnSave">💾 Handmatig opslaan</button>
   </div>
+
+  <div id="toast"></div>
 
   <datalist id="dlAdressen"></datalist>
   <datalist id="dlChauffeurs"></datalist>
@@ -286,6 +318,9 @@
     let activePlanningId = null;
     let activeVan = "";
     let activeNaar = "";
+    let isSaving = false;
+    let saveTimer = null;
+    let toastTimer = null;
 
     const els = {
       fbState: document.getElementById("fbState"),
@@ -304,8 +339,15 @@
       durText: document.getElementById("durText"),
       punctText: document.getElementById("punctText"),
       privePill: document.getElementById("privePill"),
-      msgBar: document.getElementById("msgBar")
+      toast: document.getElementById("toast")
     };
+
+    function showToast(msg, type = "ok") {
+      els.toast.textContent = msg;
+      els.toast.className = "show" + (type === "error" ? " error" : type === "info" ? " info" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { els.toast.className = ""; }, 2600);
+    }
 
     function toLocalInput(d = new Date()) {
       const p = n => String(n).padStart(2, "0");
@@ -348,15 +390,20 @@
     }
 
     async function learnLists(vals) {
+      let changed = false;
       const addU = (arr, v) => {
         const c = (v || "").trim();
-        if (c && !arr.some(x => x.toLowerCase() === c.toLowerCase())) arr.push(c);
+        if (c && !arr.some(x => x.toLowerCase() === c.toLowerCase())) {
+          arr.push(c);
+          changed = true;
+        }
       };
       addU(lists.adressen, vals.van);
       addU(lists.adressen, vals.naar);
       addU(lists.adressen, vals.stopAdres);
       addU(lists.chauffeurs, vals.chauffeur);
       addU(lists.bedrijven, vals.bedrijf);
+      if (!changed) return;
       localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
       fillDatalists();
       try { await set(ref(db, "proggies/vervoer/lijsten"), lists); } catch {}
@@ -434,129 +481,9 @@
       return { dur, status, badgeClass: cls || "ok", isPrive };
     }
 
-    [els.afspraakDt, els.startDt, els.stopDt, els.tussenstopTijd, els.chauffeurInput, els.bedrijfInput].forEach(el => {
-      el.addEventListener("input", evaluate);
-      el.addEventListener("change", evaluate);
-    });
-
-    function isPlannedDoneOrOpen(evId, isoLocal) {
-      return trips.some(t =>
-        (t.planningId && t.planningId === evId && t.afspraak === isoLocal) ||
-        (!t.planningId && t.afspraak === isoLocal)
-      );
-    }
-
-    function loadFirstUpcoming() {
-      const now = new Date();
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-      // 1. Eerst een openstaande rit (zonder Stop)
-      const openTrips = trips
-        .filter(t => !(t.stop || "").trim())
-        .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
-
-      if (openTrips.length) {
-        const t = openTrips[0];
-        activeTripId = t.id;
-        activePlanningId = t.planningId || null;
-        activeVan = t.van || "";
-        activeNaar = t.naar || "";
-        els.nextAfspraakText.textContent = (t.afspraak || "-").replace("T", " ");
-        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
-        els.afspraakDt.value = t.afspraak || toLocalInput();
-        els.startDt.value = t.start || "";
-        els.stopDt.value = t.stop || "";
-        els.stopAdresInput.value = t.stopAdres || "";
-        els.tussenstopTijd.value = t.tussenstopTijd || "";
-        els.chauffeurInput.value = t.chauffeur || "";
-        els.bedrijfInput.value = t.bedrijf || "";
-        evaluate();
-        return;
-      }
-
-      // 2. Anders eerstvolgende geplande rit die nog niet in ritten/archief staat
-      let planned = [];
-      plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
-      planned = planned
-        .filter(x => x.dt >= startOfToday && !isPlannedDoneOrOpen(x.id, toLocalInput(x.dt)))
-        .sort((a, b) => a.dt - b.dt);
-
-      if (planned.length) {
-        const ev = planned[0];
-        const iso = toLocalInput(ev.dt);
-        activeTripId = null;
-        activePlanningId = ev.id;
-        activeVan = ev.van || "";
-        activeNaar = ev.naar || "";
-        els.nextAfspraakText.textContent = iso.replace("T", " ");
-        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
-        els.afspraakDt.value = iso;
-        els.startDt.value = "";
-        els.stopDt.value = "";
-        els.stopAdresInput.value = "";
-        els.tussenstopTijd.value = "";
-        evaluate();
-        return;
-      }
-
-      activeTripId = null;
-      activePlanningId = null;
-      els.nextAfspraakText.textContent = "Geen geplande rit";
-      els.nextRouteText.textContent = "Voeg een rit toe op de tablet";
-      evaluate();
-    }
-
-    document.getElementById("btnStart").onclick = () => {
-      els.startDt.value = toLocalInput();
-      evaluate();
-      els.msgBar.textContent = "Starttijd ingevuld.";
-    };
-
-    // Blauwe knop: huidige tijd + GPS-adres ophalen
-    document.getElementById("btnTussenstop").onclick = () => {
-      els.tussenstopTijd.value = toTimeInput();
-      evaluate();
-      els.msgBar.textContent = "Tussenstoptijd ingevuld — GPS-adres ophalen...";
-
-      if (!navigator.geolocation) {
-        els.msgBar.textContent = "Geen GPS beschikbaar op dit toestel. Typ adres handmatig.";
-        els.stopAdresInput.focus();
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          try {
-            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
-            const data = await resp.json();
-            const addr = data.address || {};
-            const straat = [addr.road || "", addr.house_number || ""].filter(Boolean).join(" ").trim();
-            const plaats = addr.city || addr.town || addr.village || addr.municipality || "";
-            const mooiAdres = [straat, plaats].filter(Boolean).join(", ") || (data.display_name ? data.display_name.split(",").slice(0, 2).join(", ") : `${lat.toFixed(5)}, ${lon.toFixed(5)}`);
-            els.stopAdresInput.value = mooiAdres;
-            els.msgBar.textContent = "Tussenstop GPS-adres & tijd ingevuld!";
-          } catch {
-            els.stopAdresInput.value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
-            els.msgBar.textContent = "GPS-coördinaten & tijd ingevuld.";
-          }
-        },
-        (err) => {
-          els.msgBar.textContent = "GPS niet gelukt (" + err.message + "). Typ adres handmatig.";
-          els.stopAdresInput.focus();
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    };
-
-    document.getElementById("btnStopNow").onclick = () => {
-      els.stopDt.value = toLocalInput();
-      evaluate();
-      els.msgBar.textContent = "Stoptijd ingevuld — druk op Rit opslaan.";
-    };
-
-    document.getElementById("btnSave").onclick = async () => {
+    async function saveNow(toastMsg = "✅ Live opgeslagen") {
+      if (isSaving) return;
+      isSaving = true;
       const info = evaluate();
       const payload = {
         planningId: activePlanningId || "",
@@ -580,14 +507,157 @@
         if (activeTripId) {
           await update(ref(db, `proggies/vervoer/ritten/${activeTripId}`), payload);
         } else {
-          await set(push(ref(db, "proggies/vervoer/ritten")), payload);
+          const newRef = push(ref(db, "proggies/vervoer/ritten"));
+          activeTripId = newRef.key;
+          await set(newRef, payload);
         }
         await learnLists(payload);
-        els.msgBar.textContent = payload.stop ? "Opgeslagen & verplaatst naar Archief!" : "Rit opgeslagen!";
+        showToast(payload.stop ? "✅ Afgerond & verplaatst naar Archief!" : toastMsg);
       } catch (err) {
-        els.msgBar.textContent = "Fout bij opslaan: " + err.message;
+        showToast("❌ Fout bij opslaan: " + err.message, "error");
+      } finally {
+        isSaving = false;
       }
+    }
+
+    function scheduleAutoSave(msg = "✅ Automatisch opgeslagen") {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveNow(msg), 600);
+    }
+
+    // Live auto-save zodra je een veld aanpast
+    [els.afspraakDt, els.startDt, els.stopDt, els.stopAdresInput, els.tussenstopTijd, els.chauffeurInput, els.bedrijfInput].forEach(el => {
+      el.addEventListener("input", () => {
+        evaluate();
+        scheduleAutoSave("✅ Veld live opgeslagen");
+      });
+      el.addEventListener("change", () => {
+        evaluate();
+        scheduleAutoSave("✅ Veld live opgeslagen");
+      });
+    });
+
+    function isPlannedDoneOrOpen(evId, isoLocal) {
+      return trips.some(t =>
+        (t.planningId && t.planningId === evId && t.afspraak === isoLocal) ||
+        (!t.planningId && t.afspraak === isoLocal)
+      );
+    }
+
+    function setInputIfNotFocused(el, val) {
+      if (document.activeElement !== el) el.value = val || "";
+    }
+
+    function loadFirstUpcoming() {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // 1. Eerst een openstaande rit (zonder Stop)
+      const openTrips = trips
+        .filter(t => !(t.stop || "").trim())
+        .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
+
+      if (openTrips.length) {
+        const t = openTrips[0];
+        activeTripId = t.id;
+        activePlanningId = t.planningId || null;
+        activeVan = t.van || "";
+        activeNaar = t.naar || "";
+        els.nextAfspraakText.textContent = (t.afspraak || "-").replace("T", " ");
+        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
+        setInputIfNotFocused(els.afspraakDt, t.afspraak || toLocalInput());
+        setInputIfNotFocused(els.startDt, t.start || "");
+        setInputIfNotFocused(els.stopDt, t.stop || "");
+        setInputIfNotFocused(els.stopAdresInput, t.stopAdres || "");
+        setInputIfNotFocused(els.tussenstopTijd, t.tussenstopTijd || "");
+        setInputIfNotFocused(els.chauffeurInput, t.chauffeur || "");
+        setInputIfNotFocused(els.bedrijfInput, t.bedrijf || "");
+        evaluate();
+        return;
+      }
+
+      // 2. Anders eerstvolgende geplande rit die nog niet in ritten/archief staat
+      let planned = [];
+      plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
+      planned = planned
+        .filter(x => x.dt >= startOfToday && !isPlannedDoneOrOpen(x.id, toLocalInput(x.dt)))
+        .sort((a, b) => a.dt - b.dt);
+
+      if (planned.length) {
+        const ev = planned[0];
+        const iso = toLocalInput(ev.dt);
+        activeTripId = null;
+        activePlanningId = ev.id;
+        activeVan = ev.van || "";
+        activeNaar = ev.naar || "";
+        els.nextAfspraakText.textContent = iso.replace("T", " ");
+        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
+        setInputIfNotFocused(els.afspraakDt, iso);
+        setInputIfNotFocused(els.startDt, "");
+        setInputIfNotFocused(els.stopDt, "");
+        setInputIfNotFocused(els.stopAdresInput, "");
+        setInputIfNotFocused(els.tussenstopTijd, "");
+        evaluate();
+        return;
+      }
+
+      activeTripId = null;
+      activePlanningId = null;
+      els.nextAfspraakText.textContent = "Geen geplande rit";
+      els.nextRouteText.textContent = "Voeg een rit toe op de tablet";
+      evaluate();
+    }
+
+    document.getElementById("btnStart").onclick = async () => {
+      els.startDt.value = toLocalInput();
+      evaluate();
+      await saveNow("✅ Starttijd live opgeslagen!");
     };
+
+    // Blauwe knop: huidige tijd + GPS-adres + direct opslaan
+    document.getElementById("btnTussenstop").onclick = async () => {
+      els.tussenstopTijd.value = toTimeInput();
+      evaluate();
+      showToast("📍 GPS-adres ophalen...", "info");
+
+      if (!navigator.geolocation) {
+        await saveNow("✅ Tussenstoptijd opgeslagen (geen GPS)");
+        els.stopAdresInput.focus();
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const data = await resp.json();
+            const addr = data.address || {};
+            const straat = [addr.road || "", addr.house_number || ""].filter(Boolean).join(" ").trim();
+            const plaats = addr.city || addr.town || addr.village || addr.municipality || "";
+            const mooiAdres = [straat, plaats].filter(Boolean).join(", ") || (data.display_name ? data.display_name.split(",").slice(0, 2).join(", ") : `${lat.toFixed(5)}, ${lon.toFixed(5)}`);
+            els.stopAdresInput.value = mooiAdres;
+          } catch {
+            els.stopAdresInput.value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+          }
+          await saveNow("✅ Tussenstop GPS & tijd opgeslagen!");
+        },
+        async (err) => {
+          await saveNow("✅ Tussenstoptijd opgeslagen (GPS mislukt)");
+          els.stopAdresInput.focus();
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    };
+
+    document.getElementById("btnStopNow").onclick = async () => {
+      els.stopDt.value = toLocalInput();
+      evaluate();
+      await saveNow("✅ Stop opgeslagen & naar Archief!");
+    };
+
+    document.getElementById("btnSave").onclick = () => saveNow("✅ Rit opgeslagen!");
 
     onValue(ref(db, "proggies/vervoer/lijsten"), (snap) => {
       els.fbState.textContent = "Live";
