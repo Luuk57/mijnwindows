@@ -20,13 +20,20 @@ export const PATHS = {
   planning: "proggies/planning/afspraken",
   lijsten: "proggies/vervoer/lijsten",
   config: "proggies/instellingen/config",
-  vocht: "proggies/vocht/logs"
+  vocht: "proggies/vocht/logs",
+  kladblok: "proggies/kladblok/tekst"
 };
 
 export const DEFAULT_LISTS = {
   adressen: ["Stadskanaal", "Emmen"],
   chauffeurs: ["Luuk", "Jenny"],
   bedrijven: ["Prive", "Comtax", "Bluecab"]
+};
+
+export const DEFAULT_CONFIG = {
+  limitDay: 1000,
+  limit48: 2000,
+  dryWeight: 109
 };
 
 export function subscribe(path, onData, onError) {
@@ -37,49 +44,29 @@ export function subscribe(path, onData, onError) {
   );
 }
 
-export function setData(path, value) {
-  return set(ref(db, path), value);
-}
-
-export function updateData(path, value) {
-  return update(ref(db, path), value);
-}
-
+export function setData(path, value) { return set(ref(db, path), value); }
+export function updateData(path, value) { return update(ref(db, path), value); }
 export function pushData(path, value) {
   const newRef = push(ref(db, path));
   return set(newRef, value).then(() => newRef.key);
 }
+export function removeData(path) { return remove(ref(db, path)); }
 
-export function removeData(path) {
-  return remove(ref(db, path));
-}
-
-// Veilige rit-update: START/TUSSENSTOP raken STOP nooit aan.
 export async function saveTrip(tripId, payload, source = "telefoon") {
   const clean = { ...payload, source, ts: Date.now() };
-  if (tripId) {
-    await updateData(`${PATHS.ritten}/${tripId}`, clean);
-    return tripId;
-  }
+  if (tripId) { await updateData(`${PATHS.ritten}/${tripId}`, clean); return tripId; }
   return await pushData(PATHS.ritten, clean);
 }
 
-// Expliciet afronden van een rit (enige plek die stop vult en naar Archief verplaatst).
 export async function finishTrip(tripId, stopIso, extra = {}, source = "telefoon") {
   const clean = { ...extra, stop: stopIso, source, ts: Date.now() };
-  if (tripId) {
-    await updateData(`${PATHS.ritten}/${tripId}`, clean);
-    return tripId;
-  }
+  if (tripId) { await updateData(`${PATHS.ritten}/${tripId}`, clean); return tripId; }
   return await pushData(PATHS.ritten, clean);
 }
 
 export const WinBus = {
-  db, PATHS, DEFAULT_LISTS,
+  db, PATHS, DEFAULT_LISTS, DEFAULT_CONFIG,
   subscribe, setData, updateData, pushData, removeData,
   saveTrip, finishTrip
 };
-
-if (typeof window !== "undefined") {
-  window.WinBus = WinBus;
-}
+if (typeof window !== "undefined") window.WinBus = WinBus;

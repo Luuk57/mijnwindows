@@ -1,5 +1,4 @@
 // Centrale lijst met alle modules voor zowel tablet.html als telefoon.html.
-// Voeg hier één object toe om een nieuwe app automatisch op tablet én telefoon te tonen.
 export const MODULES = [
   {
     id: "kladblok",
