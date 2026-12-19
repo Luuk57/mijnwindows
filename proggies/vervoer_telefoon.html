@@ -11,7 +11,7 @@
       padding: 0;
       width: 100%;
       min-height: 100%;
-      background: #101820;
+      background: #0d141c;
       color: #fff;
       font-family: Arial, sans-serif;
     }
@@ -26,7 +26,7 @@
       font-weight: bold;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
 
     .back-btn {
@@ -34,13 +34,22 @@
       text-decoration: none;
       font-size: 15px;
       background: #1084d0;
-      padding: 6px 10px;
+      padding: 6px 12px;
       border-radius: 6px;
     }
 
+    .fb-pill {
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #37474f;
+    }
+    .fb-pill.live { background: #1e9e35; }
+    .fb-pill.err { background: #b81d13; }
+
     .wrap {
       padding: 12px;
-      padding-bottom: 92px;
+      padding-bottom: 96px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -49,42 +58,59 @@
     }
 
     .card {
-      background: #1e2a36;
-      border: 2px solid #3c546a;
-      border-radius: 10px;
+      background: #1b2633;
+      border: 2px solid #354b63;
+      border-radius: 12px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .next-label {
-      font-size: 13px;
-      text-transform: uppercase;
-      color: #8fd3ff;
+    .badge-top {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 12px;
       font-weight: bold;
+      text-transform: uppercase;
       letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #0056b3;
+      color: #fff;
     }
+    .badge-top.active { background: #1e9e35; }
 
-    .next-time {
-      font-size: 28px;
+    .afspraak-big {
+      font-size: 30px;
       font-weight: bold;
       color: #fff;
       line-height: 1.15;
     }
 
-    .next-route {
+    .route-big {
       font-size: 20px;
-      color: #ffd400;
       font-weight: bold;
+      color: #ffd400;
+    }
+
+    .prive-pill {
+      display: none;
+      align-self: flex-start;
+      background: #ffd400;
+      color: #000;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 20px;
     }
 
     .big-btn {
       width: 100%;
       border: none;
       border-radius: 12px;
-      padding: 18px 14px;
-      font-size: 22px;
+      padding: 20px 14px;
+      font-size: 23px;
       font-weight: bold;
       color: #fff;
       cursor: pointer;
@@ -98,12 +124,18 @@
     .big-btn.green { background: #1e9e35; }
     .big-btn.blue { background: #0066cc; }
     .big-btn.red { background: #b81d13; }
-    .big-btn.dark { background: #37474f; font-size: 18px; padding: 14px; }
+    .big-btn.dark { background: #37474f; font-size: 17px; padding: 14px; }
 
     .btn-sub {
       font-size: 14px;
       font-weight: normal;
       opacity: 0.95;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .field {
@@ -115,7 +147,7 @@
     .field label {
       font-size: 14px;
       font-weight: bold;
-      color: #c8d8e6;
+      color: #b8cce0;
     }
 
     input {
@@ -123,71 +155,46 @@
       font-size: 18px;
       padding: 12px;
       border-radius: 8px;
-      border: 2px solid #4a657d;
+      border: 2px solid #48637e;
       background: #fff;
       color: #000;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
     .status-box {
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
       text-align: center;
       font-size: 20px;
       font-weight: bold;
-      background: #2b3b4b;
-      border: 2px solid #4a657d;
+      background: #253445;
+      border: 2px solid #48637e;
     }
-
     .status-box.ok { background: #145a24; border-color: #2ecc71; }
     .status-box.early { background: #8a4f00; border-color: #f39c12; }
     .status-box.late { background: #7a0000; border-color: #ff4d4d; }
 
-    .prive-pill {
-      display: none;
-      background: #ffd400;
-      color: #000;
-      font-weight: bold;
-      font-size: 14px;
-      padding: 3px 10px;
-      border-radius: 20px;
-      align-self: flex-start;
-    }
-
-    .id-hint {
-      font-size: 12px;
-      color: #90a4ae;
-      word-break: break-all;
-    }
-
     #toast {
       position: fixed;
       left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%) translateY(20px);
+      bottom: 20px;
+      transform: translateX(-50%) translateY(24px);
       background: #145a24;
       color: #fff;
       border: 2px solid #2ecc71;
-      padding: 12px 18px;
+      padding: 12px 20px;
       border-radius: 10px;
       font-size: 16px;
       font-weight: bold;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
       z-index: 9999;
       max-width: 92vw;
       text-align: center;
     }
-
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    #toast.error { background: #7a0000; border-color: #ff4d4d; }
+    #toast.err { background: #7a0000; border-color: #ff4d4d; }
     #toast.info { background: #000080; border-color: #66b2ff; }
   </style>
 </head>
@@ -196,77 +203,69 @@
   <div class="topbar">
     <a class="back-btn" href="../telefoon.html">◀ Terug</a>
     <span>🚕 Vervoer</span>
-    <span id="fbState" style="font-size:13px;">Laden...</span>
+    <span class="fb-pill" id="fbPill">Laden...</span>
   </div>
 
   <div class="wrap">
+    <!-- BOVENAAN: 1e RIT UIT RITTEN OVERZICHT -->
     <div class="card">
-      <div class="next-label" id="nextLabel">Afspraak datum / tijd</div>
-      <div class="next-time" id="nextAfspraakText">Geen rit gevonden</div>
-      <div class="next-route" id="nextRouteText">-</div>
+      <div class="badge-top" id="ritBadge">Geen rit</div>
+      <div class="afspraak-big" id="afspraakText">-</div>
+      <div class="route-big" id="routeText">Wachten op gegevens...</div>
       <div class="prive-pill" id="privePill">PRIVE</div>
-      <div class="id-hint" id="syncInfo">Rit-ID: -</div>
-      <div class="field" style="margin-top:4px;">
-        <label for="afspraakDt">Afspraak datum/tijd</label>
-        <input type="datetime-local" id="afspraakDt">
-      </div>
     </div>
 
+    <!-- GROTE GROENE KNOP: START NU -->
     <button type="button" class="big-btn green" id="btnStart">
       <span>▶ START NU</span>
-      <span class="btn-sub" id="startSub">Nog niet gestart (alleen via knop)</span>
+      <span class="btn-sub" id="startSub">Nog niet gestart</span>
     </button>
 
+    <!-- GROTE BLAUWE KNOP: TUSSENSTOP (GPS) -->
     <button type="button" class="big-btn blue" id="btnTussenstop">
       <span>📍 TUSSENSTOP (GPS)</span>
-      <span class="btn-sub" id="tussenSub">Tik voor huidige tijd &amp; GPS-adres</span>
+      <span class="btn-sub" id="tussenSub">Vult tijd &amp; GPS-adres in</span>
     </button>
 
+    <!-- TUSSENSTOP VELDEN -->
     <div class="card">
       <div class="field">
-        <label for="stopAdresInput">Tussenstop adres (GPS / zelflerend)</label>
-        <input type="text" id="stopAdresInput" list="dlAdressen" placeholder="Wordt gevuld door GPS of typ zelf...">
+        <label for="stopAdres">Tussenstop adres (GPS / zelflerend)</label>
+        <input type="text" id="stopAdres" list="dlAdressen" placeholder="Wordt gevuld door GPS of typ zelf...">
       </div>
       <div class="field">
-        <label for="tussenstopTijd">Tussenstop tijd</label>
-        <input type="time" id="tussenstopTijd">
+        <label for="tussenTijd">Tussenstop tijd</label>
+        <input type="time" id="tussenTijd">
       </div>
     </div>
 
+    <!-- CHAUFFEUR & BEDRIJF (ZELFLEREND) -->
     <div class="card">
       <div class="row-2">
         <div class="field">
-          <label for="chauffeurInput">Chauffeur</label>
-          <input type="text" id="chauffeurInput" list="dlChauffeurs" placeholder="Luuk, Jenny">
+          <label for="chauffeur">Chauffeur</label>
+          <input type="text" id="chauffeur" list="dlChauffeurs" placeholder="Luuk, Jenny">
         </div>
         <div class="field">
-          <label for="bedrijfInput">Bedrijf</label>
-          <input type="text" id="bedrijfInput" list="dlBedrijven" placeholder="Prive, Comtax">
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="field">
-          <label for="startDt">Start datum/tijd</label>
-          <input type="datetime-local" id="startDt">
-        </div>
-        <div class="field">
-          <label for="stopDt">Stop datum/tijd</label>
-          <input type="datetime-local" id="stopDt">
+          <label for="bedrijf">Bedrijf</label>
+          <input type="text" id="bedrijf" list="dlBedrijven" placeholder="Prive, Comtax">
         </div>
       </div>
     </div>
 
+    <!-- DUUR & OP TIJD / TE VROEG / TE LAAT -->
     <div class="status-box" id="statusBox">
       <div>Duur rit: <span id="durText">-</span></div>
       <div id="punctText" style="margin-top:4px;font-size:18px;">Wacht op starttijd...</div>
     </div>
 
-    <button type="button" class="big-btn red" id="btnStopNow">
+    <!-- GROTE RODE KNOP: STOP NU (ENIGE KNOP DIE NAAR ARCHIEF ZET) -->
+    <button type="button" class="big-btn red" id="btnStop">
       <span>🏁 STOP NU (→ Archief)</span>
-      <span class="btn-sub">Vult huidige tijd in &amp; slaat direct op</span>
+      <span class="btn-sub" id="stopSub">Sluit de rit af &amp; zet in Archief</span>
     </button>
 
-    <button type="button" class="big-btn dark" id="btnSave">💾 Handmatig opslaan</button>
+    <button type="button" class="big-btn dark" id="btnSave">💾 Opslaan</button>
   </div>
 
   <div id="toast"></div>
@@ -292,81 +291,65 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const LOCAL_LISTS_KEY = "vervoer_lists_v1";
     const DEFAULT_LISTS = {
       adressen: ["Stadskanaal", "Emmen"],
       chauffeurs: ["Luuk", "Jenny"],
       bedrijven: ["Prive", "Comtax", "Bluecab"]
     };
 
-    let lists = loadLocalLists();
+    let lists = structuredClone(DEFAULT_LISTS);
     let trips = [];
     let plannedRaw = [];
-    let activeTripId = null;
-    let activePlanningId = null;
-    let activeVan = "";
-    let activeNaar = "";
-    let currentSlotKey = "";
-    let lockUntil = 0;
-    let toastTimer = null;
 
-    const els = {
-      fbState: document.getElementById("fbState"),
-      nextLabel: document.getElementById("nextLabel"),
-      nextAfspraakText: document.getElementById("nextAfspraakText"),
-      nextRouteText: document.getElementById("nextRouteText"),
-      syncInfo: document.getElementById("syncInfo"),
-      afspraakDt: document.getElementById("afspraakDt"),
-      startDt: document.getElementById("startDt"),
-      stopDt: document.getElementById("stopDt"),
-      startSub: document.getElementById("startSub"),
-      tussenSub: document.getElementById("tussenSub"),
-      stopAdresInput: document.getElementById("stopAdresInput"),
-      tussenstopTijd: document.getElementById("tussenstopTijd"),
-      chauffeurInput: document.getElementById("chauffeurInput"),
-      bedrijfInput: document.getElementById("bedrijfInput"),
-      statusBox: document.getElementById("statusBox"),
-      durText: document.getElementById("durText"),
-      punctText: document.getElementById("punctText"),
-      privePill: document.getElementById("privePill"),
-      toast: document.getElementById("toast")
+    // Huidige rit-staat (strikt gescheiden van de DOM)
+    let current = {
+      tripId: null,
+      planningId: "",
+      afspraak: "",
+      van: "",
+      naar: "",
+      start: "",
+      stop: "",
+      stopAdres: "",
+      tussenstopTijd: "",
+      chauffeur: "",
+      bedrijf: ""
     };
 
-    function showToast(msg, type = "ok") {
-      els.toast.textContent = msg;
-      els.toast.className = "show" + (type === "error" ? " error" : type === "info" ? " info" : "");
+    let lastLoadedKey = "";
+    let toastTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    function toast(msg, type = "ok") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show" + (type === "err" ? " err" : type === "info" ? " info" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { els.toast.className = ""; }, 2800);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2600);
     }
 
-    function toLocalInput(d = new Date()) {
+    function setFb(text, cls) {
+      const el = $("fbPill");
+      el.textContent = text;
+      el.className = "fb-pill" + (cls ? " " + cls : "");
+    }
+
+    function nowLocalDT() {
+      const d = new Date();
       const p = n => String(n).padStart(2, "0");
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
-    function toTimeInput(d = new Date()) {
+    function nowTime() {
+      const d = new Date();
       const p = n => String(n).padStart(2, "0");
       return `${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
-    function loadLocalLists() {
-      try {
-        const raw = localStorage.getItem(LOCAL_LISTS_KEY);
-        if (!raw) return structuredClone(DEFAULT_LISTS);
-        const p = JSON.parse(raw);
-        return {
-          adressen: Array.isArray(p.adressen) ? p.adressen : [...DEFAULT_LISTS.adressen],
-          chauffeurs: Array.isArray(p.chauffeurs) ? p.chauffeurs : [...DEFAULT_LISTS.chauffeurs],
-          bedrijven: Array.isArray(p.bedrijven) ? p.bedrijven : [...DEFAULT_LISTS.bedrijven]
-        };
-      } catch {
-        return structuredClone(DEFAULT_LISTS);
-      }
-    }
-
     function fillDatalists() {
       const fill = (id, arr) => {
-        const dl = document.getElementById(id);
+        const dl = $(id);
         dl.innerHTML = "";
         [...new Set(arr)].sort().forEach(v => {
           const opt = document.createElement("option");
@@ -381,20 +364,19 @@
 
     async function learnLists(vals) {
       let changed = false;
-      const addU = (arr, v) => {
+      const add = (arr, v) => {
         const c = (v || "").trim();
         if (c && !arr.some(x => x.toLowerCase() === c.toLowerCase())) {
           arr.push(c);
           changed = true;
         }
       };
-      addU(lists.adressen, vals.van);
-      addU(lists.adressen, vals.naar);
-      addU(lists.adressen, vals.stopAdres);
-      addU(lists.chauffeurs, vals.chauffeur);
-      addU(lists.bedrijven, vals.bedrijf);
+      add(lists.adressen, vals.van);
+      add(lists.adressen, vals.naar);
+      add(lists.adressen, vals.stopAdres);
+      add(lists.chauffeurs, vals.chauffeur);
+      add(lists.bedrijven, vals.bedrijf);
       if (!changed) return;
-      localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
       fillDatalists();
       try { await set(ref(db, "proggies/vervoer/lijsten"), lists); } catch {}
     }
@@ -428,100 +410,10 @@
       return out;
     }
 
-    function evaluate() {
-      const aMs = els.afspraakDt.value ? new Date(els.afspraakDt.value).getTime() : NaN;
-      const sMs = els.startDt.value ? new Date(els.startDt.value).getTime() : NaN;
-      const eMs = els.stopDt.value ? new Date(els.stopDt.value).getTime() : NaN;
-
-      let dur = "-";
-      if (!Number.isNaN(sMs) && !Number.isNaN(eMs) && eMs >= sMs) {
-        const dm = Math.round((eMs - sMs) / 60000);
-        const u = Math.floor(dm / 60);
-        const m = dm % 60;
-        dur = u > 0 ? `${u}u ${m}m` : `${dm} min`;
-      }
-      els.durText.textContent = dur;
-
-      let cls = "";
-      let status = "Wacht op starttijd...";
-      if (!Number.isNaN(aMs) && !Number.isNaN(sMs)) {
-        const diff = Math.round((sMs - aMs) / 60000);
-        if (diff < -15) {
-          cls = "early";
-          status = `TE VROEG (${diff} min)`;
-        } else if (diff > 15) {
-          cls = "late";
-          status = `TE LAAT (+${diff} min)`;
-        } else {
-          cls = "ok";
-          status = `OP TIJD (${diff >= 0 ? "+" : ""}${diff} min)`;
-        }
-      }
-      els.statusBox.className = "status-box" + (cls ? " " + cls : "");
-      els.punctText.textContent = status;
-
-      els.startSub.textContent = els.startDt.value
-        ? `Gestart: ${els.startDt.value.replace("T", " ")}`
-        : "Nog niet gestart (alleen via knop)";
-      els.tussenSub.textContent = els.tussenstopTijd.value
-        ? `Tussenstop: ${els.tussenstopTijd.value}`
-        : "Tik voor huidige tijd & GPS-adres";
-
-      const bLow = els.bedrijfInput.value.trim().toLowerCase();
-      const cLow = els.chauffeurInput.value.trim().toLowerCase();
-      const isPrive = bLow === "prive" || bLow === "privé" || cLow === "luuk" || cLow === "jenny";
-      els.privePill.style.display = isPrive ? "inline-block" : "none";
-
-      return { dur, status, badgeClass: cls || "ok", isPrive };
+    function toIsoLocal(d) {
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
-
-    async function saveNow(toastMsg = "✅ Live opgeslagen") {
-      lockUntil = Date.now() + 1200;
-      const info = evaluate();
-      const payload = {
-        planningId: activePlanningId || "",
-        afspraak: els.afspraakDt.value,
-        start: els.startDt.value,
-        stop: els.stopDt.value,
-        van: activeVan || "Stadskanaal",
-        naar: activeNaar || "Emmen",
-        stopAdres: els.stopAdresInput.value.trim(),
-        tussenstopTijd: els.tussenstopTijd.value,
-        chauffeur: els.chauffeurInput.value.trim(),
-        bedrijf: els.bedrijfInput.value.trim(),
-        ritDuur: info.dur,
-        status: info.status,
-        badgeClass: info.badgeClass,
-        isPrive: info.isPrive,
-        ts: Date.now()
-      };
-
-      try {
-        if (activeTripId) {
-          await update(ref(db, `proggies/vervoer/ritten/${activeTripId}`), payload);
-        } else {
-          const newRef = push(ref(db, "proggies/vervoer/ritten"));
-          activeTripId = newRef.key;
-          await set(newRef, payload);
-        }
-        els.syncInfo.textContent = `Rit-ID: ${activeTripId}`;
-        await learnLists(payload);
-        showToast(payload.stop ? "✅ Afgerond & verplaatst naar Archief!" : toastMsg);
-      } catch (err) {
-        showToast("❌ Firebase fout: " + err.message, "error");
-      }
-    }
-
-    // Alleen bij commit van een veld (change), nooit tijdens typen
-    [els.afspraakDt, els.stopDt, els.stopAdresInput, els.tussenstopTijd, els.chauffeurInput, els.bedrijfInput].forEach(el => {
-      el.addEventListener("input", evaluate);
-      el.addEventListener("change", () => {
-        evaluate();
-        if (activeTripId || els.startDt.value || els.stopAdresInput.value.trim() || els.chauffeurInput.value.trim() || els.bedrijfInput.value.trim()) {
-          saveNow("✅ Veld live opgeslagen");
-        }
-      });
-    });
 
     function isAlreadyInTrips(evId, isoLocal) {
       const evDate = (isoLocal || "").slice(0, 10);
@@ -531,104 +423,205 @@
       );
     }
 
-    function applyTripFields(t) {
-      els.afspraakDt.value = t.afspraak || toLocalInput();
-      els.startDt.value = t.start || "";
-      els.stopDt.value = t.stop || "";
-      els.stopAdresInput.value = t.stopAdres || "";
-      els.tussenstopTijd.value = t.tussenstopTijd || "";
-      els.chauffeurInput.value = t.chauffeur || "";
-      els.bedrijfInput.value = t.bedrijf || "";
+    function computeStatus() {
+      const aMs = current.afspraak ? new Date(current.afspraak).getTime() : NaN;
+      const sMs = current.start ? new Date(current.start).getTime() : NaN;
+      const eMs = current.stop ? new Date(current.stop).getTime() : NaN;
+
+      let dur = "-";
+      if (!Number.isNaN(sMs) && !Number.isNaN(eMs) && eMs >= sMs) {
+        const dm = Math.round((eMs - sMs) / 60000);
+        const u = Math.floor(dm / 60);
+        const m = dm % 60;
+        dur = u > 0 ? `${u}u ${m}m` : `${dm} min`;
+      }
+
+      let badgeClass = "ok";
+      let status = "Wacht op starttijd...";
+      if (!Number.isNaN(aMs) && !Number.isNaN(sMs)) {
+        const diff = Math.round((sMs - aMs) / 60000);
+        if (diff < -15) {
+          badgeClass = "early";
+          status = `TE VROEG (${diff} min)`;
+        } else if (diff > 15) {
+          badgeClass = "late";
+          status = `TE LAAT (+${diff} min)`;
+        } else {
+          badgeClass = "ok";
+          status = `OP TIJD (${diff >= 0 ? "+" : ""}${diff} min)`;
+        }
+      }
+
+      const bLow = (current.bedrijf || "").trim().toLowerCase();
+      const cLow = (current.chauffeur || "").trim().toLowerCase();
+      const isPrive = bLow === "prive" || bLow === "privé" || cLow === "luuk" || cLow === "jenny";
+
+      return { dur, status, badgeClass, isPrive };
     }
 
-    function loadFirstUpcoming() {
-      if (Date.now() < lockUntil) return;
+    function render() {
+      const info = computeStatus();
+
+      if (!current.afspraak && !current.van && !current.naar) {
+        $("ritBadge").textContent = "Geen rit";
+        $("ritBadge").className = "badge-top";
+        $("afspraakText").textContent = "Geen rit gevonden";
+        $("routeText").textContent = "Voeg een rit toe op de tablet";
+      } else {
+        $("ritBadge").textContent = current.tripId ? "Actieve rit" : "Eerstvolgende rit";
+        $("ritBadge").className = "badge-top" + (current.tripId ? " active" : "");
+        $("afspraakText").textContent = (current.afspraak || "-").replace("T", " ");
+        $("routeText").textContent = `${current.van || "?"} → ${current.naar || "?"}`;
+      }
+
+      $("startSub").textContent = current.start ? `Gestart: ${current.start.replace("T", " ")}` : "Nog niet gestart";
+      $("tussenSub").textContent = current.tussenstopTijd ? `Tussenstop: ${current.tussenstopTijd}` : "Vult tijd & GPS-adres in";
+      $("stopSub").textContent = current.stop ? `Gestopt: ${current.stop.replace("T", " ")}` : "Sluit de rit af & zet in Archief";
+
+      $("durText").textContent = info.dur;
+      $("punctText").textContent = info.status;
+      $("statusBox").className = "status-box" + (current.start ? " " + info.badgeClass : "");
+      $("privePill").style.display = info.isPrive ? "inline-block" : "none";
+    }
+
+    function pickFirstRit() {
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      // 1. Eerst openstaande rit (zonder Stop)
+      // 1. Eerst openstaande rit (zonder Stop) -> exact gelijk aan tablet
       const openTrips = trips
         .filter(t => !(t.stop || "").trim())
         .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
 
       if (openTrips.length) {
         const t = openTrips[0];
-        const slotKey = `trip_${t.id}`;
-        activeTripId = t.id;
-        activePlanningId = t.planningId || null;
-        activeVan = t.van || "";
-        activeNaar = t.naar || "";
-        els.nextLabel.textContent = "Actieve rit (1e in Ritten overzicht)";
-        els.nextAfspraakText.textContent = (t.afspraak || "-").replace("T", " ");
-        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
-        els.syncInfo.textContent = `Rit-ID: ${t.id}`;
-
-        const focused = document.activeElement && document.activeElement.tagName === "INPUT";
-        if (!focused || slotKey !== currentSlotKey) {
-          currentSlotKey = slotKey;
-          applyTripFields(t);
+        const key = `trip_${t.id}`;
+        current = {
+          tripId: t.id,
+          planningId: t.planningId || "",
+          afspraak: t.afspraak || "",
+          van: t.van || "",
+          naar: t.naar || "",
+          start: t.start || "",
+          stop: "", // open rit heeft altijd lege stop
+          stopAdres: t.stopAdres || "",
+          tussenstopTijd: t.tussenstopTijd || "",
+          chauffeur: t.chauffeur || "",
+          bedrijf: t.bedrijf || ""
+        };
+        if (key !== lastLoadedKey || document.activeElement?.tagName !== "INPUT") {
+          lastLoadedKey = key;
+          $("stopAdres").value = current.stopAdres;
+          $("tussenTijd").value = current.tussenstopTijd;
+          $("chauffeur").value = current.chauffeur;
+          $("bedrijf").value = current.bedrijf;
         }
-        evaluate();
+        render();
         return;
       }
 
-      // 2. Anders eerstvolgende geplande rit (start blijft LEEG tot knop START NU)
+      // 2. Anders eerstvolgende geplande rit
       let planned = [];
       plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
       planned = planned
-        .filter(x => x.dt >= startOfToday && !isAlreadyInTrips(x.id, toLocalInput(x.dt)))
+        .filter(x => x.dt >= startOfToday && !isAlreadyInTrips(x.id, toIsoLocal(x.dt)))
         .sort((a, b) => a.dt - b.dt);
 
       if (planned.length) {
         const ev = planned[0];
-        const iso = toLocalInput(ev.dt);
-        const slotKey = `plan_${ev.id}_${iso}`;
-        activeTripId = null;
-        activePlanningId = ev.id;
-        activeVan = ev.van || "";
-        activeNaar = ev.naar || "";
-        els.nextLabel.textContent = "Eerstvolgende rit (1e in Ritten overzicht)";
-        els.nextAfspraakText.textContent = iso.replace("T", " ");
-        els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
-        els.syncInfo.textContent = `Planning-ID: ${ev.id} (nog niet gestart)`;
-
-        if (slotKey !== currentSlotKey) {
-          currentSlotKey = slotKey;
-          els.afspraakDt.value = iso;
-          els.startDt.value = "";
-          els.stopDt.value = "";
-          els.stopAdresInput.value = "";
-          els.tussenstopTijd.value = "";
+        const iso = toIsoLocal(ev.dt);
+        const key = `plan_${ev.id}_${iso}`;
+        current = {
+          tripId: null,
+          planningId: ev.id,
+          afspraak: iso,
+          van: ev.van || "",
+          naar: ev.naar || "",
+          start: "",
+          stop: "",
+          stopAdres: "",
+          tussenstopTijd: "",
+          chauffeur: $("chauffeur").value.trim(),
+          bedrijf: $("bedrijf").value.trim()
+        };
+        if (key !== lastLoadedKey) {
+          lastLoadedKey = key;
+          $("stopAdres").value = "";
+          $("tussenTijd").value = "";
         }
-        evaluate();
+        render();
         return;
       }
 
-      activeTripId = null;
-      activePlanningId = null;
-      currentSlotKey = "";
-      els.nextLabel.textContent = "Geen ritten";
-      els.nextAfspraakText.textContent = "Geen geplande rit";
-      els.nextRouteText.textContent = "Voeg een rit toe op de tablet";
-      els.syncInfo.textContent = "Rit-ID: -";
-      evaluate();
+      current = { tripId: null, planningId: "", afspraak: "", van: "", naar: "", start: "", stop: "", stopAdres: "", tussenstopTijd: "", chauffeur: "", bedrijf: "" };
+      lastLoadedKey = "";
+      render();
     }
 
-    // Enige plek waar startDt automatisch wordt gevuld
-    document.getElementById("btnStart").onclick = async () => {
-      els.startDt.value = toLocalInput();
-      evaluate();
-      await saveNow("✅ Starttijd live opgeslagen!");
+    async function saveToFirebase(msg, forceStop = false) {
+      if (!current.afspraak && !current.van && !current.naar) {
+        toast("⚠️ Geen actieve rit om op te slaan", "info");
+        return;
+      }
+
+      current.stopAdres = $("stopAdres").value.trim();
+      current.tussenstopTijd = $("tussenTijd").value;
+      current.chauffeur = $("chauffeur").value.trim();
+      current.bedrijf = $("bedrijf").value.trim();
+
+      // Veiligheid: alleen STOP NU mag current.stop vullen
+      if (!forceStop) current.stop = "";
+
+      const info = computeStatus();
+      const payload = {
+        planningId: current.planningId || "",
+        afspraak: current.afspraak,
+        start: current.start,
+        stop: current.stop,
+        van: current.van || "Stadskanaal",
+        naar: current.naar || "Emmen",
+        stopAdres: current.stopAdres,
+        tussenstopTijd: current.tussenstopTijd,
+        chauffeur: current.chauffeur,
+        bedrijf: current.bedrijf,
+        ritDuur: info.dur,
+        status: info.status,
+        badgeClass: info.badgeClass,
+        isPrive: info.isPrive,
+        ts: Date.now()
+      };
+
+      try {
+        if (current.tripId) {
+          await update(ref(db, `proggies/vervoer/ritten/${current.tripId}`), payload);
+        } else {
+          const newRef = push(ref(db, "proggies/vervoer/ritten"));
+          current.tripId = newRef.key;
+          await set(newRef, payload);
+        }
+        await learnLists(payload);
+        render();
+        toast(msg, "ok");
+      } catch (err) {
+        toast("❌ Fout: " + err.message, "err");
+      }
+    }
+
+    // 1. START NU -> vult alleen START, houdt STOP leeg!
+    $("btnStart").onclick = async () => {
+      current.start = nowLocalDT();
+      current.stop = "";
+      await saveToFirebase("✅ Rit gestart!", false);
     };
 
-    document.getElementById("btnTussenstop").onclick = async () => {
-      els.tussenstopTijd.value = toTimeInput();
-      evaluate();
-      showToast("📍 GPS-adres ophalen...", "info");
+    // 2. TUSSENSTOP (GPS) -> vult tijd + GPS-adres
+    $("btnTussenstop").onclick = async () => {
+      $("tussenTijd").value = nowTime();
+      current.tussenstopTijd = $("tussenTijd").value;
+      toast("📍 GPS-adres ophalen...", "info");
 
       if (!navigator.geolocation) {
-        await saveNow("✅ Tussenstoptijd opgeslagen (geen GPS)");
-        els.stopAdresInput.focus();
+        await saveToFirebase("✅ Tussenstoptijd opgeslagen", false);
         return;
       }
 
@@ -639,34 +632,42 @@
           try {
             const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
             const data = await resp.json();
-            const addr = data.address || {};
-            const straat = [addr.road || "", addr.house_number || ""].filter(Boolean).join(" ").trim();
-            const plaats = addr.city || addr.town || addr.village || addr.municipality || "";
-            const mooiAdres = [straat, plaats].filter(Boolean).join(", ") || (data.display_name ? data.display_name.split(",").slice(0, 2).join(", ") : `${lat.toFixed(5)}, ${lon.toFixed(5)}`);
-            els.stopAdresInput.value = mooiAdres;
+            const a = data.address || {};
+            const straat = [a.road || "", a.house_number || ""].filter(Boolean).join(" ").trim();
+            const plaats = a.city || a.town || a.village || a.municipality || "";
+            $("stopAdres").value = [straat, plaats].filter(Boolean).join(", ") || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
           } catch {
-            els.stopAdresInput.value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+            $("stopAdres").value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
           }
-          await saveNow("✅ Tussenstop GPS & tijd opgeslagen!");
+          await saveToFirebase("✅ Tussenstop GPS & tijd opgeslagen!", false);
         },
-        async (err) => {
-          await saveNow("✅ Tussenstoptijd opgeslagen (GPS mislukt)");
-          showToast("⚠️ GPS niet beschikbaar (" + err.message + ")", "info");
+        async () => {
+          await saveToFirebase("✅ Tussenstoptijd opgeslagen (geen GPS)", false);
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
     };
 
-    document.getElementById("btnStopNow").onclick = async () => {
-      els.stopDt.value = toLocalInput();
-      evaluate();
-      await saveNow("✅ Stop opgeslagen & naar Archief!");
+    // 3. STOP NU -> ENIGE knop die STOP vult en rit naar Archief zet
+    $("btnStop").onclick = async () => {
+      current.stop = nowLocalDT();
+      await saveToFirebase("🏁 Rit gestopt & in Archief!", true);
     };
 
-    document.getElementById("btnSave").onclick = () => saveNow("✅ Rit opgeslagen!");
+    // 4. Handmatig opslaan
+    $("btnSave").onclick = () => saveToFirebase("✅ Opgeslagen!", false);
 
+    // 5. Auto-save bij aanpassen van Chauffeur / Bedrijf / Tussenstop
+    ["stopAdres", "tussenTijd", "chauffeur", "bedrijf"].forEach(id => {
+      $(id).addEventListener("change", () => {
+        if (current.tripId) saveToFirebase("✅ Bijgewerkt!", false);
+        else render();
+      });
+    });
+
+    // Firebase live listeners
     onValue(ref(db, "proggies/vervoer/lijsten"), (snap) => {
-      els.fbState.textContent = "Live";
+      setFb("Live", "live");
       if (snap.exists()) {
         const v = snap.val();
         lists = {
@@ -674,33 +675,23 @@
           chauffeurs: Array.isArray(v.chauffeurs) ? v.chauffeurs : [...DEFAULT_LISTS.chauffeurs],
           bedrijven: Array.isArray(v.bedrijven) ? v.bedrijven : [...DEFAULT_LISTS.bedrijven]
         };
-        localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
         fillDatalists();
       }
-    }, (err) => {
-      els.fbState.textContent = "Fout";
-      showToast("❌ Firebase leesfout: " + err.message, "error");
-    });
+    }, () => setFb("Fout", "err"));
 
     onValue(ref(db, "proggies/vervoer/ritten"), (snap) => {
-      els.fbState.textContent = "Live";
+      setFb("Live", "live");
       const val = snap.val() || {};
       trips = Object.entries(val).map(([id, item]) => ({ id, ...item }));
-      loadFirstUpcoming();
-    }, (err) => {
-      els.fbState.textContent = "Fout";
-      showToast("❌ Firebase ritten-fout: " + err.message, "error");
-    });
+      pickFirstRit();
+    }, () => setFb("Fout", "err"));
 
     onValue(ref(db, "proggies/planning/afspraken"), (snap) => {
-      els.fbState.textContent = "Live";
+      setFb("Live", "live");
       const val = snap.val() || {};
       plannedRaw = Object.entries(val).map(([id, item]) => ({ id, ...item }));
-      loadFirstUpcoming();
-    }, (err) => {
-      els.fbState.textContent = "Fout";
-      showToast("❌ Firebase planning-fout: " + err.message, "error");
-    });
+      pickFirstRit();
+    }, () => setFb("Fout", "err"));
 
     fillDatalists();
   </script>
