@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vervoer Logboek</title>
+  <title>Vervoer &amp; Planning</title>
   <style>
     * { box-sizing: border-box; }
     body, html {
@@ -30,12 +30,21 @@
       z-index: 20;
     }
 
+    .mode-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px 0 10px;
+    }
+
     .container {
       padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+
+    .page { display: none; flex-direction: column; gap: 10px; }
+    .page.active { display: flex; }
 
     .win-box {
       background: #dfdfdf;
@@ -57,11 +66,7 @@
       gap: 8px;
     }
 
-    .box-title {
-      font-size: 16px;
-      font-weight: bold;
-      color: #000080;
-    }
+    .box-title { font-size: 16px; font-weight: bold; color: #000080; }
 
     .form-grid {
       display: grid;
@@ -69,25 +74,14 @@
       gap: 8px;
     }
 
-    @media (max-width: 720px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
+    .field { display: flex; flex-direction: column; gap: 3px; }
     .field.span-2 { grid-column: span 2; }
     @media (max-width: 720px) { .field.span-2 { grid-column: span 1; } }
+    .field label { font-size: 13px; font-weight: bold; }
 
-    .field label {
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    input, select, textarea {
+    input, select {
       font-size: 15px;
       padding: 7px 8px;
       background: #fff;
@@ -124,12 +118,7 @@
     .badge.prive { background: #ffd400; color: #000; }
     .badge.plan { background: #000080; color: #fff; }
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     .win-btn {
       background: #c0c0c0;
@@ -155,14 +144,10 @@
       border-bottom: 2px solid #fff;
     }
 
-    .win-btn.primary { background: #000080; color: #fff; }
+    .win-btn.primary, .win-btn.active { background: #000080; color: #fff; }
     .win-btn.danger { color: #900; }
 
-    .trip-list, .plan-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .trip-list, .plan-list { display: flex; flex-direction: column; gap: 6px; }
 
     .trip-card, .plan-card {
       background: #fff;
@@ -173,7 +158,7 @@
       gap: 4px;
     }
 
-    .trip-card:first-child {
+    .trip-card:first-child, .plan-card.today {
       background: #e6f0ff;
       border-color: #000080;
     }
@@ -209,33 +194,29 @@
 
     @media print {
       body, html { background: #fff !important; }
-      .header, .no-print, .status-bar { display: none !important; }
+      .header, .mode-bar, .no-print, .status-bar { display: none !important; }
       #printHeader {
         display: block !important;
         border-bottom: 3px solid #000080;
         padding-bottom: 8px;
         margin-bottom: 10px;
       }
-      .win-box {
-        background: #fff !important;
-        border: 1px solid #888 !important;
-      }
-      .trip-card {
-        page-break-inside: avoid;
-        background: #fff !important;
-      }
-      .badge {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .win-box { background: #fff !important; border: 1px solid #888 !important; }
+      .trip-card { page-break-inside: avoid; background: #fff !important; }
+      .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
 <body>
 
   <div class="header">
-    <span>🚕 Vervoer Logboek</span>
+    <span>🚕 Vervoer &amp; Planning</span>
     <span id="fbBadge" style="font-size:13px;">Verbinden...</span>
+  </div>
+
+  <div class="mode-bar no-print">
+    <button type="button" class="win-btn active" data-mode="ritten">🚕 Ritten &amp; Gepland</button>
+    <button type="button" class="win-btn" data-mode="planning">📅 Planning beheren</button>
   </div>
 
   <div id="printHeader">
@@ -244,99 +225,153 @@
   </div>
 
   <div class="container">
-    <!-- Geplande ritten uit Planning-proggie -->
-    <div class="win-box no-print" id="plannedBox">
-      <div class="box-head">
-        <span class="box-title">📅 Geplande ritten (uit Planning)</span>
-        <span id="plannedCount" style="font-size:13px;font-weight:bold;">0 gepland</span>
+    <!-- TAB 1: RITTEN & GEPLAND -->
+    <div class="page active" id="page-ritten">
+      <div class="win-box no-print" id="plannedBox">
+        <div class="box-head">
+          <span class="box-title">📅 Geplande ritten</span>
+          <span id="plannedCount" style="font-size:13px;font-weight:bold;">0 gepland</span>
+        </div>
+        <div class="plan-list" id="plannedList">
+          <div style="font-size:13px;color:#555;">Geen geplande ritten.</div>
+        </div>
       </div>
-      <div class="plan-list" id="plannedList">
-        <div style="font-size:13px;color:#555;">Geen geplande ritten.</div>
+
+      <form class="win-box no-print" id="tripForm">
+        <div class="box-head">
+          <span class="box-title" id="formTitle">Nieuwe rit invoeren</span>
+          <span id="editingBadge" class="badge plan" style="display:none;">BEWERKEN</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="afspraakDt">Afspraak datum/tijd</label>
+            <input type="datetime-local" id="afspraakDt" required>
+          </div>
+          <div class="field">
+            <label for="startDt">Start datum/tijd</label>
+            <input type="datetime-local" id="startDt" required>
+          </div>
+          <div class="field">
+            <label for="stopDt">Stop datum/tijd</label>
+            <input type="datetime-local" id="stopDt">
+          </div>
+
+          <div class="field">
+            <label for="vanInput">Van (zelflerend)</label>
+            <input type="text" id="vanInput" list="dlAdressen" placeholder="Bijv. Stadskanaal" required>
+          </div>
+          <div class="field">
+            <label for="naarInput">Naar (zelflerend)</label>
+            <input type="text" id="naarInput" list="dlAdressen" placeholder="Bijv. Emmen" required>
+          </div>
+          <div class="field">
+            <label for="bedrijfInput">Bedrijf (zelflerend)</label>
+            <input type="text" id="bedrijfInput" list="dlBedrijven" placeholder="Prive, Comtax, Bluecab">
+          </div>
+
+          <div class="field span-2">
+            <label for="stopAdresInput">Tussenstop adres</label>
+            <input type="text" id="stopAdresInput" list="dlAdressen" placeholder="Optioneel tussenstop adres">
+          </div>
+          <div class="field">
+            <label for="tussenstopTijd">Tussenstop tijd</label>
+            <input type="time" id="tussenstopTijd">
+          </div>
+
+          <div class="field">
+            <label for="chauffeurInput">Chauffeur (zelflerend)</label>
+            <input type="text" id="chauffeurInput" list="dlChauffeurs" placeholder="Bijv. Luuk, Jenny">
+          </div>
+          <div class="field span-2">
+            <label for="opmerkingInput">Opmerking</label>
+            <input type="text" id="opmerkingInput" placeholder="Bijv. rolstoel, bijzonderheden...">
+          </div>
+        </div>
+
+        <div class="calc-bar">
+          <span>Rit duur: <strong id="calcDuration">-</strong></span>
+          <span id="calcPunctuality" class="badge ok">OP TIJD</span>
+          <span id="calcPrive" class="badge prive" style="display:none;">PRIVE</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="win-btn primary" id="btnSubmit">💾 Rit opslaan</button>
+          <button type="button" class="win-btn" id="btnNowStart">⏱️ Start nu</button>
+          <button type="button" class="win-btn" id="btnNowStop">🏁 Stop nu</button>
+          <button type="button" class="win-btn" id="btnClear">↺ Wissen / Annuleren</button>
+        </div>
+      </form>
+
+      <div class="win-box">
+        <div class="box-head">
+          <span class="box-title">Opgeslagen ritten (laatste bovenaan)</span>
+          <button type="button" class="win-btn primary no-print" id="btnProPdf">📄 PRO PDF</button>
+        </div>
+        <div class="trip-list" id="tripList">
+          <div style="padding:8px;color:#555;">Laden uit Firebase...</div>
+        </div>
       </div>
     </div>
 
-    <!-- Formulier -->
-    <form class="win-box no-print" id="tripForm">
-      <div class="box-head">
-        <span class="box-title" id="formTitle">Nieuwe rit invoeren</span>
-        <span id="editingBadge" class="badge plan" style="display:none;">BEWERKEN</span>
-      </div>
+    <!-- TAB 2: PLANNING BEHEREN -->
+    <div class="page" id="page-planning">
+      <form class="win-box" id="planForm">
+        <div class="box-title">Nieuwe planning / herhaling toevoegen</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="planAfspraakDt">Afspraak datum/tijd</label>
+            <input type="datetime-local" id="planAfspraakDt" required>
+          </div>
+          <div class="field">
+            <label for="planVan">Van</label>
+            <input type="text" id="planVan" list="dlAdressen" placeholder="Bijv. Stadskanaal" required>
+          </div>
+          <div class="field">
+            <label for="planNaar">Naar</label>
+            <input type="text" id="planNaar" list="dlAdressen" placeholder="Bijv. Emmen" required>
+          </div>
 
-      <div class="form-grid">
-        <div class="field">
-          <label for="afspraakDt">Afspraak datum/tijd</label>
-          <input type="datetime-local" id="afspraakDt" required>
+          <div class="field">
+            <label for="planHerhaling">Herhaling</label>
+            <select id="planHerhaling">
+              <option value="Geen">Geen</option>
+              <option value="Elke dag">Elke dag</option>
+              <option value="Om de dag">Om de dag</option>
+              <option value="Ma-wo-vrij">Ma-wo-vrij</option>
+              <option value="Di-do-za">Di-do-za</option>
+              <option value="Wekelijks">Wekelijks</option>
+              <option value="Maandelijks">Maandelijks</option>
+              <option value="Jaarlijks">Jaarlijks</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="planEindDatum">Einddatum herhaling</label>
+            <input type="date" id="planEindDatum">
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="submit" class="win-btn primary">💾 Planning opslaan</button>
+          </div>
         </div>
-        <div class="field">
-          <label for="startDt">Start datum/tijd</label>
-          <input type="datetime-local" id="startDt" required>
-        </div>
-        <div class="field">
-          <label for="stopDt">Stop datum/tijd</label>
-          <input type="datetime-local" id="stopDt">
-        </div>
+      </form>
 
-        <div class="field">
-          <label for="vanInput">Van (zelflerend)</label>
-          <input type="text" id="vanInput" list="dlAdressen" placeholder="Bijv. Stadskanaal" required>
+      <div class="win-box">
+        <div class="box-head">
+          <span class="box-title">Alle geplande reeksen</span>
+          <div class="btn-row">
+            <button type="button" class="win-btn active" data-filter="upcoming">Komend</button>
+            <button type="button" class="win-btn" data-filter="today">Vandaag</button>
+            <button type="button" class="win-btn" data-filter="all">Alles</button>
+          </div>
         </div>
-        <div class="field">
-          <label for="naarInput">Naar (zelflerend)</label>
-          <input type="text" id="naarInput" list="dlAdressen" placeholder="Bijv. Emmen" required>
-        </div>
-        <div class="field">
-          <label for="bedrijfInput">Bedrijf (zelflerend)</label>
-          <input type="text" id="bedrijfInput" list="dlBedrijven" placeholder="Prive, Comtax, Bluecab">
-        </div>
-
-        <div class="field span-2">
-          <label for="stopAdresInput">Tussenstop adres</label>
-          <input type="text" id="stopAdresInput" list="dlAdressen" placeholder="Optioneel tussenstop adres">
-        </div>
-        <div class="field">
-          <label for="tussenstopTijd">Tussenstop tijd</label>
-          <input type="time" id="tussenstopTijd">
-        </div>
-
-        <div class="field">
-          <label for="chauffeurInput">Chauffeur (zelflerend)</label>
-          <input type="text" id="chauffeurInput" list="dlChauffeurs" placeholder="Bijv. Luuk, Jenny">
-        </div>
-        <div class="field span-2">
-          <label for="opmerkingInput">Opmerking</label>
-          <input type="text" id="opmerkingInput" placeholder="Bijv. rolstoel, bijzonderheden...">
-        </div>
-      </div>
-
-      <datalist id="dlAdressen"></datalist>
-      <datalist id="dlChauffeurs"></datalist>
-      <datalist id="dlBedrijven"></datalist>
-
-      <div class="calc-bar">
-        <span>Rit duur: <strong id="calcDuration">-</strong></span>
-        <span id="calcPunctuality" class="badge ok">OP TIJD</span>
-        <span id="calcPrive" class="badge prive" style="display:none;">PRIVE</span>
-      </div>
-
-      <div class="btn-row">
-        <button type="submit" class="win-btn primary" id="btnSubmit">💾 Rit opslaan</button>
-        <button type="button" class="win-btn" id="btnNowStart">⏱️ Start nu</button>
-        <button type="button" class="win-btn" id="btnNowStop">🏁 Stop nu</button>
-        <button type="button" class="win-btn" id="btnClear">↺ Wissen / Annuleren</button>
-      </div>
-    </form>
-
-    <!-- Opgeslagen ritten -->
-    <div class="win-box">
-      <div class="box-head">
-        <span class="box-title">Opgeslagen ritten (laatste bovenaan)</span>
-        <button type="button" class="win-btn primary no-print" id="btnProPdf">📄 PRO PDF</button>
-      </div>
-      <div class="trip-list" id="tripList">
-        <div style="padding:8px;color:#555;">Laden uit Firebase...</div>
+        <div class="plan-list" id="planManageList"></div>
       </div>
     </div>
   </div>
+
+  <datalist id="dlAdressen"></datalist>
+  <datalist id="dlChauffeurs"></datalist>
+  <datalist id="dlBedrijven"></datalist>
 
   <div class="status-bar" id="statusBar">Gereed</div>
 
@@ -368,6 +403,7 @@
     let trips = [];
     let plannedRaw = [];
     let editingId = null;
+    let planFilter = "upcoming";
 
     const els = {
       afspraakDt: document.getElementById("afspraakDt"),
@@ -386,6 +422,7 @@
       tripList: document.getElementById("tripList"),
       plannedList: document.getElementById("plannedList"),
       plannedCount: document.getElementById("plannedCount"),
+      planManageList: document.getElementById("planManageList"),
       statusBar: document.getElementById("statusBar"),
       fbBadge: document.getElementById("fbBadge"),
       formTitle: document.getElementById("formTitle"),
@@ -394,8 +431,13 @@
     };
 
     function toLocalInputValue(date = new Date()) {
-      const pad = n => String(n).padStart(2, "0");
-      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      const p = n => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`;
+    }
+
+    function toDateStr(d) {
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     }
 
     function loadLocalLists() {
@@ -428,6 +470,15 @@
       fill("dlBedrijven", lists.bedrijven);
     }
 
+    document.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("page-" + btn.dataset.mode).classList.add("active");
+      };
+    });
+
     function evaluateTrip(afspraakStr, startStr, stopStr, bedrijfStr, chauffeurStr) {
       const afspraakMs = afspraakStr ? new Date(afspraakStr).getTime() : NaN;
       const startMs = startStr ? new Date(startStr).getTime() : NaN;
@@ -435,43 +486,31 @@
 
       let status = "ONBEKEND";
       let badgeClass = "ok";
-
       if (!Number.isNaN(afspraakMs) && !Number.isNaN(startMs)) {
         const diffMin = Math.round((startMs - afspraakMs) / 60000);
-        if (diffMin > 15) {
-          status = `TE LAAT (+${diffMin}m)`;
-          badgeClass = "late";
-        } else if (diffMin < -15) {
-          status = `TE VROEG (${diffMin}m)`;
-          badgeClass = "early";
-        } else {
-          status = `OP TIJD (${diffMin >= 0 ? "+" : ""}${diffMin}m)`;
-          badgeClass = "ok";
-        }
+        if (diffMin > 15) { status = `TE LAAT (+${diffMin}m)`; badgeClass = "late"; }
+        else if (diffMin < -15) { status = `TE VROEG (${diffMin}m)`; badgeClass = "early"; }
+        else { status = `OP TIJD (${diffMin >= 0 ? "+" : ""}${diffMin}m)`; badgeClass = "ok"; }
       }
 
       let durationText = "-";
       if (!Number.isNaN(startMs) && !Number.isNaN(stopMs) && stopMs >= startMs) {
-        const durationMin = Math.round((stopMs - startMs) / 60000);
-        const u = Math.floor(durationMin / 60);
-        const m = durationMin % 60;
-        durationText = u > 0 ? `${u}u ${m}m` : `${durationMin}m`;
+        const dm = Math.round((stopMs - startMs) / 60000);
+        const u = Math.floor(dm / 60);
+        const m = dm % 60;
+        durationText = u > 0 ? `${u}u ${m}m` : `${dm}m`;
       }
 
       const bLower = (bedrijfStr || "").trim().toLowerCase();
       const cLower = (chauffeurStr || "").trim().toLowerCase();
       const isPrive = bLower === "prive" || bLower === "privé" || cLower === "luuk" || cLower === "jenny";
-
       return { status, badgeClass, durationText, isPrive };
     }
 
     function updateCalcPreview() {
       const info = evaluateTrip(
-        els.afspraakDt.value,
-        els.startDt.value,
-        els.stopDt.value,
-        els.bedrijfInput.value,
-        els.chauffeurInput.value
+        els.afspraakDt.value, els.startDt.value, els.stopDt.value,
+        els.bedrijfInput.value, els.chauffeurInput.value
       );
       els.calcDuration.textContent = info.durationText;
       els.calcPunctuality.textContent = info.status;
@@ -506,16 +545,16 @@
       window.print();
     };
 
-    async function learnLists(van, naar, stopAdres, chauffeur, bedrijf) {
-      const addUnique = (arr, val) => {
-        const clean = (val || "").trim();
-        if (clean && !arr.some(x => x.toLowerCase() === clean.toLowerCase())) arr.push(clean);
+    async function learnLists(vals) {
+      const addU = (arr, v) => {
+        const c = (v || "").trim();
+        if (c && !arr.some(x => x.toLowerCase() === c.toLowerCase())) arr.push(c);
       };
-      addUnique(lists.adressen, van);
-      addUnique(lists.adressen, naar);
-      addUnique(lists.adressen, stopAdres);
-      addUnique(lists.chauffeurs, chauffeur);
-      addUnique(lists.bedrijven, bedrijf);
+      addU(lists.adressen, vals.van);
+      addU(lists.adressen, vals.naar);
+      addU(lists.adressen, vals.stopAdres);
+      addU(lists.chauffeurs, vals.chauffeur);
+      addU(lists.bedrijven, vals.bedrijf);
       localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
       fillDatalists();
       try { await set(ref(db, "proggies/vervoer/lijsten"), lists); } catch {}
@@ -523,45 +562,67 @@
 
     document.getElementById("tripForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const afspraak = els.afspraakDt.value;
-      const start = els.startDt.value;
-      const stop = els.stopDt.value;
-      const van = els.vanInput.value.trim();
-      const naar = els.naarInput.value.trim();
-      const stopAdres = els.stopAdresInput.value.trim();
-      const tussenstopTijd = els.tussenstopTijd.value;
-      const chauffeur = els.chauffeurInput.value.trim();
-      const bedrijf = els.bedrijfInput.value.trim();
-      const opmerking = els.opmerkingInput.value.trim();
-      const info = evaluateTrip(afspraak, start, stop, bedrijf, chauffeur);
-
       const payload = {
-        afspraak, start, stop, van, naar, stopAdres, tussenstopTijd,
-        chauffeur, bedrijf, opmerking,
-        ritDuur: info.durationText,
-        status: info.status,
-        badgeClass: info.badgeClass,
-        isPrive: info.isPrive,
+        afspraak: els.afspraakDt.value,
+        start: els.startDt.value,
+        stop: els.stopDt.value,
+        van: els.vanInput.value.trim(),
+        naar: els.naarInput.value.trim(),
+        bedrijf: els.bedrijfInput.value.trim(),
+        stopAdres: els.stopAdresInput.value.trim(),
+        tussenstopTijd: els.tussenstopTijd.value,
+        chauffeur: els.chauffeurInput.value.trim(),
+        opmerking: els.opmerkingInput.value.trim(),
         ts: editingId ? (trips.find(t => t.id === editingId)?.ts || Date.now()) : Date.now()
       };
+      const info = evaluateTrip(payload.afspraak, payload.start, payload.stop, payload.bedrijf, payload.chauffeur);
+      payload.ritDuur = info.durationText;
+      payload.status = info.status;
+      payload.badgeClass = info.badgeClass;
+      payload.isPrive = info.isPrive;
 
-      els.statusBar.textContent = editingId ? "Rit bijwerken..." : "Rit opslaan...";
       try {
         if (editingId) {
           await update(ref(db, `proggies/vervoer/ritten/${editingId}`), payload);
-          els.statusBar.textContent = `Rit bijgewerkt: ${van} → ${naar}`;
+          els.statusBar.textContent = `Rit bijgewerkt: ${payload.van} → ${payload.naar}`;
         } else {
           await set(push(ref(db, "proggies/vervoer/ritten")), payload);
-          els.statusBar.textContent = `Rit opgeslagen: ${van} → ${naar}`;
+          els.statusBar.textContent = `Rit opgeslagen: ${payload.van} → ${payload.naar}`;
         }
-        await learnLists(van, naar, stopAdres, chauffeur, bedrijf);
+        await learnLists(payload);
         resetForm();
       } catch (err) {
         els.statusBar.textContent = "Fout: " + err.message;
       }
     });
 
-    // Geplande ritten uitbreiden (komend / vandaag)
+    // Planning opslaan
+    document.getElementById("planForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const afspraak = document.getElementById("planAfspraakDt").value;
+      const van = document.getElementById("planVan").value.trim();
+      const naar = document.getElementById("planNaar").value.trim();
+      const herhaling = document.getElementById("planHerhaling").value;
+      const eindDatum = herhaling === "Geen" ? "" : document.getElementById("planEindDatum").value;
+
+      await set(push(ref(db, "proggies/planning/afspraken")), {
+        afspraak, van, naar, herhaling, eindDatum, ts: Date.now()
+      });
+      await learnLists({ van, naar });
+      els.statusBar.textContent = `Planning opgeslagen: ${van} → ${naar} (${herhaling})`;
+      document.getElementById("planVan").value = "";
+      document.getElementById("planNaar").value = "";
+    });
+
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        planFilter = btn.dataset.filter;
+        renderPlanManage();
+      };
+    });
+
     function expandPlanning(item) {
       const start = new Date(item.afspraak);
       if (Number.isNaN(start.getTime())) return [];
@@ -636,6 +697,40 @@
       });
     }
 
+    function renderPlanManage() {
+      const now = new Date();
+      const todayStr = toDateStr(now);
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let expanded = [];
+      plannedRaw.forEach(item => { expanded = expanded.concat(expandPlanning(item)); });
+      expanded.sort((a, b) => a.dt - b.dt);
+      if (planFilter === "today") expanded = expanded.filter(x => toDateStr(x.dt) === todayStr);
+      else if (planFilter === "upcoming") expanded = expanded.filter(x => x.dt >= startOfToday);
+
+      els.planManageList.innerHTML = "";
+      if (!expanded.length) {
+        els.planManageList.innerHTML = `<div style="padding:8px;color:#555;">Geen planningen gevonden.</div>`;
+        return;
+      }
+      expanded.forEach(ev => {
+        const dStr = toDateStr(ev.dt);
+        const isToday = dStr === todayStr;
+        const card = document.createElement("div");
+        card.className = "plan-card" + (isToday ? " today" : "");
+        card.innerHTML = `
+          <div class="line-1">
+            <div>${ev.van} → ${ev.naar} <span class="badge plan">${ev.herhaling || "Geen"}</span></div>
+            <button type="button" class="win-btn danger del-plan">🗑️ Delete</button>
+          </div>
+          <div class="line-2">
+            <span>Datum/tijd: <strong>${toLocalInputValue(ev.dt).replace("T", " ")}</strong>${ev.eindDatum ? ` (tot ${ev.eindDatum})` : ""}</span>
+          </div>
+        `;
+        card.querySelector(".del-plan").onclick = () => remove(ref(db, `proggies/planning/afspraken/${ev.id}`));
+        els.planManageList.appendChild(card);
+      });
+    }
+
     function renderTrips() {
       if (!trips.length) {
         els.tripList.innerHTML = `<div style="padding:8px;color:#555;">Nog geen ritten opgeslagen.</div>`;
@@ -692,9 +787,7 @@
           updateCalcPreview();
           els.afspraakDt.scrollIntoView({ behavior: "smooth" });
         };
-        card.querySelector(".del-btn").onclick = async () => {
-          await remove(ref(db, `proggies/vervoer/ritten/${t.id}`));
-        };
+        card.querySelector(".del-btn").onclick = () => remove(ref(db, `proggies/vervoer/ritten/${t.id}`));
         card.querySelector(".pdf-row-btn").onclick = () => {
           document.getElementById("printMeta").textContent =
             `Rit: ${t.van} → ${t.naar} | Afspraak: ${(t.afspraak || "").replace("T", " ")} | Status: ${info.status}`;
@@ -721,9 +814,7 @@
     onValue(ref(db, "proggies/vervoer/ritten"), (snap) => {
       els.fbBadge.textContent = "Firebase live";
       const val = snap.val() || {};
-      trips = Object.entries(val)
-        .map(([id, item]) => ({ id, ...item }))
-        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      trips = Object.entries(val).map(([id, item]) => ({ id, ...item })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
       renderTrips();
     });
 
@@ -732,8 +823,10 @@
       const val = snap.val() || {};
       plannedRaw = Object.entries(val).map(([id, item]) => ({ id, ...item }));
       renderPlanned();
+      renderPlanManage();
     });
 
+    document.getElementById("planAfspraakDt").value = toLocalInputValue();
     fillDatalists();
     resetForm();
   </script>
