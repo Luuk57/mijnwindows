@@ -40,7 +40,7 @@
 
     .wrap {
       padding: 12px;
-      padding-bottom: 84px;
+      padding-bottom: 92px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -159,6 +159,12 @@
       align-self: flex-start;
     }
 
+    .id-hint {
+      font-size: 12px;
+      color: #90a4ae;
+      word-break: break-all;
+    }
+
     #toast {
       position: fixed;
       left: 50%;
@@ -194,31 +200,28 @@
   </div>
 
   <div class="wrap">
-    <!-- 1e RIT UIT RITTENOVERZICHT (sync met tablet) -->
     <div class="card">
       <div class="next-label" id="nextLabel">Afspraak datum / tijd</div>
       <div class="next-time" id="nextAfspraakText">Geen rit gevonden</div>
       <div class="next-route" id="nextRouteText">-</div>
       <div class="prive-pill" id="privePill">PRIVE</div>
+      <div class="id-hint" id="syncInfo">Rit-ID: -</div>
       <div class="field" style="margin-top:4px;">
         <label for="afspraakDt">Afspraak datum/tijd</label>
         <input type="datetime-local" id="afspraakDt">
       </div>
     </div>
 
-    <!-- GROTE GROENE KNOP: START -->
     <button type="button" class="big-btn green" id="btnStart">
       <span>▶ START NU</span>
-      <span class="btn-sub" id="startSub">Nog niet gestart</span>
+      <span class="btn-sub" id="startSub">Nog niet gestart (alleen via knop)</span>
     </button>
 
-    <!-- GROTE BLAUWE KNOP: TUSSENSTOP (GPS ADRES + HUIDIGE TIJD) -->
     <button type="button" class="big-btn blue" id="btnTussenstop">
       <span>📍 TUSSENSTOP (GPS)</span>
       <span class="btn-sub" id="tussenSub">Tik voor huidige tijd &amp; GPS-adres</span>
     </button>
 
-    <!-- TUSSENSTOP VELDEN -->
     <div class="card">
       <div class="field">
         <label for="stopAdresInput">Tussenstop adres (GPS / zelflerend)</label>
@@ -230,7 +233,6 @@
       </div>
     </div>
 
-    <!-- CHAUFFEUR & BEDRIJF -->
     <div class="card">
       <div class="row-2">
         <div class="field">
@@ -254,13 +256,11 @@
       </div>
     </div>
 
-    <!-- DUUR & STATUS -->
     <div class="status-box" id="statusBox">
       <div>Duur rit: <span id="durText">-</span></div>
       <div id="punctText" style="margin-top:4px;font-size:18px;">Wacht op starttijd...</div>
     </div>
 
-    <!-- STOP & OPSLAAN -->
     <button type="button" class="big-btn red" id="btnStopNow">
       <span>🏁 STOP NU (→ Archief)</span>
       <span class="btn-sub">Vult huidige tijd in &amp; slaat direct op</span>
@@ -306,8 +306,8 @@
     let activePlanningId = null;
     let activeVan = "";
     let activeNaar = "";
-    let isSaving = false;
-    let saveTimer = null;
+    let currentSlotKey = "";
+    let lockUntil = 0;
     let toastTimer = null;
 
     const els = {
@@ -315,6 +315,7 @@
       nextLabel: document.getElementById("nextLabel"),
       nextAfspraakText: document.getElementById("nextAfspraakText"),
       nextRouteText: document.getElementById("nextRouteText"),
+      syncInfo: document.getElementById("syncInfo"),
       afspraakDt: document.getElementById("afspraakDt"),
       startDt: document.getElementById("startDt"),
       stopDt: document.getElementById("stopDt"),
@@ -335,7 +336,7 @@
       els.toast.textContent = msg;
       els.toast.className = "show" + (type === "error" ? " error" : type === "info" ? " info" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { els.toast.className = ""; }, 2600);
+      toastTimer = setTimeout(() => { els.toast.className = ""; }, 2800);
     }
 
     function toLocalInput(d = new Date()) {
@@ -459,8 +460,12 @@
       els.statusBox.className = "status-box" + (cls ? " " + cls : "");
       els.punctText.textContent = status;
 
-      els.startSub.textContent = els.startDt.value ? `Gestart: ${els.startDt.value.replace("T", " ")}` : "Nog niet gestart";
-      els.tussenSub.textContent = els.tussenstopTijd.value ? `Tussenstop: ${els.tussenstopTijd.value}` : "Tik voor huidige tijd & GPS-adres";
+      els.startSub.textContent = els.startDt.value
+        ? `Gestart: ${els.startDt.value.replace("T", " ")}`
+        : "Nog niet gestart (alleen via knop)";
+      els.tussenSub.textContent = els.tussenstopTijd.value
+        ? `Tussenstop: ${els.tussenstopTijd.value}`
+        : "Tik voor huidige tijd & GPS-adres";
 
       const bLow = els.bedrijfInput.value.trim().toLowerCase();
       const cLow = els.chauffeurInput.value.trim().toLowerCase();
@@ -471,8 +476,7 @@
     }
 
     async function saveNow(toastMsg = "✅ Live opgeslagen") {
-      if (isSaving) return;
-      isSaving = true;
+      lockUntil = Date.now() + 1200;
       const info = evaluate();
       const payload = {
         planningId: activePlanningId || "",
@@ -500,28 +504,22 @@
           activeTripId = newRef.key;
           await set(newRef, payload);
         }
+        els.syncInfo.textContent = `Rit-ID: ${activeTripId}`;
         await learnLists(payload);
         showToast(payload.stop ? "✅ Afgerond & verplaatst naar Archief!" : toastMsg);
       } catch (err) {
-        showToast("❌ Fout bij opslaan: " + err.message, "error");
-      } finally {
-        isSaving = false;
+        showToast("❌ Firebase fout: " + err.message, "error");
       }
     }
 
-    function scheduleAutoSave(msg = "✅ Automatisch opgeslagen") {
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => saveNow(msg), 600);
-    }
-
-    [els.afspraakDt, els.startDt, els.stopDt, els.stopAdresInput, els.tussenstopTijd, els.chauffeurInput, els.bedrijfInput].forEach(el => {
-      el.addEventListener("input", () => {
-        evaluate();
-        scheduleAutoSave("✅ Veld live opgeslagen");
-      });
+    // Alleen bij commit van een veld (change), nooit tijdens typen
+    [els.afspraakDt, els.stopDt, els.stopAdresInput, els.tussenstopTijd, els.chauffeurInput, els.bedrijfInput].forEach(el => {
+      el.addEventListener("input", evaluate);
       el.addEventListener("change", () => {
         evaluate();
-        scheduleAutoSave("✅ Veld live opgeslagen");
+        if (activeTripId || els.startDt.value || els.stopAdresInput.value.trim() || els.chauffeurInput.value.trim() || els.bedrijfInput.value.trim()) {
+          saveNow("✅ Veld live opgeslagen");
+        }
       });
     });
 
@@ -533,23 +531,29 @@
       );
     }
 
-    function setInputIfNotFocused(el, val) {
-      if (document.activeElement !== el) el.value = val || "";
+    function applyTripFields(t) {
+      els.afspraakDt.value = t.afspraak || toLocalInput();
+      els.startDt.value = t.start || "";
+      els.stopDt.value = t.stop || "";
+      els.stopAdresInput.value = t.stopAdres || "";
+      els.tussenstopTijd.value = t.tussenstopTijd || "";
+      els.chauffeurInput.value = t.chauffeur || "";
+      els.bedrijfInput.value = t.bedrijf || "";
     }
 
-    // EXACT DEZELFDE LOGICA ALS RITTEN OVERZICHT OP DE TABLET:
-    // 1. Eerst openstaande rit (zonder Stop), gesorteerd op afspraak datum/tijd
-    // 2. Daarna eerstvolgende geplande rit (nog niet in ritten/archief)
     function loadFirstUpcoming() {
+      if (Date.now() < lockUntil) return;
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+      // 1. Eerst openstaande rit (zonder Stop)
       const openTrips = trips
         .filter(t => !(t.stop || "").trim())
         .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
 
       if (openTrips.length) {
         const t = openTrips[0];
+        const slotKey = `trip_${t.id}`;
         activeTripId = t.id;
         activePlanningId = t.planningId || null;
         activeVan = t.van || "";
@@ -557,17 +561,18 @@
         els.nextLabel.textContent = "Actieve rit (1e in Ritten overzicht)";
         els.nextAfspraakText.textContent = (t.afspraak || "-").replace("T", " ");
         els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
-        setInputIfNotFocused(els.afspraakDt, t.afspraak || toLocalInput());
-        setInputIfNotFocused(els.startDt, t.start || "");
-        setInputIfNotFocused(els.stopDt, t.stop || "");
-        setInputIfNotFocused(els.stopAdresInput, t.stopAdres || "");
-        setInputIfNotFocused(els.tussenstopTijd, t.tussenstopTijd || "");
-        setInputIfNotFocused(els.chauffeurInput, t.chauffeur || "");
-        setInputIfNotFocused(els.bedrijfInput, t.bedrijf || "");
+        els.syncInfo.textContent = `Rit-ID: ${t.id}`;
+
+        const focused = document.activeElement && document.activeElement.tagName === "INPUT";
+        if (!focused || slotKey !== currentSlotKey) {
+          currentSlotKey = slotKey;
+          applyTripFields(t);
+        }
         evaluate();
         return;
       }
 
+      // 2. Anders eerstvolgende geplande rit (start blijft LEEG tot knop START NU)
       let planned = [];
       plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
       planned = planned
@@ -577,6 +582,7 @@
       if (planned.length) {
         const ev = planned[0];
         const iso = toLocalInput(ev.dt);
+        const slotKey = `plan_${ev.id}_${iso}`;
         activeTripId = null;
         activePlanningId = ev.id;
         activeVan = ev.van || "";
@@ -584,23 +590,31 @@
         els.nextLabel.textContent = "Eerstvolgende rit (1e in Ritten overzicht)";
         els.nextAfspraakText.textContent = iso.replace("T", " ");
         els.nextRouteText.textContent = `${activeVan} → ${activeNaar}`;
-        setInputIfNotFocused(els.afspraakDt, iso);
-        setInputIfNotFocused(els.startDt, "");
-        setInputIfNotFocused(els.stopDt, "");
-        setInputIfNotFocused(els.stopAdresInput, "");
-        setInputIfNotFocused(els.tussenstopTijd, "");
+        els.syncInfo.textContent = `Planning-ID: ${ev.id} (nog niet gestart)`;
+
+        if (slotKey !== currentSlotKey) {
+          currentSlotKey = slotKey;
+          els.afspraakDt.value = iso;
+          els.startDt.value = "";
+          els.stopDt.value = "";
+          els.stopAdresInput.value = "";
+          els.tussenstopTijd.value = "";
+        }
         evaluate();
         return;
       }
 
       activeTripId = null;
       activePlanningId = null;
+      currentSlotKey = "";
       els.nextLabel.textContent = "Geen ritten";
       els.nextAfspraakText.textContent = "Geen geplande rit";
       els.nextRouteText.textContent = "Voeg een rit toe op de tablet";
+      els.syncInfo.textContent = "Rit-ID: -";
       evaluate();
     }
 
+    // Enige plek waar startDt automatisch wordt gevuld
     document.getElementById("btnStart").onclick = async () => {
       els.startDt.value = toLocalInput();
       evaluate();
@@ -635,9 +649,9 @@
           }
           await saveNow("✅ Tussenstop GPS & tijd opgeslagen!");
         },
-        async () => {
+        async (err) => {
           await saveNow("✅ Tussenstoptijd opgeslagen (GPS mislukt)");
-          els.stopAdresInput.focus();
+          showToast("⚠️ GPS niet beschikbaar (" + err.message + ")", "info");
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -663,6 +677,9 @@
         localStorage.setItem(LOCAL_LISTS_KEY, JSON.stringify(lists));
         fillDatalists();
       }
+    }, (err) => {
+      els.fbState.textContent = "Fout";
+      showToast("❌ Firebase leesfout: " + err.message, "error");
     });
 
     onValue(ref(db, "proggies/vervoer/ritten"), (snap) => {
@@ -670,6 +687,9 @@
       const val = snap.val() || {};
       trips = Object.entries(val).map(([id, item]) => ({ id, ...item }));
       loadFirstUpcoming();
+    }, (err) => {
+      els.fbState.textContent = "Fout";
+      showToast("❌ Firebase ritten-fout: " + err.message, "error");
     });
 
     onValue(ref(db, "proggies/planning/afspraken"), (snap) => {
@@ -677,6 +697,9 @@
       const val = snap.val() || {};
       plannedRaw = Object.entries(val).map(([id, item]) => ({ id, ...item }));
       loadFirstUpcoming();
+    }, (err) => {
+      els.fbState.textContent = "Fout";
+      showToast("❌ Firebase planning-fout: " + err.message, "error");
     });
 
     fillDatalists();
