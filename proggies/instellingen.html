@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Instellingen</title>
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: #c0c0c0; font-family: "MS Sans Serif", Tahoma, Arial, sans-serif; color: #000;
+    }
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0); color: #fff;
+      padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 18px; font-weight: bold;
+    }
+    .wrap { padding: 12px; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .box {
+      background: #dfdfdf; border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 15px; font-weight: bold; }
+    input {
+      font-size: 18px; padding: 10px; background: #fff;
+      border-top: 2px solid #808080; border-left: 2px solid #808080;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .win-btn {
+      background: #c0c0c0; border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      padding: 12px; font-size: 16px; font-weight: bold; cursor: pointer;
+      color: #000; text-decoration: none; text-align: center;
+    }
+    .win-btn.primary { background: #000080; color: #fff; }
+    #toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
+      background: #145a24; color: #fff; border: 2px solid #2ecc71;
+      padding: 10px 18px; border-radius: 8px; font-size: 15px; font-weight: bold;
+      opacity: 0; pointer-events: none; transition: 0.2s; z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>⚙️ Instellingen</span>
+    <span id="fbState" style="font-size:13px;">Laden...</span>
+  </div>
+  <div class="wrap">
+    <a class="win-btn" href="../telefoon.html">◀ Terug naar Telefoon</a>
+    <form class="box" id="cfgForm">
+      <div class="field">
+        <label for="limitDay">Vochtlimiet per dag (ml)</label>
+        <input type="number" id="limitDay" min="100" step="50" required>
+      </div>
+      <div class="field">
+        <label for="limit48">Vochtlimiet per 48 uur (ml)</label>
+        <input type="number" id="limit48" min="200" step="50" required>
+      </div>
+      <div class="field">
+        <label for="dryWeight">Streefgewicht / drooggewicht (kg)</label>
+        <input type="number" id="dryWeight" step="0.1" required>
+      </div>
+      <button type="submit" class="win-btn primary">💾 Instellingen opslaan</button>
+    </form>
+  </div>
+  <div id="toast"></div>
+
+  <script type="module">
+    import { PATHS, DEFAULT_CONFIG, subscribe, setData } from "../core/firebase-bus.js";
+    const $ = id => document.getElementById(id);
+    let toastTimer = null;
+    function toast(msg) {
+      $("toast").textContent = msg; $("toast").className = "show";
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").className = "", 2400);
+    }
+
+    subscribe(PATHS.config, (val) => {
+      $("fbState").textContent = "Live";
+      const c = { ...DEFAULT_CONFIG, ...(val || {}) };
+      $("limitDay").value = c.limitDay;
+      $("limit48").value = c.limit48;
+      $("dryWeight").value = c.dryWeight;
+    }, () => { $("fbState").textContent = "Fout"; });
+
+    $("cfgForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await setData(PATHS.config, {
+          limitDay: Number($("limitDay").value) || 1000,
+          limit48: Number($("limit48").value) || 2000,
+          dryWeight: Number($("dryWeight").value) || 109,
+          ts: Date.now()
+        });
+        toast("✅ Instellingen live opgeslagen!");
+      } catch (err) { toast("❌ Fout: " + err.message); }
+    });
+  </script>
+</body>
+</html>

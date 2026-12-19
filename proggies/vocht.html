@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vocht POS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: #0d141c; color: #fff; font-family: Arial, sans-serif;
+    }
+    .topbar {
+      background: #000080; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 18px; font-weight: bold; position: sticky; top: 0; z-index: 10;
+    }
+    .nav-btn { color: #fff; text-decoration: none; font-size: 14px; background: #1084d0; padding: 6px 10px; border-radius: 6px; }
+    .wrap { padding: 12px; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card {
+      background: #1b2633; border: 3px solid #354b63; border-radius: 10px; padding: 12px; text-align: center;
+    }
+    .stat-card.ok { border-color: #2ecc71; background: #145a24; }
+    .stat-card.warn { border-color: #f39c12; background: #8a4f00; }
+    .stat-card.danger { border-color: #ff4d4d; background: #7a0000; }
+    .stat-lbl { font-size: 13px; opacity: 0.9; text-transform: uppercase; font-weight: bold; }
+    .stat-val { font-size: 28px; font-weight: bold; margin-top: 4px; }
+    .stat-sub { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+    .section-title { font-size: 15px; font-weight: bold; color: #8fd3ff; }
+    .drink-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 420px) { .drink-grid { grid-template-columns: repeat(2, 1fr); } }
+    .tile {
+      background: #253445; border: 2px solid #48637e; border-radius: 10px;
+      color: #fff; font-size: 18px; font-weight: bold; padding: 14px 8px; cursor: pointer;
+    }
+    .tile.active { background: #1084d0; border-color: #fff; }
+    .ml-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ml-btn {
+      background: #1e9e35; border: none; border-radius: 10px;
+      color: #fff; font-size: 22px; font-weight: bold; padding: 16px 8px; cursor: pointer;
+    }
+    .ml-btn:active { transform: scale(0.97); }
+    .last-box {
+      background: #1b2633; border: 2px solid #354b63; border-radius: 10px; padding: 10px 12px;
+      font-size: 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .link-btn {
+      background: #37474f; color: #fff; text-decoration: none; padding: 12px;
+      border-radius: 10px; text-align: center; font-size: 16px; font-weight: bold; display: block;
+    }
+    #toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
+      background: #145a24; color: #fff; border: 2px solid #2ecc71;
+      padding: 12px 20px; border-radius: 10px; font-size: 16px; font-weight: bold;
+      opacity: 0; pointer-events: none; transition: 0.2s; z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="nav-btn" href="../telefoon.html">◀ Menu</a>
+    <span>💧 Vocht POS</span>
+    <span id="fbState" style="font-size:13px;">Laden...</span>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat-card" id="cardDay">
+        <div class="stat-lbl">Vandaag</div>
+        <div class="stat-val" id="valDay">0 ml</div>
+        <div class="stat-sub" id="subDay">Limiet: 1000 ml</div>
+      </div>
+      <div class="stat-card" id="card48">
+        <div class="stat-lbl">48 uur</div>
+        <div class="stat-val" id="val48">0 ml</div>
+        <div class="stat-sub" id="sub48">Limiet: 2000 ml</div>
+      </div>
+    </div>
+
+    <div class="section-title">1. Kies drank</div>
+    <div class="drink-grid" id="drinkGrid"></div>
+
+    <div class="section-title">2. Tik op hoeveelheid (slaat direct op)</div>
+    <div class="ml-grid" id="mlGrid"></div>
+
+    <div class="last-box">
+      <span id="lastText">Laatste invoer: -</span>
+      <a class="nav-btn" href="vochtlijst.html">📋 Lijst</a>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script type="module">
+    import { PATHS, DEFAULT_CONFIG, subscribe, pushData } from "../core/firebase-bus.js";
+
+    const DRINKS = ["Koffie", "Thee", "Water", "Ranja", "Fris", "Overig"];
+    const AMOUNTS = [50, 75, 100, 130, 150, 200, 250, 330, 500];
+    let selectedDrink = "Koffie";
+    let config = { ...DEFAULT_CONFIG };
+    let logs = [];
+    let toastTimer = null;
+
+    const $ = id => document.getElementById(id);
+    function toast(msg) {
+      $("toast").textContent = msg; $("toast").className = "show";
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").className = "", 2200);
+    }
+
+    function renderButtons() {
+      const dg = $("drinkGrid"); dg.innerHTML = "";
+      DRINKS.forEach(d => {
+        const b = document.createElement("button");
+        b.className = "tile" + (d === selectedDrink ? " active" : "");
+        b.textContent = d;
+        b.onclick = () => { selectedDrink = d; renderButtons(); };
+        dg.appendChild(b);
+      });
+      const mg = $("mlGrid"); mg.innerHTML = "";
+      AMOUNTS.forEach(ml => {
+        const b = document.createElement("button");
+        b.className = "ml-btn";
+        b.textContent = `+${ml} ml`;
+        b.onclick = async () => {
+          try {
+            await pushData(PATHS.vocht, { drank: selectedDrink, ml, ts: Date.now() });
+            toast(`✅ +${ml} ml ${selectedDrink}`);
+          } catch (e) { toast("❌ " + e.message); }
+        };
+        mg.appendChild(b);
+      });
+    }
+
+    function colorCard(el, val, limit) {
+      const pct = limit > 0 ? val / limit : 0;
+      el.className = "stat-card " + (pct >= 1 ? "danger" : pct >= 0.8 ? "warn" : "ok");
+    }
+
+    function renderTotals() {
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const start48 = now.getTime() - 48 * 3600 * 1000;
+      let sumDay = 0, sum48 = 0;
+      logs.forEach(x => {
+        const ml = Number(x.ml) || 0;
+        const ts = Number(x.ts) || 0;
+        if (ts >= startToday) sumDay += ml;
+        if (ts >= start48) sum48 += ml;
+      });
+      const limDay = Number(config.limitDay) || 1000;
+      const lim48 = Number(config.limit48) || 2000;
+      $("valDay").textContent = `${sumDay} ml`;
+      $("subDay").textContent = `Limiet: ${limDay} ml`;
+      $("val48").textContent = `${sum48} ml`;
+      $("sub48").textContent = `Limiet: ${lim48} ml`;
+      colorCard($("cardDay"), sumDay, limDay);
+      colorCard($("card48"), sum48, lim48);
+
+      const sorted = [...logs].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (sorted.length) {
+        const l = sorted[0];
+        $("lastText").textContent = `Laatste: ${l.ml} ml ${l.drank} (${new Date(l.ts).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })})`;
+      } else {
+        $("lastText").textContent = "Laatste invoer: -";
+      }
+    }
+
+    renderButtons();
+    subscribe(PATHS.config, (val) => {
+      if (val) config = { ...DEFAULT_CONFIG, ...val };
+      renderTotals();
+    });
+    subscribe(PATHS.vocht, (val) => {
+      $("fbState").textContent = "Live";
+      logs = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      renderTotals();
+    }, () => { $("fbState").textContent = "Fout"; });
+  </script>
+</body>
+</html>
