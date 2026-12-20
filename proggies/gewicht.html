@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gewicht</title>
+  <meta name="theme-color" content="#000080">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MijnWindows">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #c0c0c0;
+      color: #000;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .sync-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: normal;
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2ecc71;
+      display: inline-block;
+    }
+    .sync-dot.err { background: #ff4d4d; }
+    .sync-dot.pulse { box-shadow: 0 0 0 5px rgba(46, 204, 113, 0.45); }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 10px 0 10px;
+      background: #c0c0c0;
+      border-bottom: 2px solid #808080;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #dfdfdf;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: none;
+      padding: 9px 18px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #000;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      position: relative;
+      top: 2px;
+      padding-bottom: 11px;
+    }
+
+    .wrap {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 1100px;
+      margin: 0 auto 36px auto;
+    }
+
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .box {
+      background: #dfdfdf;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #808080;
+      border-bottom: 2px solid #808080;
+      padding: 12px;
+    }
+
+    .box h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: #000080;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 13px; font-weight: bold; }
+
+    input, select {
+      font-size: 16px;
+      padding: 8px 10px;
+      background: #fff;
+      color: #000;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .inline-add {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .win-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      padding: 8px 14px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #000;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .win-btn:active {
+      border-top: 2px solid #000;
+      border-left: 2px solid #000;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+    .win-btn.primary { background: #000080; color: #fff; }
+    .win-btn.green { background: #1e9e35; color: #fff; }
+    .win-btn.red { background: #b81d13; color: #fff; }
+    .win-btn.blue { background: #1084d0; color: #fff; }
+    .win-btn.small { padding: 5px 9px; font-size: 13px; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: #fff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      padding: 10px 12px;
+    }
+    .kpi .lbl { font-size: 12px; color: #444; font-weight: bold; }
+    .kpi .val { font-size: 24px; font-weight: bold; color: #000080; margin-top: 2px; }
+    .kpi .sub { font-size: 12px; color: #555; margin-top: 2px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 640px;
+    }
+    th, td {
+      border: 1px solid #bdbdbd;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: #000080; color: #fff; position: sticky; top: 0; white-space: nowrap; }
+    tbody tr:first-child { background: #eef6ff; }
+
+    .delta-pos { color: #b81d13; font-weight: bold; }
+    .delta-neg { color: #146c24; font-weight: bold; }
+    .delta-zero { color: #555; font-weight: bold; }
+
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .chart-card {
+      background: #fff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      padding: 12px;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-controls label { font-size: 13px; font-weight: bold; }
+    .chart-controls select, .chart-controls input { width: auto; font-size: 14px; padding: 5px 8px; }
+
+    svg.chart-svg {
+      width: 100%;
+      height: 360px;
+      display: block;
+      background: #fafafa;
+      border: 1px solid #ccc;
+    }
+
+    .chart-tooltip {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #000080;
+      min-height: 20px;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      background: #145a24;
+      color: #fff;
+      border: 2px solid #2ecc71;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.err { background: #7a0000; border-color: #ff4d4d; }
+    #toast.sync { background: #0b4f7a; border-color: #66c7ff; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span>⚖️ Gewicht</span>
+    <div class="sync-meta">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="fbState">Laden...</span>
+      <span id="lastSync">Sync: -</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overzicht">📋 Overzicht</button>
+    <button class="tab-btn" data-tab="grafiek">📈 Grafiek</button>
+  </div>
+
+  <div class="wrap">
+    <!-- INVOERBALK -->
+    <div class="box">
+      <h3 id="formTitle">Nieuwe gewichtmeting</h3>
+      <form id="gewichtForm" class="grid-form">
+        <input type="hidden" id="gId">
+
+        <div class="field">
+          <label for="gDatumTijd">Datum/Tijd</label>
+          <input type="datetime-local" id="gDatumTijd" required>
+        </div>
+
+        <div class="field">
+          <label for="gGewicht">Gewicht (kg)</label>
+          <input type="number" step="0.1" inputmode="decimal" id="gGewicht" placeholder="bijv. 109.4" required>
+        </div>
+
+        <div class="field">
+          <label for="gOpmerking">Opmerking (zelflerend)</label>
+          <div class="inline-add">
+            <select id="gOpmerking"></select>
+            <button type="button" class="win-btn small" id="btnAddOpmerking" title="Nieuwe opmerking toevoegen">➕</button>
+          </div>
+        </div>
+
+        <div class="field" style="flex-direction:row;gap:6px;">
+          <button type="submit" class="win-btn primary" style="flex:1;height:38px;">💾 Opslaan</button>
+          <button type="button" class="win-btn" id="btnReset" style="height:38px;">↺</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- TAB 1: OVERZICHT -->
+    <div class="panel active" id="panel-overzicht">
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="lbl">Laatste meting</div>
+          <div class="val" id="kpiLaatste">-</div>
+          <div class="sub" id="kpiDatum">-</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Verschil t.o.v. vorige</div>
+          <div class="val" id="kpiVerschil">-</div>
+          <div class="sub">negatief = lager</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Laagste / Hoogste</div>
+          <div class="val" id="kpiMinMax">-</div>
+          <div class="sub" id="kpiAantal">0 metingen</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Overzicht (laatste meting bovenaan)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum/Tijd</th>
+                <th>Gewicht</th>
+                <th>Verschil</th>
+                <th>Opmerking</th>
+                <th>Acties</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyGewicht"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GRAFIEK -->
+    <div class="panel" id="panel-grafiek">
+      <div class="box">
+        <div class="chart-toolbar">
+          <h3 style="margin:0;">Verloop gewicht (lijngrafiek)</h3>
+          <div class="chart-controls">
+            <label for="rangeSelect">Periode:</label>
+            <select id="rangeSelect">
+              <option value="14">Laatste 14 dagen</option>
+              <option value="30" selected>Laatste 30 dagen</option>
+              <option value="90">Laatste 90 dagen</option>
+              <option value="all">Alles</option>
+            </select>
+            <label for="doelInput">Doel (kg):</label>
+            <input type="number" step="0.1" id="doelInput" value="109.0" style="width:92px;">
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <svg id="chartSvg" class="chart-svg" viewBox="0 0 900 360" preserveAspectRatio="none"></svg>
+          <div class="chart-tooltip" id="chartTooltip">Tik of beweeg over een punt voor details.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { subscribe, setData, pushData, removeData } from "../core/firebase-bus.js";
+
+    const P_LOGS = "gewicht/logs";
+    const P_LISTS = "gewicht/lijsten";
+    const P_SETTINGS = "gewicht/instellingen";
+
+    const DEVICE_ID = sessionStorage.getItem("gewicht_device_id") || (() => {
+      const id = "gew_" + Math.random().toString(36).slice(2, 9);
+      sessionStorage.setItem("gewicht_device_id", id);
+      return id;
+    })();
+
+    let entries = [];
+    let opmerkingen = [];
+    let doelGewicht = 109.0;
+    let toastTimer = null;
+    let pulseTimer = null;
+    let firstLoad = { logs: true, lists: true, settings: true };
+    let lastSig = { logs: "", lists: "", settings: "" };
+
+    const $ = id => document.getElementById(id);
+
+    function toast(msg, mode = "ok") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show" + (mode === "err" ? " err" : mode === "sync" ? " sync" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2400);
+    }
+
+    function markSynced(remoteLabel = "") {
+      const now = new Date();
+      const p = n => String(n).padStart(2, "0");
+      $("fbState").textContent = "Live";
+      $("syncDot").className = "sync-dot pulse";
+      $("lastSync").textContent = `Sync: ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+      clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => { $("syncDot").className = "sync-dot"; }, 700);
+      if (remoteLabel) toast(`🔄 Live update: ${remoteLabel}`, "sync");
+    }
+
+    function markError() {
+      $("fbState").textContent = "Fout";
+      $("syncDot").className = "sync-dot err";
+    }
+
+    function nowLocalDT() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function fmtDT(iso) {
+      return iso ? iso.replace("T", " ") : "-";
+    }
+
+    function renderOpmerkingen(selected = "") {
+      const sel = $("gOpmerking");
+      const current = selected || sel.value || "";
+      const items = [...new Set(["", ...opmerkingen])];
+      sel.innerHTML = "";
+      items.forEach(txt => {
+        const opt = document.createElement("option");
+        opt.value = txt;
+        opt.textContent = txt || "-- Kies of voeg opmerking toe --";
+        if (txt === current) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function addOpmerking(text) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+      if (!opmerkingen.some(x => x.toLowerCase() === clean.toLowerCase())) {
+        opmerkingen.push(clean);
+        opmerkingen.sort((a, b) => a.localeCompare(b, "nl"));
+        try {
+          await setData(P_LISTS, { opmerkingen, updatedBy: DEVICE_ID, ts: Date.now() });
+        } catch {}
+      }
+      renderOpmerkingen(clean);
+    }
+
+    $("btnAddOpmerking").onclick = async () => {
+      const txt = prompt("Nieuwe opmerking voor de lijst:");
+      if (!txt) return;
+      await addOpmerking(txt);
+      toast("✅ Opmerking toegevoegd");
+    };
+
+    function sortedDesc() {
+      return [...entries].sort((a, b) => new Date(b.datumTijd || 0) - new Date(a.datumTijd || 0));
+    }
+
+    function renderOverzicht() {
+      const desc = sortedDesc();
+      const tb = $("tbodyGewicht");
+      tb.innerHTML = "";
+
+      if (!desc.length) {
+        $("kpiLaatste").textContent = "-";
+        $("kpiDatum").textContent = "Nog geen metingen";
+        $("kpiVerschil").textContent = "-";
+        $("kpiMinMax").textContent = "-";
+        $("kpiAantal").textContent = "0 metingen";
+        tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#555;padding:16px;">Nog geen gewichtsmetingen.</td></tr>`;
+        return;
+      }
+
+      const latest = desc[0];
+      const prev = desc[1];
+      const weights = desc.map(x => parseFloat(x.gewicht)).filter(n => !Number.isNaN(n));
+      const minW = Math.min(...weights);
+      const maxW = Math.max(...weights);
+
+      $("kpiLaatste").textContent = `${parseFloat(latest.gewicht).toFixed(1)} kg`;
+      $("kpiDatum").textContent = fmtDT(latest.datumTijd);
+      $("kpiMinMax").textContent = `${minW.toFixed(1)} / ${maxW.toFixed(1)}`;
+      $("kpiAantal").textContent = `${desc.length} metingen`;
+
+      if (prev) {
+        const diff = Math.round((parseFloat(latest.gewicht) - parseFloat(prev.gewicht)) * 10) / 10;
+        const sign = diff > 0 ? "+" : "";
+        $("kpiVerschil").textContent = `${sign}${diff.toFixed(1)} kg`;
+      } else {
+        $("kpiVerschil").textContent = "-";
+      }
+
+      desc.forEach((row, idx) => {
+        const curW = parseFloat(row.gewicht);
+        const nextOlder = desc[idx + 1];
+        let diffHtml = `<span class="delta-zero">-</span>`;
+        if (nextOlder && !Number.isNaN(curW) && !Number.isNaN(parseFloat(nextOlder.gewicht))) {
+          const diff = Math.round((curW - parseFloat(nextOlder.gewicht)) * 10) / 10;
+          const sign = diff > 0 ? "+" : "";
+          const cls = diff > 0 ? "delta-pos" : diff < 0 ? "delta-neg" : "delta-zero";
+          diffHtml = `<span class="${cls}">${sign}${diff.toFixed(1)} kg</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${fmtDT(row.datumTijd)}</strong>${idx === 0 ? ' <span style="font-size:11px;color:#000080;">(laatste)</span>' : ""}</td>
+          <td><strong>${Number.isNaN(curW) ? "-" : curW.toFixed(1)} kg</strong></td>
+          <td>${diffHtml}</td>
+          <td>${row.opmerking || "-"}</td>
+          <td></td>
+        `;
+
+        const act = document.createElement("div");
+        act.className = "action-group";
+
+        const bEdit = document.createElement("button");
+        bEdit.className = "win-btn blue small";
+        bEdit.textContent = "✏️";
+        bEdit.onclick = () => {
+          $("gId").value = row.id;
+          $("gDatumTijd").value = row.datumTijd || nowLocalDT();
+          $("gGewicht").value = row.gewicht ?? "";
+          renderOpmerkingen(row.opmerking || "");
+          $("formTitle").textContent = "Gewichtmeting bewerken";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        const bDel = document.createElement("button");
+        bDel.className = "win-btn red small";
+        bDel.textContent = "🗑️";
+        bDel.onclick = async () => {
+          if (!confirm("Deze gewichtmeting verwijderen?")) return;
+          try {
+            await removeData(`${P_LOGS}/${row.id}`);
+            toast("🗑️ Meting verwijderd");
+          } catch (err) {
+            toast("❌ Fout: " + err.message, "err");
+          }
+        };
+
+        act.appendChild(bEdit);
+        act.appendChild(bDel);
+        tr.lastElementChild.appendChild(act);
+        tb.appendChild(tr);
+      });
+    }
+
+    function renderGrafiek() {
+      const svg = $("chartSvg");
+      const rangeVal = $("rangeSelect").value;
+      const asc = [...entries]
+        .filter(x => x.datumTijd && !Number.isNaN(parseFloat(x.gewicht)))
+        .sort((a, b) => new Date(a.datumTijd) - new Date(b.datumTijd));
+
+      let filtered = asc;
+      if (rangeVal !== "all") {
+        const days = parseInt(rangeVal, 10);
+        const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+        filtered = asc.filter(x => new Date(x.datumTijd).getTime() >= cutoff);
+      }
+
+      if (!filtered.length) {
+        svg.innerHTML = `<text x="450" y="185" text-anchor="middle" fill="#555" font-size="18">Geen data voor deze periode</text>`;
+        return;
+      }
+
+      const W = 900, H = 360;
+      const pad = { top: 24, right: 24, bottom: 48, left: 58 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const vals = filtered.map(x => parseFloat(x.gewicht));
+      const target = parseFloat($("doelInput").value);
+      const hasTarget = !Number.isNaN(target);
+
+      let minY = Math.min(...vals, ...(hasTarget ? [target] : []));
+      let maxY = Math.max(...vals, ...(hasTarget ? [target] : []));
+      if (minY === maxY) { minY -= 1; maxY += 1; }
+      const margin = (maxY - minY) * 0.12;
+      minY -= margin;
+      maxY += margin;
+
+      const xPos = (i) => filtered.length === 1
+        ? pad.left + plotW / 2
+        : pad.left + (i / (filtered.length - 1)) * plotW;
+      const yPos = (v) => pad.top + (1 - (v - minY) / (maxY - minY)) * plotH;
+
+      let parts = [];
+
+      // Grid + Y-labels
+      for (let i = 0; i <= 4; i++) {
+        const v = minY + (i / 4) * (maxY - minY);
+        const y = yPos(v);
+        parts.push(`<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#e0e0e0" stroke-width="1"/>`);
+        parts.push(`<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#444" font-size="12">${v.toFixed(1)}</text>`);
+      }
+
+      // Doellijn
+      if (hasTarget) {
+        const ty = yPos(target);
+        parts.push(`<line x1="${pad.left}" y1="${ty.toFixed(1)}" x2="${W - pad.right}" y2="${ty.toFixed(1)}" stroke="#1e9e35" stroke-width="2" stroke-dasharray="6,5"/>`);
+        parts.push(`<text x="${W - pad.right - 4}" y="${(ty - 6).toFixed(1)}" text-anchor="end" fill="#1e9e35" font-size="12" font-weight="bold">Doel ${target.toFixed(1)}</text>`);
+      }
+
+      // Lijn
+      const pts = filtered.map((d, i) => `${xPos(i).toFixed(1)},${yPos(parseFloat(d.gewicht)).toFixed(1)}`);
+      parts.push(`<polyline fill="none" stroke="#000080" stroke-width="3" points="${pts.join(" ")}"/>`);
+
+      // X-labels (begin, midden, eind)
+      const labelIdx = [...new Set([0, Math.floor((filtered.length - 1) / 2), filtered.length - 1])];
+      labelIdx.forEach(i => {
+        const lbl = (filtered[i].datumTijd || "").slice(5, 16).replace("T", " ");
+        parts.push(`<text x="${xPos(i).toFixed(1)}" y="${H - 16}" text-anchor="middle" fill="#444" font-size="12">${lbl}</text>`);
+      });
+
+      svg.innerHTML = parts.join("");
+
+      // Punten toevoegen met interactie
+      filtered.forEach((d, i) => {
+        const cx = xPos(i);
+        const cy = yPos(parseFloat(d.gewicht));
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", cx.toFixed(1));
+        circle.setAttribute("cy", cy.toFixed(1));
+        circle.setAttribute("r", "5.5");
+        circle.setAttribute("fill", "#1084d0");
+        circle.setAttribute("stroke", "#fff");
+        circle.setAttribute("stroke-width", "2");
+        circle.style.cursor = "pointer";
+        const info = `${fmtDT(d.datumTijd)} — ${parseFloat(d.gewicht).toFixed(1)} kg${d.opmerking ? " (" + d.opmerking + ")" : ""}`;
+        circle.addEventListener("mouseenter", () => { $("chartTooltip").textContent = info; });
+        circle.addEventListener("click", () => { $("chartTooltip").textContent = info; });
+        svg.appendChild(circle);
+      });
+    }
+
+    function resetForm() {
+      $("gId").value = "";
+      $("gDatumTijd").value = nowLocalDT();
+      $("gGewicht").value = "";
+      renderOpmerkingen("");
+      $("formTitle").textContent = "Nieuwe gewichtmeting";
+    }
+
+    $("btnReset").onclick = resetForm;
+
+    $("gewichtForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("gId").value;
+      const gewichtVal = parseFloat($("gGewicht").value);
+      if (Number.isNaN(gewichtVal)) return;
+      const opmerking = $("gOpmerking").value.trim();
+      const payload = {
+        datumTijd: $("gDatumTijd").value,
+        gewicht: gewichtVal.toFixed(1),
+        opmerking,
+        updatedBy: DEVICE_ID,
+        ts: Date.now()
+      };
+      try {
+        if (id) await setData(`${P_LOGS}/${id}`, payload);
+        else await pushData(P_LOGS, payload);
+        if (opmerking) await addOpmerking(opmerking);
+        resetForm();
+        toast("✅ Gewicht opgeslagen!");
+      } catch (err) {
+        toast("❌ Fout: " + err.message, "err");
+      }
+    });
+
+    $("rangeSelect").addEventListener("change", renderGrafiek);
+    $("doelInput").addEventListener("change", async () => {
+      const val = parseFloat($("doelInput").value);
+      if (!Number.isNaN(val)) {
+        doelGewicht = val;
+        try { await setData(P_SETTINGS, { doelGewicht, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
+      }
+      renderGrafiek();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        $("panel-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "grafiek") renderGrafiek();
+      };
+    });
+
+    function detectRemoteChange(key, val, sig) {
+      const prevSig = lastSig[key];
+      lastSig[key] = sig;
+      if (firstLoad[key]) { firstLoad[key] = false; return ""; }
+      if (prevSig === sig) return "";
+      const entriesArr = Object.values(val || {});
+      const latest = entriesArr
+        .filter(x => x && typeof x === "object" && x.ts)
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+      const byOther = (val && val.updatedBy && val.updatedBy !== DEVICE_ID) ||
+        (latest && latest.updatedBy && latest.updatedBy !== DEVICE_ID);
+      if (!byOther) return "";
+      if (key === "logs") return "gewicht";
+      if (key === "lists") return "opmerkingen";
+      if (key === "settings") return "doelgewicht";
+      return "update";
+    }
+
+    subscribe(P_SETTINGS, (val) => {
+      const sig = JSON.stringify({ doelGewicht: val?.doelGewicht });
+      const label = detectRemoteChange("settings", val, sig);
+      if (val && val.doelGewicht !== undefined) {
+        doelGewicht = parseFloat(val.doelGewicht) || 109.0;
+        $("doelInput").value = doelGewicht.toFixed(1);
+      }
+      renderGrafiek();
+      markSynced(label);
+    }, markError);
+
+    subscribe(P_LISTS, (val) => {
+      const sig = JSON.stringify(val?.opmerkingen || []);
+      const label = detectRemoteChange("lists", val, sig);
+      if (val && Array.isArray(val.opmerkingen)) {
+        opmerkingen = val.opmerkingen;
+        renderOpmerkingen();
+      }
+      markSynced(label);
+    }, markError);
+
+    subscribe(P_LOGS, (val) => {
+      const clean = Object.fromEntries(Object.entries(val || {}).map(([k, v]) => {
+        if (!v || typeof v !== "object") return [k, v];
+        const { ts, updatedBy, ...rest } = v;
+        return [k, rest];
+      }));
+      const sig = JSON.stringify(clean);
+      const label = detectRemoteChange("logs", val, sig);
+      entries = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      renderOverzicht();
+      renderGrafiek();
+      markSynced(label);
+    }, markError);
+
+    resetForm();
+  </script>
+</body>
+</html>
