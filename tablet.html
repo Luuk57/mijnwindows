@@ -44,6 +44,21 @@
     .desktop-icon img { width: 56px; height: 56px; margin-bottom: 6px; image-rendering: pixelated; }
     .desktop-icon span { font-size: 16px; text-shadow: 1px 1px 2px #000000; word-wrap: break-word; }
 
+    .os-error {
+      background: #c0c0c0;
+      color: #000;
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #000000;
+      border-bottom: 3px solid #000000;
+      padding: 14px;
+      max-width: 520px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+    }
+    .os-error strong { color: #800000; display: block; margin-bottom: 6px; font-size: 17px; }
+
     .os-window {
       position: absolute;
       top: 40px;
@@ -233,16 +248,41 @@
   </div>
 
   <script type="module">
-    import { MODULES } from "./core/modules.js";
-    import "./core/firebase-bus.js";
-
     const desktop = document.getElementById("desktop");
     const tasksBar = document.getElementById("taskbar-tasks");
     const startItems = document.getElementById("startItems");
     let zIndexCounter = 20;
     const openWindows = {};
+    let MODULES = [];
 
-    // Bouw bureaublad & startmenu dynamisch op uit core/modules.js
+    function showOsError(msg) {
+      desktop.innerHTML = `
+        <div class="os-error">
+          <strong>⚠️ Opstartfout</strong>
+          <div>${msg}</div>
+        </div>
+      `;
+    }
+
+    async function loadModules() {
+      const candidates = ["./core/modules.js", "./modules.js"];
+      for (const path of candidates) {
+        try {
+          const mod = await import(path);
+          if (Array.isArray(mod.MODULES)) return mod.MODULES;
+        } catch (_) {}
+      }
+      throw new Error("Kon modules.js niet laden (controleer ./core/modules.js of ./modules.js en syntax).");
+    }
+
+    try {
+      await import("./core/firebase-bus.js").catch(() => {});
+      MODULES = await loadModules();
+    } catch (err) {
+      showOsError(err.message);
+    }
+
+    // Bouw bureaublad & startmenu dynamisch op uit modules.js
     MODULES.forEach(m => {
       const el = document.createElement("div");
       el.className = "desktop-icon";
@@ -307,6 +347,13 @@
       openWindows[id].tab.remove();
       delete openWindows[id];
     };
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (data && data.type === "close-app" && data.id) {
+        window.closeApp(data.id);
+      }
+    });
 
     window.toggleMax = function(id) {
       if (!openWindows[id]) return;
