@@ -164,7 +164,9 @@
       border-right: 2px solid #fff;
       border-bottom: 2px solid #fff;
     }
+    .win-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .win-btn.primary { background: #000080; color: #fff; }
+    .win-btn.green { background: #1e9e35; color: #fff; }
     .win-btn.red { background: #b81d13; color: #fff; }
     .win-btn.blue { background: #1084d0; color: #fff; }
     .win-btn.small { padding: 5px 9px; font-size: 13px; }
@@ -293,6 +295,14 @@
       padding: 10px 12px;
       font-size: 14px;
       color: #0b3c61;
+    }
+
+    .uf-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
     }
 
     #toast {
@@ -464,10 +474,16 @@
           </div>
         </div>
 
+        <div class="uf-actions">
+          <button type="button" class="win-btn green" id="btnApplyDialyse" disabled>🩺 Overnemen naar Dialyse</button>
+          <span id="ufTargetHint" style="font-size:13px;color:#333;"></span>
+        </div>
+
         <div class="rule-note" style="margin-top:12px;">
           <strong>Regels:</strong>
           <strong>21:00–07:00</strong> + <em>Voor dialyse</em> → <code>Gewicht - Drooggewicht + 0,3</code> &nbsp;|&nbsp;
           <strong>07:01–20:59</strong> + <em>Voor dialyse</em> → <code>Gewicht - Drooggewicht + 0,6</code>.
+          <br>Wordt automatisch weggeschreven naar <code>gewicht/uf_advies</code> voor live koppeling.
         </div>
       </div>
     </div>
@@ -476,11 +492,13 @@
   <div id="toast"></div>
 
   <script type="module">
-    import { subscribe, setData, pushData, removeData } from "../core/firebase-bus.js";
+    import { subscribe, setData, pushData, updateData, removeData } from "../core/firebase-bus.js";
 
     const P_LOGS = "gewicht/logs";
     const P_LISTS = "gewicht/lijsten";
     const P_SETTINGS = "gewicht/instellingen";
+    const P_UF = "gewicht/uf_advies";
+    const P_DIALYSE_LOGS = "dialyse/logs";
 
     const DEVICE_ID = sessionStorage.getItem("gewicht_device_id") || (() => {
       const id = "gew_" + Math.random().toString(36).slice(2, 9);
@@ -489,13 +507,16 @@
     })();
 
     let entries = [];
+    let dialyseLogs = [];
     let opmerkingen = ["Voor dialyse", "Na dialyse"];
     let doelGewicht = 109.0;
     let droogGewicht = 109.0;
+    let currentUfCalculation = null;
+    let lastPublishedUfSig = "";
     let toastTimer = null;
     let pulseTimer = null;
-    let firstLoad = { logs: true, lists: true, settings: true };
-    let lastSig = { logs: "", lists: "", settings: "" };
+    let firstLoad = { logs: true, lists: true, settings: true, dialyse: true };
+    let lastSig = { logs: "", lists: "", settings: "", dialyse: "" };
 
     const $ = id => document.getElementById(id);
 
@@ -504,7 +525,7 @@
       el.textContent = msg;
       el.className = "show" + (mode === "err" ? " err" : mode === "sync" ? " sync" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = ""; }, 2400);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2500);
     }
 
     function markSynced(remoteLabel = "") {
@@ -531,6 +552,29 @@
 
     function fmtDT(iso) {
       return iso ? iso.replace("T", " ") : "-";
+    }
+
+    function isDeleted(item) {
+      return String(item?.status || "").trim().toLowerCase() === "verwijderd";
+    }
+
+    function isArchiveReady(item) {
+      if (isDeleted(item)) return false;
+      const stopStr = (item?.stop || "").trim();
+      if (!stopStr) return false;
+      const stopMs = new Date(stopStr).getTime();
+      if (Number.isNaN(stopMs)) return false;
+      return Date.now() >= stopMs + 4 * 60 * 60 * 1000;
+    }
+
+    function findTargetDialyse(datumTijd) {
+      const active = dialyseLogs
+        .filter(d => !isDeleted(d) && !isArchiveReady(d))
+        .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
+      if (!active.length) return null;
+      const day = (datumTijd || "").slice(0, 10);
+      const sameDay = day ? active.find(d => (d.afspraak || "").slice(0, 10) === day) : null;
+      return sameDay || active[0];
     }
 
     function renderOpmerkingen(selected = "") {
@@ -572,7 +616,7 @@
     }
 
     function getTimeWindowInfo(iso) {
-      if (!iso || !iso.includes("T")) return { window: "Onbekend", toeslag: null, label: "Geen geldige tijd" };
+      if (!iso || !iso.includes("T")) return { window: "Onbekend", toeslag: null, type: "Nacht", label: "Geen geldige tijd" };
       const [, hm] = iso.split("T");
       const [hhStr, mmStr] = hm.split(":");
       const mins = (parseInt(hhStr, 10) || 0) * 60 + (parseInt(mmStr, 10) || 0);
@@ -582,12 +626,12 @@
       const dayEnd = 20 * 60 + 59;     // 20:59
 
       if (mins >= nightStart || mins <= nightEnd) {
-        return { window: "21:00–07:00", toeslag: 0.3, label: "Nacht (+0,3)" };
+        return { window: "21:00–07:00", toeslag: 0.3, type: "Nacht", label: "Nacht (+0,3)" };
       }
       if (mins >= dayStart && mins <= dayEnd) {
-        return { window: "07:01–20:59", toeslag: 0.6, label: "Dag (+0,6)" };
+        return { window: "07:01–20:59", toeslag: 0.6, type: "Dag", label: "Dag (+0,6)" };
       }
-      return { window: hm, toeslag: null, label: "Buiten venster" };
+      return { window: hm, toeslag: null, type: "Nacht", label: "Buiten venster" };
     }
 
     function ufClass(val) {
@@ -598,10 +642,44 @@
       return "uf-green";
     }
 
+    async function publishUfAdvies(calc) {
+      const sig = JSON.stringify({
+        waarde: calc.waarde,
+        bronId: calc.bronId,
+        droogGewicht: calc.droogGewicht,
+        venster: calc.venster
+      });
+      if (sig === lastPublishedUfSig) return;
+      lastPublishedUfSig = sig;
+      try {
+        await setData(P_UF, {
+          ...calc,
+          updatedBy: DEVICE_ID,
+          ts: Date.now()
+        });
+      } catch {}
+    }
+
+    function updateDialyseButtonState() {
+      const btn = $("btnApplyDialyse");
+      const hint = $("ufTargetHint");
+      if (!currentUfCalculation) {
+        btn.disabled = true;
+        hint.textContent = "Geen geldig UF-advies om over te nemen.";
+        return;
+      }
+      btn.disabled = false;
+      const target = findTargetDialyse(currentUfCalculation.datumTijd);
+      hint.textContent = target
+        ? `Doel: dialyse op ${fmtDT(target.afspraak)} (${target.status || "Gepland"})`
+        : "Geen openstaande dialyse gevonden — maakt een nieuwe regel aan.";
+    }
+
     function renderUfAdvies() {
       const desc = sortedDesc();
       const box = $("ufAdviesBox");
       box.className = "uf-box uf-muted";
+      currentUfCalculation = null;
 
       if (!desc.length) {
         $("ufAdviesVal").textContent = "-";
@@ -610,6 +688,7 @@
         $("ufLaatsteMeta").textContent = "-";
         $("ufVensterVal").textContent = "-";
         $("ufToeslagSub").textContent = "-";
+        updateDialyseButtonState();
         return;
       }
 
@@ -628,6 +707,7 @@
         $("ufAdviesVal").textContent = "-";
         $("ufToeslagSub").textContent = `Opmerking is "${opmerking || "-"}" (geen Voor dialyse)`;
         $("ufFormuleText").textContent = "Alleen van toepassing bij opmerking: Voor dialyse";
+        updateDialyseButtonState();
         return;
       }
 
@@ -635,14 +715,34 @@
         $("ufAdviesVal").textContent = "-";
         $("ufToeslagSub").textContent = win.label;
         $("ufFormuleText").textContent = "Controleer gewicht, tijd of drooggewicht";
+        updateDialyseButtonState();
         return;
       }
 
       const advies = Math.round(((gewicht - droog) + win.toeslag) * 10) / 10;
-      $("ufAdviesVal").textContent = `${advies.toFixed(1)} L`;
+      const adviesStr = advies.toFixed(1);
+      const droogStr = droog.toFixed(1);
+      const gewichtStr = gewicht.toFixed(1);
+
+      $("ufAdviesVal").textContent = `${adviesStr} L`;
       $("ufToeslagSub").textContent = `${win.label} • Voor dialyse`;
-      $("ufFormuleText").textContent = `${gewicht.toFixed(1)} - ${droog.toFixed(1)} + ${win.toeslag.toFixed(1).replace(".", ",")} = ${advies.toFixed(1)}`;
+      $("ufFormuleText").textContent = `${gewichtStr} - ${droogStr} + ${win.toeslag.toFixed(1).replace(".", ",")} = ${adviesStr}`;
       box.className = `uf-box ${ufClass(advies)}`;
+
+      currentUfCalculation = {
+        waarde: adviesStr,
+        formule: `${gewichtStr} - ${droogStr} + ${win.toeslag.toFixed(1)}`,
+        venster: win.window,
+        type: win.type,
+        opmerking,
+        bronId: latest.id,
+        datumTijd: latest.datumTijd,
+        gewicht: gewichtStr,
+        droogGewicht: droogStr
+      };
+
+      updateDialyseButtonState();
+      publishUfAdvies(currentUfCalculation);
     }
 
     function renderOverzicht() {
@@ -871,8 +971,63 @@
       droogGewicht = val;
       try {
         await setData(P_SETTINGS, { doelGewicht, droogGewicht, updatedBy: DEVICE_ID, ts: Date.now() });
+        lastPublishedUfSig = "";
         renderUfAdvies();
         toast("✅ Drooggewicht opgeslagen!");
+      } catch (err) {
+        toast("❌ Fout: " + err.message, "err");
+      }
+    };
+
+    $("btnApplyDialyse").onclick = async () => {
+      if (!currentUfCalculation) return;
+      const calc = currentUfCalculation;
+      const target = findTargetDialyse(calc.datumTijd);
+      try {
+        if (target) {
+          await updateData(`${P_DIALYSE_LOGS}/${target.id}`, {
+            preGewicht: calc.gewicht,
+            droogGewicht: calc.droogGewicht,
+            ufAdvies: calc.waarde,
+            ufIngesteld: calc.waarde,
+            updatedBy: DEVICE_ID,
+            ts: Date.now()
+          });
+          toast(`✅ Overgenomen naar dialyse (${fmtDT(target.afspraak)})`);
+        } else {
+          await pushData(P_DIALYSE_LOGS, {
+            planningId: "",
+            herhaling: "Geen",
+            einddatum: "",
+            status: "Gepland",
+            type: calc.type || "Nacht",
+            afspraak: calc.datumTijd || nowLocalDT(),
+            start: "",
+            stop: "",
+            duur: "",
+            verpleging: "",
+            kant: "3",
+            bed: "12",
+            machine: "",
+            preGewicht: calc.gewicht,
+            postGewicht: "",
+            droogGewicht: calc.droogGewicht,
+            ufAdvies: calc.waarde,
+            ufIngesteld: calc.waarde,
+            ufWerkelijk: "",
+            geschatGewicht: "",
+            fragmin2500: false,
+            fragmin5000: false,
+            epo: false,
+            venofer: false,
+            shuntflowMeting: "Nee",
+            shuntflowResultaat: "",
+            verslag: "",
+            updatedBy: DEVICE_ID,
+            ts: Date.now()
+          });
+          toast("✅ Nieuwe dialyse aangemaakt met UF-advies");
+        }
       } catch (err) {
         toast("❌ Fout: " + err.message, "err");
       }
@@ -904,6 +1059,7 @@
       if (key === "logs") return "gewicht";
       if (key === "lists") return "opmerkingen";
       if (key === "settings") return "instellingen";
+      if (key === "dialyse") return "dialyse";
       return "update";
     }
 
@@ -946,6 +1102,19 @@
       entries = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
       renderOverzicht();
       renderGrafiek();
+      markSynced(label);
+    }, markError);
+
+    subscribe(P_DIALYSE_LOGS, (val) => {
+      const clean = Object.fromEntries(Object.entries(val || {}).map(([k, v]) => {
+        if (!v || typeof v !== "object") return [k, v];
+        const { ts, updatedBy, ...rest } = v;
+        return [k, rest];
+      }));
+      const sig = JSON.stringify(clean);
+      const label = detectRemoteChange("dialyse", val, sig);
+      dialyseLogs = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      updateDialyseButtonState();
       markSynced(label);
     }, markError);
 
