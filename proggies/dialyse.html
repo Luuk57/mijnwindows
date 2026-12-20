@@ -29,12 +29,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       font-size: 18px;
       font-weight: bold;
       position: sticky;
       top: 0;
       z-index: 20;
     }
+
+    .sync-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: normal;
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2ecc71;
+      display: inline-block;
+    }
+    .sync-dot.err { background: #ff4d4d; }
+    .sync-dot.pulse { box-shadow: 0 0 0 5px rgba(46, 204, 113, 0.45); }
 
     .tabs {
       display: flex;
@@ -294,13 +314,18 @@
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     #toast.err { background: #7a0000; border-color: #ff4d4d; }
+    #toast.sync { background: #0b4f7a; border-color: #66c7ff; }
   </style>
 </head>
 <body>
 
   <div class="topbar">
     <span>🩺 Dialyse &amp; Planning (Tablet)</span>
-    <span id="fbState" style="font-size:13px;">Laden...</span>
+    <div class="sync-meta">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="fbState">Laden...</span>
+      <span id="lastSync">Sync: -</span>
+    </div>
   </div>
 
   <div class="tabs">
@@ -634,6 +659,12 @@
     const P_LISTS = "dialyse/lijsten";
     const P_SETTINGS = "dialyse/instellingen";
 
+    const DEVICE_ID = sessionStorage.getItem("dialyse_device_id") || (() => {
+      const id = "dev_" + Math.random().toString(36).slice(2, 9);
+      sessionStorage.setItem("dialyse_device_id", id);
+      return id;
+    })();
+
     let logs = [];
     let plannedRaw = [];
     let lists = { verpleging: [] };
@@ -641,16 +672,35 @@
     let ufIngManualEdited = false;
     let stopManualEdited = false;
     let toastTimer = null;
+    let pulseTimer = null;
+    let firstLoad = { logs: true, plan: true, lists: true, settings: true };
+    let lastSig = { logs: "", plan: "", lists: "", settings: "" };
 
     const $ = id => document.getElementById(id);
     window.closeModal = () => $("editModal").classList.remove("open");
 
-    function toast(msg, isErr = false) {
+    function toast(msg, mode = "ok") {
       const el = $("toast");
       el.textContent = msg;
-      el.className = "show" + (isErr ? " err" : "");
+      el.className = "show" + (mode === "err" ? " err" : mode === "sync" ? " sync" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = ""; }, 2600);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2700);
+    }
+
+    function markSynced(remoteLabel = "") {
+      const now = new Date();
+      const p = n => String(n).padStart(2, "0");
+      $("fbState").textContent = "Live";
+      $("syncDot").className = "sync-dot pulse";
+      $("lastSync").textContent = `Sync: ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+      clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => { $("syncDot").className = "sync-dot"; }, 700);
+      if (remoteLabel) toast(`🔄 Live update: ${remoteLabel}`, "sync");
+    }
+
+    function markError() {
+      $("fbState").textContent = "Fout";
+      $("syncDot").className = "sync-dot err";
     }
 
     function nowLocalDT() {
@@ -796,7 +846,7 @@
       if (!lists.verpleging.some(x => x.toLowerCase() === clean.toLowerCase())) {
         lists.verpleging.push(clean);
         lists.verpleging.sort((a, b) => a.localeCompare(b, "nl"));
-        try { await setData(P_LISTS, lists); } catch {}
+        try { await setData(P_LISTS, { ...lists, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
       }
       renderVerplegingSelect(clean);
     }
@@ -855,7 +905,7 @@
       const plan = plannedRaw.find(p => p.id === planningId);
       if (!plan) return;
       const dateKey = (isoLocal || plan.afspraak || "").slice(0, 10);
-      const patch = { status: "verwijderd", deletedAt: Date.now() };
+      const patch = { status: "verwijderd", deletedAt: Date.now(), updatedBy: DEVICE_ID };
       if (dateKey) patch[`deletedDates/${dateKey}`] = true;
       await updateData(`${P_PLAN}/${planningId}`, patch);
     }
@@ -925,7 +975,7 @@
           const pId = item.planningId || (isPlanned ? item.id : "");
           if (pId) await markPlanningDeleted(pId, item.afspraak);
           toast("🗑️ Verwijderd (planning gemarkeerd als verwijderd)");
-        } catch (err) { toast("❌ Fout: " + err.message, true); }
+        } catch (err) { toast("❌ Fout: " + err.message, "err"); }
       };
 
       g.appendChild(bEdit);
@@ -1028,7 +1078,7 @@
           btnR.className = "win-btn green small";
           btnR.textContent = "↩️ Herstel";
           btnR.onclick = async () => {
-            await updateData(`${P_PLAN}/${p.id}`, { status: "Gepland", deletedDates: null });
+            await updateData(`${P_PLAN}/${p.id}`, { status: "Gepland", deletedDates: null, updatedBy: DEVICE_ID });
             toast("✅ Planning hersteld");
           };
           act.appendChild(btnR);
@@ -1038,7 +1088,7 @@
           btnD.textContent = "🗑️ Delete";
           btnD.onclick = async () => {
             if (!confirm("Deze geplande dialyse op 'verwijderd' zetten?")) return;
-            await updateData(`${P_PLAN}/${p.id}`, { status: "verwijderd", deletedAt: Date.now() });
+            await updateData(`${P_PLAN}/${p.id}`, { status: "verwijderd", deletedAt: Date.now(), updatedBy: DEVICE_ID });
             toast("🗑️ Status op verwijderd gezet");
           };
           act.appendChild(btnD);
@@ -1120,6 +1170,7 @@
         shuntflowMeting: $("dShuntMeting").value,
         shuntflowResultaat: $("dShuntResultaat").value.trim(),
         verslag: $("dVerslag").value.trim(),
+        updatedBy: DEVICE_ID,
         ts: Date.now()
       };
       try {
@@ -1128,7 +1179,7 @@
         if (verpleging) await addVerplegingName(verpleging);
         closeModal();
         toast("✅ Dialyse opgeslagen!");
-      } catch (err) { toast("❌ Fout: " + err.message, true); }
+      } catch (err) { toast("❌ Fout: " + err.message, "err"); }
     });
 
     $("settingsForm").addEventListener("submit", async (e) => {
@@ -1140,10 +1191,10 @@
         droogGewicht: String($("sDroog").value || "109.0").trim()
       };
       try {
-        await setData(P_SETTINGS, settings);
+        await setData(P_SETTINGS, { ...settings, updatedBy: DEVICE_ID, ts: Date.now() });
         applySettingsToInputs();
         toast("✅ Dialyse-instellingen opgeslagen!");
-      } catch (err) { toast("❌ Fout: " + err.message, true); }
+      } catch (err) { toast("❌ Fout: " + err.message, "err"); }
     });
 
     $("pAfspraak").value = nowLocalDT();
@@ -1156,12 +1207,13 @@
         einddatum: $("pEindDatum").value || "",
         droogGewicht: $("pDroog").value || (settings.droogGewicht ?? "109.0"),
         status: "Gepland",
+        updatedBy: DEVICE_ID,
         ts: Date.now()
       };
       try {
         await pushData(P_PLAN, payload);
         toast("✅ Dialyse ingepland!");
-      } catch (err) { toast("❌ Fout: " + err.message, true); }
+      } catch (err) { toast("❌ Fout: " + err.message, "err"); }
     });
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1182,7 +1234,28 @@
       droogGewicht: settings.droogGewicht ?? "109.0"
     });
 
+    function detectRemoteChange(key, val, sig) {
+      const prevSig = lastSig[key];
+      lastSig[key] = sig;
+      if (firstLoad[key]) { firstLoad[key] = false; return ""; }
+      if (prevSig === sig) return "";
+      const entries = Object.values(val || {});
+      const latest = entries
+        .filter(x => x && typeof x === "object" && x.ts)
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+      const byOther = (val && val.updatedBy && val.updatedBy !== DEVICE_ID) ||
+        (latest && latest.updatedBy && latest.updatedBy !== DEVICE_ID);
+      if (!byOther) return "";
+      if (key === "logs") return "dialyse-logboek";
+      if (key === "plan") return "dialyse-planning";
+      if (key === "lists") return "verpleging-lijst";
+      if (key === "settings") return "instellingen";
+      return "dialyse";
+    }
+
     subscribe(P_SETTINGS, (val) => {
+      const sig = JSON.stringify({ kant: val?.kant, bed: val?.bed, machine: val?.machine, droogGewicht: val?.droogGewicht });
+      const label = detectRemoteChange("settings", val, sig);
       if (val && typeof val === "object") {
         settings = {
           kant: val.kant ?? "3",
@@ -1192,28 +1265,46 @@
         };
         applySettingsToInputs();
       }
-    });
+      markSynced(label);
+    }, markError);
 
     subscribe(P_LISTS, (val) => {
+      const sig = JSON.stringify(val?.verpleging || []);
+      const label = detectRemoteChange("lists", val, sig);
       if (val) {
         lists = { verpleging: Array.isArray(val.verpleging) ? val.verpleging : [] };
         renderVerplegingSelect();
       }
-    });
+      markSynced(label);
+    }, markError);
 
     subscribe(P_LOGS, (val) => {
-      $("fbState").textContent = "Live";
+      const clean = Object.fromEntries(Object.entries(val || {}).map(([k, v]) => {
+        if (!v || typeof v !== "object") return [k, v];
+        const { ts, updatedBy, ...rest } = v;
+        return [k, rest];
+      }));
+      const sig = JSON.stringify(clean);
+      const label = detectRemoteChange("logs", val, sig);
       logs = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
       renderOverzicht();
       renderArchief();
-    }, () => { $("fbState").textContent = "Fout"; });
+      markSynced(label);
+    }, markError);
 
     subscribe(P_PLAN, (val) => {
-      $("fbState").textContent = "Live";
+      const clean = Object.fromEntries(Object.entries(val || {}).map(([k, v]) => {
+        if (!v || typeof v !== "object") return [k, v];
+        const { ts, updatedBy, deletedAt, ...rest } = v;
+        return [k, rest];
+      }));
+      const sig = JSON.stringify(clean);
+      const label = detectRemoteChange("plan", val, sig);
       plannedRaw = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
       renderOverzicht();
       renderPlanning();
-    }, () => { $("fbState").textContent = "Fout"; });
+      markSynced(label);
+    }, markError);
 
     applySettingsToInputs();
     renderVerplegingSelect();
