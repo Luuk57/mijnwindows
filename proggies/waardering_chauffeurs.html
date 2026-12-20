@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Waardering Chauffeurs</title>
+  <meta name="theme-color" content="#000080">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: #c0c0c0; color: #000;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+    }
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 18px; font-weight: bold; position: sticky; top: 0; z-index: 30;
+    }
+    .sync-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: normal; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #2ecc71; display: inline-block; }
+    .dot.err { background: #ff4d4d; }
+
+    .tabs {
+      display: flex; gap: 4px; padding: 8px 10px 0 10px;
+      background: #c0c0c0; border-bottom: 2px solid #808080; overflow-x: auto;
+    }
+    .tab-btn {
+      background: #dfdfdf;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: none;
+      padding: 10px 16px; font-size: 15px; font-weight: bold; cursor: pointer;
+      color: #000; white-space: nowrap;
+    }
+    .tab-btn.active { background: #fff; position: relative; top: 2px; padding-bottom: 12px; }
+
+    .wrap { padding: 12px; max-width: 1120px; margin: 0 auto 44px auto; display: flex; flex-direction: column; gap: 12px; }
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .box {
+      background: #dfdfdf;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+      padding: 12px;
+    }
+    .box h3 { margin: 0 0 10px 0; font-size: 16px; color: #000080; }
+
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 13px; font-weight: bold; }
+
+    input, select, textarea {
+      font-size: 16px; padding: 8px 10px; background: #fff; color: #000;
+      border-top: 2px solid #808080; border-left: 2px solid #808080;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+      font-family: inherit; width: 100%;
+    }
+
+    .win-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      padding: 9px 14px; font-size: 15px; font-weight: bold; color: #000;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .win-btn:active {
+      border-top: 2px solid #000; border-left: 2px solid #000;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .win-btn.primary { background: #000080; color: #fff; }
+    .win-btn.green { background: #1e9e35; color: #fff; }
+    .win-btn.blue { background: #1084d0; color: #fff; }
+    .win-btn.red { background: #b81d13; color: #fff; }
+    .win-btn.small { padding: 5px 9px; font-size: 13px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .kpi { background: #fff; border: 2px solid #808080; padding: 10px 12px; }
+    .kpi .lbl { font-size: 12px; font-weight: bold; color: #444; }
+    .kpi .val { font-size: 24px; font-weight: bold; color: #000080; margin-top: 2px; }
+
+    .row-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .table-wrap { overflow-x: auto; background: #fff; border: 2px solid #808080; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px; }
+    th, td { border: 1px solid #bdbdbd; padding: 8px 10px; text-align: left; vertical-align: middle; }
+    th { background: #000080; color: #fff; position: sticky; top: 0; white-space: nowrap; }
+
+    .stars { color: #d97706; font-weight: bold; white-space: nowrap; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; border: 1px solid #888; background: #f3f4f6; }
+    .pill.prive { background: #fef9c3; border-color: #ca8a04; color: #713f12; }
+
+    .print-header { display: none; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
+      background: #145a24; color: #fff; border: 2px solid #2ecc71;
+      padding: 10px 18px; border-radius: 8px; font-weight: bold; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.err { background: #7a0000; border-color: #ff4d4d; }
+
+    @media print {
+      .topbar, .tabs, .row-bar, .no-print, #toast { display: none !important; }
+      body, html, .wrap, .panel, .box, .table-wrap { background: #fff !important; padding: 0 !important; margin: 0 !important; border: none !important; }
+      .print-header { display: block; margin-bottom: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+      table { min-width: 0; font-size: 12px; }
+      th { background: #000080 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>⭐ Waardering Chauffeurs</span>
+    <div class="sync-meta">
+      <span class="dot" id="syncDot"></span>
+      <span id="fbState">Laden...</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="invoeren">✏️ Invoeren</button>
+    <button class="tab-btn" data-tab="overzicht">📋 Overzicht</button>
+  </div>
+
+  <div class="wrap">
+    <!-- TAB 1: INVOEREN -->
+    <div class="panel active" id="panel-invoeren">
+      <div class="box">
+        <h3 id="formTitle">Nieuwe chauffeurswaardering invoeren</h3>
+        <form id="waarderingForm" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="hidden" id="wId">
+
+          <div class="grid-form">
+            <div class="field">
+              <label for="wDatum">Datum</label>
+              <input type="date" id="wDatum" required>
+            </div>
+
+            <div class="field">
+              <label for="wNaam">Naam chauffeur</label>
+              <input type="text" id="wNaam" list="chauffeurNamen" required placeholder="bijv. Jan de Vries">
+              <datalist id="chauffeurNamen"></datalist>
+            </div>
+
+            <div class="field">
+              <label for="wScore">Waardering (1–5)</label>
+              <select id="wScore" required>
+                <option value="5">★★★★★ — 5 (Uitstekend)</option>
+                <option value="4">★★★★☆ — 4 (Goed)</option>
+                <option value="3">★★★☆☆ — 3 (Voldoende)</option>
+                <option value="2">★★☆☆☆ — 2 (Matig)</option>
+                <option value="1">★☆☆☆☆ — 1 (Slecht)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="wVervoer">Vervoer / Categorie</label>
+              <select id="wVervoer">
+                <option value="Comtax">Comtax</option>
+                <option value="Bluecab">Bluecab</option>
+                <option value="Privé">Privé</option>
+                <option value="Anders">Anders</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="wKenteken">Kenteken (optioneel)</label>
+              <input type="text" id="wKenteken" placeholder="bijv. AB-123-C">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="wOpmerking">Opmerking</label>
+            <textarea id="wOpmerking" rows="2" placeholder="bijv. netjes op tijd, rustige rijstijl..."></textarea>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="win-btn green">💾 Opslaan</button>
+            <button type="button" class="win-btn" id="btnReset">↺ Wissen</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: OVERZICHT -->
+    <div class="panel" id="panel-overzicht">
+      <div class="kpi-row no-print">
+        <div class="kpi">
+          <div class="lbl">Beoordelingen</div>
+          <div class="val" id="kpiCount">0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Gemiddelde score</div>
+          <div class="val" id="kpiAvg">-</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Unieke chauffeurs</div>
+          <div class="val" id="kpiDrivers">0</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="row-bar" style="margin-bottom:10px;">
+          <div class="filters">
+            <input type="search" id="zoekInput" placeholder="Zoek op naam, kenteken of opmerking...">
+            <select id="filterVervoer">
+              <option value="">Alle vervoerders</option>
+              <option value="Comtax">Comtax</option>
+              <option value="Bluecab">Bluecab</option>
+              <option value="Privé">Privé</option>
+              <option value="Anders">Anders</option>
+            </select>
+          </div>
+          <button type="button" class="win-btn primary" id="btnPdf">📄 PDF (Print / Opslaan)</button>
+        </div>
+
+        <div class="print-header">
+          <h2 style="margin:0 0 4px 0;">Overzicht Waardering Chauffeurs</h2>
+          <div id="printMeta" style="font-size:12px;"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Naam chauffeur</th>
+                <th>Score</th>
+                <th>Vervoer</th>
+                <th>Kenteken</th>
+                <th>Opmerking</th>
+                <th class="no-print">Acties</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLogs"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { subscribe, setData, pushData, removeData } from "../core/firebase-bus.js";
+
+    const PATH = "waardering_chauffeurs/logs";
+    const $ = id => document.getElementById(id);
+
+    let logs = [];
+    let toastTimer = null;
+
+    function todayISO() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    function formatPlate(val) {
+      return String(val || "").toUpperCase().replace(/\s+/g, "-").trim();
+    }
+
+    function starsText(score) {
+      const n = Math.max(1, Math.min(5, parseInt(score, 10) || 0));
+      return "★".repeat(n) + "☆".repeat(5 - n) + ` (${n})`;
+    }
+
+    function toast(msg, err = false) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show" + (err ? " err" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2300);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    function updateNameSuggestions() {
+      const names = [...new Set(logs.map(x => (x.naam || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "nl"));
+      $("chauffeurNamen").innerHTML = names.map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+
+    function filteredLogs() {
+      const q = ($("zoekInput").value || "").trim().toLowerCase();
+      const vervoer = $("filterVervoer").value;
+      return [...logs]
+        .filter(x => !vervoer || (x.vervoer || "") === vervoer)
+        .filter(x => !q || `${x.naam || ""} ${x.kenteken || ""} ${x.opmerking || ""} ${x.vervoer || ""}`.toLowerCase().includes(q))
+        .sort((a, b) => String(b.datum || "").localeCompare(String(a.datum || "")) || (b.ts || 0) - (a.ts || 0));
+    }
+
+    function renderOverzicht() {
+      const list = filteredLogs();
+      const scores = list.map(x => parseInt(x.score, 10)).filter(n => !Number.isNaN(n));
+      const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "-";
+      const uniqueDrivers = new Set(list.map(x => (x.naam || "").trim().toLowerCase()).filter(Boolean)).size;
+
+      $("kpiCount").textContent = String(list.length);
+      $("kpiAvg").textContent = avg === "-" ? "-" : `${avg} / 5`;
+      $("kpiDrivers").textContent = String(uniqueDrivers);
+      $("printMeta").textContent = `Gegenereerd op ${todayISO()} • Aantal: ${list.length} • Gemiddelde: ${avg}`;
+
+      const tb = $("tbodyLogs");
+      tb.innerHTML = "";
+
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#555;padding:16px;">Geen waarderingen gevonden.</td></tr>`;
+        return;
+      }
+
+      list.forEach(item => {
+        const tr = document.createElement("tr");
+        const isPrive = (item.vervoer || "").toLowerCase() === "privé" || (item.vervoer || "").toLowerCase() === "prive";
+        tr.innerHTML = `
+          <td><strong>${item.datum || "-"}</strong></td>
+          <td>${item.naam || "-"}</td>
+          <td class="stars">${starsText(item.score)}</td>
+          <td><span class="pill ${isPrive ? "prive" : ""}">${item.vervoer || "-"}</span></td>
+          <td>${item.kenteken || "-"}</td>
+          <td>${item.opmerking || "-"}</td>
+          <td class="no-print"></td>
+        `;
+
+        const act = document.createElement("div");
+        act.style.display = "flex";
+        act.style.gap = "5px";
+
+        const bEdit = document.createElement("button");
+        bEdit.className = "win-btn blue small";
+        bEdit.textContent = "✏️";
+        bEdit.onclick = () => {
+          $("wId").value = item.id;
+          $("wDatum").value = item.datum || todayISO();
+          $("wNaam").value = item.naam || "";
+          $("wScore").value = String(item.score || "5");
+          $("wVervoer").value = item.vervoer || "Comtax";
+          $("wKenteken").value = item.kenteken || "";
+          $("wOpmerking").value = item.opmerking || "";
+          $("formTitle").textContent = "Waardering bewerken";
+          switchTab("invoeren");
+        };
+
+        const bDel = document.createElement("button");
+        bDel.className = "win-btn red small";
+        bDel.textContent = "🗑️";
+        bDel.onclick = async () => {
+          if (!confirm("Deze waardering verwijderen?")) return;
+          await removeData(`${PATH}/${item.id}`);
+          toast("🗑️ Verwijderd");
+        };
+
+        act.append(bEdit, bDel);
+        tr.lastElementChild.appendChild(act);
+        tb.appendChild(tr);
+      });
+    }
+
+    function resetForm() {
+      $("wId").value = "";
+      $("wDatum").value = todayISO();
+      $("wNaam").value = "";
+      $("wScore").value = "5";
+      $("wVervoer").value = "Comtax";
+      $("wKenteken").value = "";
+      $("wOpmerking").value = "";
+      $("formTitle").textContent = "Nieuwe chauffeurswaardering invoeren";
+    }
+
+    $("btnReset").onclick = resetForm;
+
+    $("waarderingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("wId").value;
+      const payload = {
+        datum: $("wDatum").value || todayISO(),
+        naam: $("wNaam").value.trim(),
+        score: parseInt($("wScore").value, 10) || 5,
+        vervoer: $("wVervoer").value,
+        kenteken: formatPlate($("wKenteken").value),
+        opmerking: $("wOpmerking").value.trim(),
+        ts: Date.now()
+      };
+      try {
+        if (id) await setData(`${PATH}/${id}`, payload);
+        else await pushData(PATH, payload);
+        resetForm();
+        toast("✅ Waardering opgeslagen");
+        switchTab("overzicht");
+      } catch (err) {
+        toast("❌ Fout: " + err.message, true);
+      }
+    });
+
+    $("btnPdf").onclick = () => {
+      switchTab("overzicht");
+      renderOverzicht();
+      setTimeout(() => window.print(), 150);
+    };
+
+    $("zoekInput").oninput = renderOverzicht;
+    $("filterVervoer").onchange = renderOverzicht;
+
+    subscribe(PATH, (val) => {
+      logs = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      $("fbState").textContent = "Live";
+      $("syncDot").className = "dot";
+      updateNameSuggestions();
+      renderOverzicht();
+    }, () => {
+      $("fbState").textContent = "Fout";
+      $("syncDot").className = "dot err";
+    });
+
+    resetForm();
+  </script>
+</body>
+</html>
