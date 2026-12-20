@@ -340,7 +340,7 @@
     <div class="panel active" id="panel-overzicht">
       <div class="box">
         <div class="toolbar">
-          <h3 style="margin:0;">Openstaande &amp; geplande dialyses</h3>
+          <h3 style="margin:0;">Openstaande, lopende &amp; geplande dialyses (Archief na Stop + 4 uur)</h3>
           <button class="win-btn green" id="btnNewDialyse">➕ Nieuwe dialyse</button>
         </div>
       </div>
@@ -434,7 +434,7 @@
     <div class="panel" id="panel-archief">
       <div class="box">
         <div class="toolbar">
-          <h3 style="margin:0;">Afgeronde dialyses (Archief)</h3>
+          <h3 style="margin:0;">Archief (alleen dialyses waarvan Stop + 4 uur is voorbij)</h3>
         </div>
       </div>
 
@@ -522,7 +522,7 @@
             <input type="date" id="dEinddatum">
           </div>
           <div class="field">
-            <label for="dStatus">Status</label>
+            <label for="dStatus">Status (automatisch)</label>
             <select id="dStatus">
               <option value="Gepland">Gepland</option>
               <option value="Bezig">Bezig</option>
@@ -671,6 +671,7 @@
     let settings = { kant: "3", bed: "12", machine: "", droogGewicht: "109.0" };
     let ufIngManualEdited = false;
     let stopManualEdited = false;
+    let statusManualEdited = false;
     let toastTimer = null;
     let pulseTimer = null;
     let firstLoad = { logs: true, plan: true, lists: true, settings: true };
@@ -732,6 +733,36 @@
       return "uf-green";
     }
 
+    function isDeleted(item) {
+      return String(item?.status || "").trim().toLowerCase() === "verwijderd";
+    }
+
+    // Alleen naar Archief als Stop is ingevuld EN Stop + 4 uur is voorbij
+    function isArchiveReady(item) {
+      if (isDeleted(item)) return false;
+      const stopStr = (item?.stop || "").trim();
+      if (!stopStr) return false;
+      const stopMs = new Date(stopStr).getTime();
+      if (Number.isNaN(stopMs)) return false;
+      return Date.now() >= stopMs + 4 * 60 * 60 * 1000;
+    }
+
+    function computeAutoStatus(item, currentStatus = "") {
+      if (String(currentStatus || item?.status || "").trim().toLowerCase() === "verwijderd") {
+        return "verwijderd";
+      }
+      const stopStr = (item?.stop || "").trim();
+      if (stopStr) {
+        const stopMs = new Date(stopStr).getTime();
+        if (!Number.isNaN(stopMs) && Date.now() >= stopMs) {
+          return "Afgerond";
+        }
+      }
+      const startStr = (item?.start || "").trim();
+      if (startStr) return "Bezig";
+      return "Gepland";
+    }
+
     function calcDuur(start, stop) {
       if (!start || !stop) return "";
       const s = new Date(start).getTime();
@@ -763,6 +794,14 @@
     function recalcForm() {
       applyAutoStopIfNeeded(false);
       $("dDuur").value = calcDuur($("dStart").value, $("dStop").value);
+
+      if (!statusManualEdited) {
+        $("dStatus").value = computeAutoStatus({
+          start: $("dStart").value,
+          stop: $("dStop").value,
+          status: $("dStatus").value
+        }, $("dStatus").value);
+      }
 
       const type = $("dType").value;
       const toeslag = type === "Dag" ? 0.6 : 0.3;
@@ -806,17 +845,21 @@
       ufIngManualEdited = false;
       recalcForm();
     });
+    $("dStatus").addEventListener("change", () => { statusManualEdited = true; });
     $("dAfspraak").addEventListener("input", () => {
       if ($("dType").value === "Nacht") stopManualEdited = false;
       recalcForm();
     });
     $("dStart").addEventListener("input", () => {
       if ($("dType").value === "Dag") stopManualEdited = false;
+      statusManualEdited = false;
       recalcForm();
     });
     $("dStop").addEventListener("input", () => {
       stopManualEdited = true;
+      statusManualEdited = false;
       $("dDuur").value = calcDuur($("dStart").value, $("dStop").value);
+      recalcForm();
     });
     $("dPre").addEventListener("input", recalcForm);
     $("dPost").addEventListener("input", recalcForm);
@@ -869,12 +912,13 @@
     function openModal(data = {}) {
       ufIngManualEdited = Boolean(data.ufIngesteld !== undefined && data.ufIngesteld !== "");
       stopManualEdited = Boolean(data.stop);
+      statusManualEdited = false;
 
       $("dId").value = data.id || "";
       $("dPlanningId").value = data.planningId || "";
       $("dHerhaling").value = data.herhaling || "Geen";
       $("dEinddatum").value = data.einddatum || "";
-      $("dStatus").value = data.status || "Gepland";
+      $("dStatus").value = computeAutoStatus(data, data.status || "Gepland");
       $("dType").value = data.type || "Nacht";
       $("dAfspraak").value = data.afspraak || nowLocalDT();
       $("dStart").value = data.start || "";
@@ -908,10 +952,6 @@
       const patch = { status: "verwijderd", deletedAt: Date.now(), updatedBy: DEVICE_ID };
       if (dateKey) patch[`deletedDates/${dateKey}`] = true;
       await updateData(`${P_PLAN}/${planningId}`, patch);
-    }
-
-    function isDeleted(item) {
-      return String(item?.status || "").trim().toLowerCase() === "verwijderd";
     }
 
     function isPlanningBlocked(planItem, isoLocal) {
@@ -989,17 +1029,19 @@
       const today = new Date();
       const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
-      const openLogs = logs
-        .filter(l => !(l.stop || "").trim() && !isDeleted(l) && l.status !== "Afgerond")
+      const activeLogs = logs
+        .filter(l => !isDeleted(l) && !isArchiveReady(l))
         .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
 
-      openLogs.forEach(l => {
+      activeLogs.forEach(l => {
+        const autoStatus = computeAutoStatus(l, l.status);
+        const badgeCls = autoStatus === "Afgerond" ? "green" : autoStatus === "Bezig" ? "orange" : "blue";
         const ufCls = ufClass(l.ufAdvies);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${fmtDT(l.afspraak)}</strong></td>
           <td>${l.type || "-"}</td>
-          <td><span class="badge blue">${l.status || "Bezig"}</span></td>
+          <td><span class="badge ${badgeCls}">${autoStatus}</span></td>
           <td>${fmtDT(l.start)}</td>
           <td>${[l.kant, l.bed, l.machine].filter(v => v !== undefined && v !== "").join(" / ") || "-"}</td>
           <td>${l.preGewicht || "-"} / ${l.droogGewicht || "-"}</td>
@@ -1047,7 +1089,7 @@
         tb.appendChild(tr);
       });
 
-      if (!openLogs.length && !planned.length) {
+      if (!activeLogs.length && !planned.length) {
         tb.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#555;padding:16px;">Geen openstaande of geplande dialyses.</td></tr>`;
       }
     }
@@ -1100,16 +1142,16 @@
     function renderArchief() {
       const tb = $("tbodyArchief");
       tb.innerHTML = "";
-      const done = logs
-        .filter(l => !isDeleted(l) && ((l.stop || "").trim() || l.status === "Afgerond"))
+      const archived = logs
+        .filter(l => isArchiveReady(l))
         .sort((a, b) => new Date(b.afspraak || 0) - new Date(a.afspraak || 0));
 
-      if (!done.length) {
-        tb.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#555;padding:16px;">Nog geen afgeronde dialyses in het archief.</td></tr>`;
+      if (!archived.length) {
+        tb.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#555;padding:16px;">Nog geen dialyses in het archief (alleen na Stop + 4 uur).</td></tr>`;
         return;
       }
 
-      done.forEach(l => {
+      archived.forEach(l => {
         const meds = [
           l.fragmin2500 ? "F2500" : "",
           l.fragmin5000 ? "F5000" : "",
@@ -1142,15 +1184,21 @@
       recalcForm();
       const id = $("dId").value;
       const verpleging = $("dVerpleging").value.trim();
+      const startVal = $("dStart").value;
+      const stopVal = $("dStop").value;
+      const statusVal = statusManualEdited
+        ? $("dStatus").value
+        : computeAutoStatus({ start: startVal, stop: stopVal, status: $("dStatus").value }, $("dStatus").value);
+
       const payload = {
         planningId: $("dPlanningId").value || "",
         herhaling: $("dHerhaling").value,
         einddatum: $("dEinddatum").value || "",
-        status: $("dStop").value && $("dStatus").value === "Gepland" ? "Afgerond" : $("dStatus").value,
+        status: statusVal,
         type: $("dType").value,
         afspraak: $("dAfspraak").value,
-        start: $("dStart").value,
-        stop: $("dStop").value,
+        start: startVal,
+        stop: stopVal,
         duur: $("dDuur").value,
         verpleging,
         kant: $("dKant").value.trim(),
@@ -1305,6 +1353,11 @@
       renderPlanning();
       markSynced(label);
     }, markError);
+
+    setInterval(() => {
+      renderOverzicht();
+      renderArchief();
+    }, 60000);
 
     applySettingsToInputs();
     renderVerplegingSelect();
