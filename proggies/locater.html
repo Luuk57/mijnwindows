@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Locater — MijnWindowsOS</title>
+  <meta name="theme-color" content="#000080">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MijnWindows">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #c0c0c0; color: #000;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff; padding: 8px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 18px; font-weight: bold;
+    }
+    .sync-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: normal; white-space: nowrap; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #2ecc71; display: inline-block; }
+    .dot.err { background: #ff4d4d; }
+
+    .tabs {
+      display: flex; gap: 4px; padding: 8px 10px 0 10px;
+      background: #c0c0c0; border-bottom: 2px solid #808080;
+    }
+    .tab-btn {
+      background: #dfdfdf;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: none;
+      padding: 8px 16px; font-size: 15px; font-weight: bold; cursor: pointer; color: #000;
+    }
+    .tab-btn.active { background: #fff; position: relative; top: 2px; padding-bottom: 10px; }
+
+    .workspace { height: calc(100% - 84px); position: relative; }
+    .panel { display: none; width: 100%; height: 100%; }
+    .panel.active { display: flex; }
+
+    /* ONTVANGER LAYOUT */
+    .rx-layout { display: grid; grid-template-columns: 340px 1fr; width: 100%; height: 100%; }
+    @media (max-width: 820px) {
+      .rx-layout { grid-template-columns: 1fr; grid-template-rows: 1fr 44vh; }
+      .sidebar { order: 2; border-right: none; border-top: 2px solid #808080; }
+      .map-wrap { order: 1; }
+    }
+
+    .sidebar {
+      background: #dfdfdf; border-right: 2px solid #808080;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .toolbar {
+      padding: 8px; display: flex; gap: 6px; flex-wrap: wrap;
+      background: #c0c0c0; border-bottom: 2px solid #808080;
+    }
+
+    .win-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      padding: 7px 10px; font-size: 13px; font-weight: bold; color: #000;
+      cursor: pointer; flex: 1; white-space: nowrap;
+    }
+    .win-btn:active {
+      border-top: 2px solid #000; border-left: 2px solid #000;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .win-btn.primary { background: #000080; color: #fff; }
+    .win-btn.green { background: #1e9e35; color: #fff; }
+    .win-btn.red { background: #b81d13; color: #fff; }
+
+    .device-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .empty { background: #fff; border: 2px solid #808080; padding: 16px; text-align: center; font-size: 14px; color: #444; }
+
+    .device-card {
+      background: #fff;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+      padding: 10px; cursor: pointer;
+    }
+    .device-card.selected { outline: 2px solid #000080; background: #eef6ff; }
+    .dc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .dc-head { display: flex; align-items: center; gap: 8px; }
+    .dc-avatar {
+      width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: #000; border: 2px solid #000;
+    }
+    .dc-tag { font-weight: bold; font-size: 15px; color: #000080; }
+    .dc-sub { font-size: 12px; color: #444; }
+    .dc-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      font-size: 12px; background: #efefef; border: 1px solid #bdbdbd; padding: 6px;
+    }
+    .dc-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+    .del-btn {
+      background: #b81d13; color: #fff; border: 1px solid #000;
+      font-size: 11px; font-weight: bold; padding: 3px 8px; cursor: pointer;
+    }
+
+    .footer-info {
+      padding: 6px 10px; background: #c0c0c0; border-top: 2px solid #808080;
+      font-size: 12px; display: flex; justify-content: space-between;
+    }
+
+    .map-wrap { position: relative; width: 100%; height: 100%; }
+    #map { width: 100%; height: 100%; background: #1e293b; }
+    .map-wrap.mode-dark .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(108%) saturate(75%);
+    }
+    .map-overlay {
+      position: absolute; top: 10px; right: 10px; z-index: 600;
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .map-chip {
+      background: #c0c0c0; color: #000;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+    .map-chip.active { background: #000080; color: #fff; }
+
+    .custom-marker { display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); }
+    .marker-label {
+      padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px;
+      color: #000; border: 2px solid #000; white-space: nowrap;
+    }
+    .marker-pin { width: 10px; height: 10px; border-radius: 50%; margin-top: -2px; border: 2px solid #000; }
+
+    /* ZENDER TAB */
+    .tx-wrap {
+      width: 100%; height: 100%; overflow-y: auto; padding: 14px;
+      display: flex; justify-content: center; align-items: flex-start;
+    }
+    .box {
+      width: 100%; max-width: 560px; background: #dfdfdf;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .box h3 { margin: 0; font-size: 16px; color: #000080; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 13px; font-weight: bold; }
+    input[type="text"], select {
+      font-size: 16px; padding: 8px 10px; background: #fff; color: #000;
+      border-top: 2px solid #808080; border-left: 2px solid #808080;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff; width: 100%;
+    }
+    .colors { display: flex; gap: 8px; flex-wrap: wrap; }
+    .color-dot { width: 32px; height: 32px; border: 2px solid #000; cursor: pointer; }
+    .color-dot.active { outline: 3px solid #000080; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat { background: #fff; border: 2px solid #808080; padding: 8px; }
+    .stat span { display: block; font-size: 11px; color: #444; font-weight: bold; }
+    .stat strong { font-size: 15px; color: #000080; }
+    .hint { background: #fff; border: 1px solid #808080; padding: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span>📍 Locater</span>
+    <div class="sync-meta">
+      <span class="dot" id="syncDot"></span>
+      <span id="connState">Verbinden...</span>
+      <span id="lastUpdate">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="ontvanger">🗺️ Ontvanger</button>
+    <button class="tab-btn" data-tab="zender">📡 Zender</button>
+  </div>
+
+  <div class="workspace">
+    <!-- ONTVANGER -->
+    <div class="panel active" id="panel-ontvanger">
+      <div class="rx-layout">
+        <aside class="sidebar">
+          <div class="toolbar">
+            <button class="win-btn primary" onclick="fitAllDevices()">Toon alle</button>
+            <button class="win-btn" onclick="fetchDevices()">Ververs</button>
+            <button class="win-btn" onclick="toggleFullscreen()">Volledig</button>
+          </div>
+          <div class="device-list" id="deviceList">
+            <div class="empty">Wachten op signalen van telefoons...</div>
+          </div>
+          <div class="footer-info">
+            <span id="deviceCount">0 apparaten</span>
+            <span id="rxStatus">Live sync</span>
+          </div>
+        </aside>
+
+        <main class="map-wrap mode-dark" id="mapWrap">
+          <div id="map"></div>
+          <div class="map-overlay">
+            <button class="map-chip active" id="layerDark" onclick="setMapMode('dark')">Donker</button>
+            <button class="map-chip" id="layerStreet" onclick="setMapMode('street')">Straat</button>
+            <button class="map-chip" id="layerSat" onclick="setMapMode('satellite')">Satelliet</button>
+            <button class="map-chip" id="followBtn" onclick="toggleFollow()">Volg: AAN</button>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ZENDER -->
+    <div class="panel" id="panel-zender">
+      <div class="tx-wrap">
+        <div class="box">
+          <h3>Zender (dit apparaat)</h3>
+          <div class="field">
+            <label for="tagInput">Tag / Naam</label>
+            <input type="text" id="tagInput" maxlength="24" placeholder="Bijv. Luuk, Tablet, Auto">
+          </div>
+          <div class="field">
+            <label>Kleur op kaart</label>
+            <div class="colors" id="colorPicker"></div>
+          </div>
+          <div class="field">
+            <label for="intervalSelect">Zend-interval</label>
+            <select id="intervalSelect">
+              <option value="3000">Elke 3 seconden</option>
+              <option value="5000" selected>Elke 5 seconden</option>
+              <option value="10000">Elke 10 seconden</option>
+            </select>
+          </div>
+          <button class="win-btn green" id="toggleBtn" style="padding:12px;font-size:15px;" onclick="toggleSending()">Start zenden</button>
+          <div class="stats">
+            <div class="stat"><span>Lat</span><strong id="latVal">--</strong></div>
+            <div class="stat"><span>Lng</span><strong id="lngVal">--</strong></div>
+            <div class="stat"><span>Nauwkeurigheid</span><strong id="accVal">--</strong></div>
+            <div class="stat"><span>Laatste verzending</span><strong id="lastVal">--:--:--</strong></div>
+          </div>
+          <div class="hint" id="msgBox">Klaar om te zenden.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app";
+    const DB_PATH = "locater/devices";
+    const COLORS = ["#38bdf8", "#22c55e", "#f59e0b", "#a78bfa", "#fb7185", "#2dd4bf"];
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "ontvanger") setTimeout(() => map.invalidateSize(), 100);
+      };
+    });
+
+    // Ontvanger
+    let devices = {};
+    let markers = {};
+    let selectedId = null;
+    let followSelected = true;
+    let firstFitDone = false;
+    let currentMode = "dark";
+
+    const map = L.map("map", { zoomControl: false }).setView([52.977, 6.968], 13);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+    const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 19 });
+    const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "&copy; Esri", maxZoom: 19 });
+    osmLayer.addTo(map);
+
+    function endpoint(id) {
+      return id
+        ? `${FIREBASE_DB_URL}/${DB_PATH}/${encodeURIComponent(id)}.json`
+        : `${FIREBASE_DB_URL}/${DB_PATH}.json`;
+    }
+
+    function setMapMode(mode) {
+      currentMode = mode;
+      const wrap = document.getElementById("mapWrap");
+      wrap.classList.remove("mode-dark");
+      if (mode === "satellite") {
+        if (map.hasLayer(osmLayer)) map.removeLayer(osmLayer);
+        if (!map.hasLayer(satLayer)) satLayer.addTo(map);
+      } else {
+        if (map.hasLayer(satLayer)) map.removeLayer(satLayer);
+        if (!map.hasLayer(osmLayer)) osmLayer.addTo(map);
+        if (mode === "dark") wrap.classList.add("mode-dark");
+      }
+      ["dark", "street", "satellite"].forEach(m => {
+        document.getElementById("layer" + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle("active", mode === m);
+      });
+    }
+
+    function getStatus(ts) {
+      const age = Math.max(0, Math.floor((Date.now() - (ts || 0)) / 1000));
+      if (age <= 25) return { label: "LIVE", color: "#22c55e", age };
+      if (age <= 120) return { label: "RECENT", color: "#f59e0b", age };
+      return { label: "OFFLINE", color: "#ef4444", age };
+    }
+
+    function formatAge(sec) {
+      if (sec < 5) return "zojuist";
+      if (sec < 60) return `${sec}s`;
+      const m = Math.floor(sec / 60);
+      return m < 60 ? `${m}m` : `${Math.floor(m / 60)}u`;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function fetchDevices() {
+      try {
+        const res = await fetch(endpoint());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        devices = data && typeof data === "object" ? data : {};
+        document.getElementById("connState").textContent = "Live sync";
+        document.getElementById("syncDot").className = "dot";
+        document.getElementById("lastUpdate").textContent = new Date().toLocaleTimeString("nl-NL", { hour12: false });
+        renderDevices();
+        updateMarkers();
+      } catch {
+        document.getElementById("connState").textContent = "Offline";
+        document.getElementById("syncDot").className = "dot err";
+      }
+    }
+
+    function renderDevices() {
+      const list = document.getElementById("deviceList");
+      const entries = Object.entries(devices)
+        .filter(([, d]) => d && typeof d.lat === "number" && typeof d.lng === "number")
+        .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+
+      document.getElementById("deviceCount").textContent = `${entries.length} ${entries.length === 1 ? "apparaat" : "apparaten"}`;
+      if (!entries.length) {
+        list.innerHTML = `<div class="empty">Nog geen actieve apparaten ontvangen.</div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map(([id, d]) => {
+        const st = getStatus(d.updatedAt);
+        const color = d.color || "#38bdf8";
+        const tag = esc(d.tag || id);
+        const initial = (d.tag || "?").trim().charAt(0).toUpperCase();
+        const speed = d.speed && d.speed > 0 ? `${Math.round(d.speed * 3.6)} km/u` : "0 km/u";
+        const acc = d.accuracy ? `±${Math.round(d.accuracy)} m` : "--";
+        return `
+          <div class="device-card ${selectedId === id ? "selected" : ""}" onclick="selectDevice('${esc(id)}')">
+            <div class="dc-top">
+              <div class="dc-head">
+                <div class="dc-avatar" style="background:${esc(color)}">${esc(initial)}</div>
+                <div>
+                  <div class="dc-tag">${tag}</div>
+                  <div class="dc-sub">${st.label} • ${formatAge(st.age)}</div>
+                </div>
+              </div>
+            </div>
+            <div class="dc-meta">
+              <div>Snelheid: <strong>${speed}</strong></div>
+              <div>Acc: <strong>${acc}</strong></div>
+              <div>Lat: <strong>${d.lat.toFixed(5)}</strong></div>
+              <div>Lng: <strong>${d.lng.toFixed(5)}</strong></div>
+            </div>
+            <div class="dc-actions">
+              <button class="del-btn" onclick="event.stopPropagation(); removeDevice('${esc(id)}')">Verwijder</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function updateMarkers() {
+      const activeIds = new Set();
+      Object.entries(devices).forEach(([id, d]) => {
+        if (!d || typeof d.lat !== "number" || typeof d.lng !== "number") return;
+        activeIds.add(id);
+        const color = d.color || "#38bdf8";
+        const tag = esc(d.tag || id);
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="custom-marker"><div class="marker-label" style="background:${esc(color)}">${tag}</div><div class="marker-pin" style="background:${esc(color)}"></div></div>`,
+          iconSize: [0, 0], iconAnchor: [0, 0]
+        });
+        if (markers[id]) { markers[id].setLatLng([d.lat, d.lng]); markers[id].setIcon(icon); }
+        else markers[id] = L.marker([d.lat, d.lng], { icon }).addTo(map).on("click", () => selectDevice(id));
+      });
+      Object.keys(markers).forEach(id => { if (!activeIds.has(id)) { map.removeLayer(markers[id]); delete markers[id]; } });
+      if (!firstFitDone && activeIds.size > 0) { firstFitDone = true; fitAllDevices(); }
+      else if (followSelected && selectedId && devices[selectedId]) map.panTo([devices[selectedId].lat, devices[selectedId].lng], { animate: true });
+    }
+
+    function selectDevice(id) {
+      selectedId = id;
+      const d = devices[id];
+      if (d && typeof d.lat === "number") map.flyTo([d.lat, d.lng], Math.max(map.getZoom(), 15), { duration: 0.6 });
+      renderDevices();
+    }
+
+    function fitAllDevices() {
+      const coords = Object.values(devices).filter(d => d && typeof d.lat === "number").map(d => [d.lat, d.lng]);
+      if (!coords.length) return;
+      if (coords.length === 1) map.flyTo(coords[0], 15, { duration: 0.6 });
+      else map.fitBounds(L.latLngBounds(coords), { padding: [60, 60] });
+    }
+
+    async function removeDevice(id) {
+      if (!confirm("Deze tag verwijderen?")) return;
+      await fetch(endpoint(id), { method: "DELETE" });
+      delete devices[id];
+      if (selectedId === id) selectedId = null;
+      renderDevices(); updateMarkers();
+    }
+
+    function toggleFollow() {
+      followSelected = !followSelected;
+      document.getElementById("followBtn").textContent = `Volg: ${followSelected ? "AAN" : "UIT"}`;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    // Zender
+    let deviceId = localStorage.getItem("locater_device_id") || (() => {
+      const id = "tab_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("locater_device_id", id);
+      return id;
+    })();
+    let selectedColor = localStorage.getItem("locater_color") || COLORS[0];
+    let sending = false, watchId = null, sendTimer = null, latestPos = null, wakeLock = null;
+
+    const tagInput = document.getElementById("tagInput");
+    tagInput.value = localStorage.getItem("locater_tag") || "Tablet";
+    tagInput.addEventListener("input", () => localStorage.setItem("locater_tag", tagInput.value.trim() || "Tablet"));
+
+    const colorPicker = document.getElementById("colorPicker");
+    COLORS.forEach(c => {
+      const d = document.createElement("div");
+      d.className = "color-dot" + (c === selectedColor ? " active" : "");
+      d.style.background = c;
+      d.onclick = () => {
+        selectedColor = c;
+        localStorage.setItem("locater_color", c);
+        document.querySelectorAll(".color-dot").forEach(el => el.classList.remove("active"));
+        d.classList.add("active");
+      };
+      colorPicker.appendChild(d);
+    });
+
+    async function sendToFirebase() {
+      if (!latestPos) return;
+      const tag = (tagInput.value.trim() || "Tablet").slice(0, 24);
+      const payload = {
+        id: deviceId, tag, color: selectedColor,
+        lat: latestPos.coords.latitude, lng: latestPos.coords.longitude,
+        accuracy: latestPos.coords.accuracy || 0, speed: latestPos.coords.speed || 0,
+        updatedAt: Date.now()
+      };
+      try {
+        const res = await fetch(endpoint(deviceId), {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        document.getElementById("lastVal").textContent = new Date().toLocaleTimeString("nl-NL", { hour12: false });
+        document.getElementById("msgBox").textContent = `Tag "${tag}" verzonden.`;
+      } catch (e) {
+        document.getElementById("msgBox").textContent = "Fout: " + e.message;
+      }
+    }
+
+    async function toggleSending() {
+      const btn = document.getElementById("toggleBtn");
+      if (sending) {
+        sending = false;
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+        if (sendTimer) clearInterval(sendTimer);
+        watchId = sendTimer = null;
+        wakeLock?.release?.().catch(() => {}); wakeLock = null;
+        btn.textContent = "Start zenden"; btn.className = "win-btn green";
+        document.getElementById("msgBox").textContent = "Verzenden gestopt.";
+        return;
+      }
+      if (!("geolocation" in navigator)) { document.getElementById("msgBox").textContent = "Geen GPS."; return; }
+      sending = true; btn.textContent = "Stop zenden"; btn.className = "win-btn red";
+      navigator.wakeLock?.request?.("screen").then(w => wakeLock = w).catch(() => {});
+      watchId = navigator.geolocation.watchPosition(pos => {
+        latestPos = pos;
+        document.getElementById("latVal").textContent = pos.coords.latitude.toFixed(5);
+        document.getElementById("lngVal").textContent = pos.coords.longitude.toFixed(5);
+        document.getElementById("accVal").textContent = `±${Math.round(pos.coords.accuracy)} m`;
+        sendToFirebase();
+      }, err => { document.getElementById("msgBox").textContent = "GPS-fout: " + err.message; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 });
+      const ms = parseInt(document.getElementById("intervalSelect").value, 10) || 5000;
+      sendTimer = setInterval(sendToFirebase, ms);
+    }
+
+    fetchDevices();
+    setInterval(fetchDevices, 3000);
+    setInterval(renderDevices, 1000);
+  </script>
+</body>
+</html>
