@@ -246,6 +246,38 @@
     }
     textarea { min-height: 76px; resize: vertical; }
 
+    .vp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid #777;
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 48px;
+    }
+    .vp-chip {
+      background: #f2f2f2;
+      color: #000;
+      border: 2px solid #555;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .vp-chip.selected {
+      background: #000080;
+      color: #fff;
+      border-color: #000080;
+    }
+    .vp-selected {
+      font-size: 14px;
+      font-weight: bold;
+      color: #000080;
+      margin-top: 2px;
+    }
+
     .quick-row {
       display: flex;
       gap: 6px;
@@ -388,16 +420,18 @@
               <button type="button" class="quick-btn" id="btnStopNu">Nu</button>
             </div>
           </div>
-          <div class="field">
+          <div class="field full">
             <label for="dDuur">Duur</label>
             <input type="text" id="dDuur" readonly placeholder="-">
           </div>
-          <div class="field">
-            <label for="dVerpleging">Verpleging</label>
+          <div class="field full">
+            <label>Verpleging (meerdere namen mogelijk)</label>
+            <div id="verplegingChips" class="vp-chips"></div>
             <div class="quick-row">
-              <select id="dVerpleging"></select>
+              <input type="text" id="vpNewName" placeholder="Nieuwe naam...">
               <button type="button" class="quick-btn" id="btnAddV">➕</button>
             </div>
+            <div class="vp-selected" id="vpSelectedText">Gekozen: -</div>
           </div>
         </div>
 
@@ -494,6 +528,7 @@
     let logs = [];
     let plannedRaw = [];
     let lists = { verpleging: [] };
+    let selectedVerpleging = new Set();
     let settings = { kant: "3", bed: "12", machine: "", droogGewicht: "109.0" };
     let ufIngManualEdited = false;
     let stopManualEdited = false;
@@ -508,6 +543,64 @@
     let lastSig = { logs: "", plan: "", lists: "", settings: "" };
 
     const $ = id => document.getElementById(id);
+
+    function parseVerpleging(val) {
+      if (Array.isArray(val)) return val.map(v => String(v).trim()).filter(Boolean);
+      if (typeof val === "string" && val.trim()) return val.split(",").map(s => s.trim()).filter(Boolean);
+      return [];
+    }
+
+    function renderVerplegingChips() {
+      const wrap = $("verplegingChips");
+      wrap.innerHTML = "";
+      const allNames = [...new Set([...(lists.verpleging || []), ...selectedVerpleging])]
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, "nl"));
+
+      if (!allNames.length) {
+        wrap.innerHTML = `<span style="color:#555;font-size:14px;">Nog geen namen. Voeg er hieronder een toe.</span>`;
+      } else {
+        allNames.forEach(name => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const active = selectedVerpleging.has(name);
+          btn.className = "vp-chip" + (active ? " selected" : "");
+          btn.textContent = (active ? "✓ " : "") + name;
+          btn.onclick = () => {
+            if (selectedVerpleging.has(name)) selectedVerpleging.delete(name);
+            else selectedVerpleging.add(name);
+            renderVerplegingChips();
+            scheduleAutoSave(true);
+          };
+          wrap.appendChild(btn);
+        });
+      }
+
+      const chosen = [...selectedVerpleging];
+      $("vpSelectedText").textContent = chosen.length ? `Gekozen: ${chosen.join(", ")}` : "Gekozen: -";
+    }
+
+    async function addVerplegingName(name, notify = true) {
+      const clean = (name || "").trim();
+      if (!clean) return;
+      if (!lists.verpleging.some(x => x.toLowerCase() === clean.toLowerCase())) {
+        lists.verpleging.push(clean);
+        lists.verpleging.sort((a, b) => a.localeCompare(b, "nl"));
+        try { await setData(P_LISTS, { ...lists, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
+      }
+      selectedVerpleging.add(clean);
+      renderVerplegingChips();
+      if (notify) toast("Live opgeslagen");
+    }
+
+    $("btnAddV").onclick = async () => {
+      const inp = $("vpNewName");
+      const naam = inp.value.trim();
+      if (!naam) return;
+      await addVerplegingName(naam, true);
+      inp.value = "";
+      scheduleAutoSave(true);
+    };
 
     function newLogKey() {
       return "dlg_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
@@ -685,7 +778,6 @@
 
     function buildPayloadFromModal() {
       recalcForm();
-      const verpleging = $("dVerpleging").value.trim();
       const startVal = $("dStart").value;
       const stopVal = $("dStop").value;
       const statusVal = statusManualEdited
@@ -702,7 +794,7 @@
         start: startVal,
         stop: stopVal,
         duur: $("dDuur").value,
-        verpleging,
+        verpleging: [...selectedVerpleging],
         kant: $("dKant").value.trim(),
         bed: $("dBed").value.trim(),
         machine: $("dMachine").value.trim(),
@@ -737,7 +829,6 @@
           const exists = logs.some(l => l.id === id);
           if (exists) await updateData(`${P_LOGS}/${id}`, payload);
           else await setData(`${P_LOGS}/${id}`, payload);
-          if (payload.verpleging) await addVerplegingName(payload.verpleging, false);
           if (showToast) toast("Live opgeslagen");
         } catch (err) {
           toast("❌ Fout: " + err.message, "err");
@@ -759,7 +850,6 @@
 
     $("dType").addEventListener("change", () => { stopManualEdited = false; ufIngManualEdited = false; scheduleAutoSave(true); });
     $("dStatus").addEventListener("change", () => { statusManualEdited = true; scheduleAutoSave(true); });
-    $("dVerpleging").addEventListener("change", () => scheduleAutoSave(true));
     $("dShuntMeting").addEventListener("change", () => scheduleAutoSave(true));
     $("dAfspraak").addEventListener("input", () => { if ($("dType").value === "Nacht") stopManualEdited = false; scheduleAutoSave(false); });
     $("dStart").addEventListener("input", () => { if ($("dType").value === "Dag") stopManualEdited = false; statusManualEdited = false; scheduleAutoSave(false); });
@@ -785,39 +875,6 @@
       scheduleAutoSave(true);
     };
 
-    function renderVerplegingSelect(selectedVal = "") {
-      const sel = $("dVerpleging");
-      const current = selectedVal || sel.value || "";
-      const items = [...new Set(["", ...(lists.verpleging || [])])];
-      sel.innerHTML = "";
-      items.forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name || "-- Kies --";
-        if (name === current) opt.selected = true;
-        sel.appendChild(opt);
-      });
-    }
-
-    async function addVerplegingName(name, notify = true) {
-      const clean = (name || "").trim();
-      if (!clean) return;
-      if (!lists.verpleging.some(x => x.toLowerCase() === clean.toLowerCase())) {
-        lists.verpleging.push(clean);
-        lists.verpleging.sort((a, b) => a.localeCompare(b, "nl"));
-        try { await setData(P_LISTS, { ...lists, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
-      }
-      renderVerplegingSelect(clean);
-      if (notify) toast("Live opgeslagen");
-    }
-
-    $("btnAddV").onclick = async () => {
-      const naam = prompt("Nieuwe verpleging:");
-      if (!naam) return;
-      await addVerplegingName(naam, true);
-      scheduleAutoSave(true);
-    };
-
     async function openModal(data = {}, createImmediately = false) {
       isHydratingModal = true;
       ufIngManualEdited = Boolean(data.ufIngesteld !== undefined && data.ufIngesteld !== "");
@@ -837,7 +894,9 @@
       $("dStart").value = data.start || "";
       $("dStop").value = data.stop || "";
       $("dDuur").value = data.duur || "";
-      renderVerplegingSelect(data.verpleging || "");
+      selectedVerpleging = new Set(parseVerpleging(data.verpleging));
+      $("vpNewName").value = "";
+      renderVerplegingChips();
       $("dKant").value = data.kant !== undefined && data.kant !== "" ? data.kant : (settings.kant ?? "3");
       $("dBed").value = data.bed !== undefined && data.bed !== "" ? data.bed : (settings.bed ?? "12");
       $("dMachine").value = data.machine !== undefined && data.machine !== "" ? data.machine : (settings.machine ?? "");
@@ -1070,7 +1129,7 @@
       const label = detectRemoteChange("lists", val, sig);
       if (val) {
         lists = { verpleging: Array.isArray(val.verpleging) ? val.verpleging : [] };
-        renderVerplegingSelect();
+        renderVerplegingChips();
       }
       markLive(label);
     }, markErr);
@@ -1102,7 +1161,7 @@
     }, markErr);
 
     setInterval(render, 60000);
-    renderVerplegingSelect();
+    renderVerplegingChips();
   </script>
 </body>
 </html>
