@@ -92,6 +92,15 @@ export const MODULES = [
     tabletUrl: "proggies/waardering_chauffeurs.html",
     phoneUrl: "proggies/waardering_chauffeurs.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><polygon points='24,18 27,25 35,25 29,30 31,38 24,33 17,38 19,30 13,25 21,25' fill='%23ffd400' stroke='%23000' stroke-width='2'/></svg>"
+  },
+  {
+    id: "locater",
+    name: "Locater",
+    phoneName: "Locater",
+    icon: "📍",
+    tabletUrl: "proggies/locater.html",
+    phoneUrl: "proggies/locater_telefoon.html",
+    svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><circle cx='24' cy='28' r='8' fill='%231084d0' stroke='%23000' stroke-width='2.5'/></svg>"
   }
 
 
