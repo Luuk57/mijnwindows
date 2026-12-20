@@ -216,7 +216,6 @@
     }
 
     th { background: #000080; color: #fff; position: sticky; top: 0; white-space: nowrap; }
-    tr.deleted-row { background: #ececec; color: #666; }
 
     .action-group { display: flex; flex-wrap: wrap; gap: 4px; }
 
@@ -233,7 +232,6 @@
     .badge.orange { background: #e67e00; }
     .badge.red { background: #cc0000; }
     .badge.blue { background: #1084d0; }
-    .badge.deleted { background: #555555; }
 
     .uf-green { background: #d8f5dd; color: #0f5c1e; font-weight: bold; }
     .uf-orange { background: #ffe8c2; color: #8a4b00; font-weight: bold; }
@@ -408,25 +406,6 @@
             <button type="submit" class="win-btn primary" style="height:36px;">💾 Inplannen</button>
           </div>
         </form>
-      </div>
-
-      <div class="box">
-        <h3>Geplande dialyses</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Afspraak</th>
-                <th>Type</th>
-                <th>Herhaling</th>
-                <th>Einddatum</th>
-                <th>Status</th>
-                <th>Acties</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyPlanning"></tbody>
-          </table>
-        </div>
       </div>
     </div>
 
@@ -737,7 +716,6 @@
       return String(item?.status || "").trim().toLowerCase() === "verwijderd";
     }
 
-    // Alleen naar Archief als Stop is ingevuld EN Stop + 4 uur is voorbij
     function isArchiveReady(item) {
       if (isDeleted(item)) return false;
       const stopStr = (item?.stop || "").trim();
@@ -1009,14 +987,30 @@
       bDel.className = "win-btn red small";
       bDel.textContent = "🗑️ Delete";
       bDel.onclick = async () => {
-        if (!confirm("Deze dialyse verwijderen? (In Planning blijft de regel staan met status verwijderd)")) return;
+        if (!confirm("Deze dialyse verwijderen?")) return;
         try {
           if (!isPlanned && item.id) await removeData(`${P_LOGS}/${item.id}`);
           const pId = item.planningId || (isPlanned ? item.id : "");
           if (pId) await markPlanningDeleted(pId, item.afspraak);
-          toast("🗑️ Verwijderd (planning gemarkeerd als verwijderd)");
+          toast("🗑️ Verwijderd");
         } catch (err) { toast("❌ Fout: " + err.message, "err"); }
       };
+
+      const pId = item.planningId || (isPlanned ? item.id : "");
+      const planObj = pId ? plannedRaw.find(p => p.id === pId) : null;
+      if (planObj && (planObj.herhaling || "Geen") !== "Geen") {
+        const bSeries = document.createElement("button");
+        bSeries.className = "win-btn red small";
+        bSeries.textContent = "🗑️ Reeks weg";
+        bSeries.onclick = async () => {
+          if (!confirm("De hele herhalingsreeks definitief verwijderen?")) return;
+          try {
+            await removeData(`${P_PLAN}/${pId}`);
+            toast("🗑️ Hele reeks verwijderd");
+          } catch (err) { toast("❌ Fout: " + err.message, "err"); }
+        };
+        g.appendChild(bSeries);
+      }
 
       g.appendChild(bEdit);
       g.appendChild(bDel);
@@ -1092,63 +1086,6 @@
       if (!activeLogs.length && !planned.length) {
         tb.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#555;padding:16px;">Geen openstaande of geplande dialyses.</td></tr>`;
       }
-    }
-
-    function renderPlanning() {
-      const tb = $("tbodyPlanning");
-      tb.innerHTML = "";
-      const sorted = [...plannedRaw].sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
-      if (!sorted.length) {
-        tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#555;padding:16px;">Nog geen dialyses ingepland.</td></tr>`;
-        return;
-      }
-      sorted.forEach(p => {
-        const delFlag = isDeleted(p) || Object.keys(p.deletedDates || {}).length > 0;
-        const isSeries = (p.herhaling || "Geen") !== "Geen";
-        const tr = document.createElement("tr");
-        if (delFlag) tr.className = "deleted-row";
-        tr.innerHTML = `
-          <td><strong>${fmtDT(p.afspraak)}</strong></td>
-          <td>${p.type || "Nacht"}</td>
-          <td>${p.herhaling || "Geen"}</td>
-          <td>${p.einddatum || "-"}</td>
-          <td>${delFlag ? '<span class="badge deleted">verwijderd</span>' : '<span class="badge blue">Gepland</span>'}</td>
-          <td></td>
-        `;
-        const act = tr.lastElementChild;
-        const g = document.createElement("div");
-        g.className = "action-group";
-
-        if (delFlag) {
-          const btnR = document.createElement("button");
-          btnR.className = "win-btn green small";
-          btnR.textContent = "↩️ Herstel";
-          btnR.onclick = async () => {
-            await updateData(`${P_PLAN}/${p.id}`, { status: "Gepland", deletedDates: null, updatedBy: DEVICE_ID });
-            toast("✅ Planning hersteld");
-          };
-          g.appendChild(btnR);
-        }
-
-        const btnD = document.createElement("button");
-        btnD.className = "win-btn red small";
-        btnD.textContent = isSeries ? "🗑️ Verwijder reeks" : "🗑️ Verwijder";
-        btnD.onclick = async () => {
-          const msg = isSeries
-            ? "Deze volledige herhalingsreeks definitief verwijderen uit Planning?"
-            : "Deze geplande regel definitief verwijderen uit Planning?";
-          if (!confirm(msg)) return;
-          try {
-            await removeData(`${P_PLAN}/${p.id}`);
-            toast(isSeries ? "🗑️ Hele reeks verwijderd" : "🗑️ Regel verwijderd");
-          } catch (err) {
-            toast("❌ Fout: " + err.message, "err");
-          }
-        };
-        g.appendChild(btnD);
-        act.appendChild(g);
-        tb.appendChild(tr);
-      });
     }
 
     function renderArchief() {
@@ -1362,7 +1299,6 @@
       const label = detectRemoteChange("plan", val, sig);
       plannedRaw = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
       renderOverzicht();
-      renderPlanning();
       markSynced(label);
     }, markError);
 
