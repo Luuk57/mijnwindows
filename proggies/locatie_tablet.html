@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Telefoon op Kaart (Tablet)</title>
+  <meta name="theme-color" content="#000080">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    * { box-sizing: border-box; }
+    body, html { margin: 0; padding: 0; width: 100%; height: 100%; display: flex; flex-direction: column; font-family: Tahoma, Arial, sans-serif; background: #c0c0c0; }
+    .topbar { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; padding: 10px 12px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; }
+    .info { background: #fff; border-bottom: 2px solid #808080; padding: 8px 12px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 14px; }
+    #map { flex: 1; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>🗺️ Telefoon op Kaart</span>
+    <span id="state">Wachten...</span>
+  </div>
+  <div class="info">
+    <span id="coords">Lat/Lon: -</span>
+    <span id="acc">Nauwkeurigheid: -</span>
+    <span id="age">Laatst gezien: -</span>
+  </div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    import { subscribe } from "../core/firebase-bus.js";
+
+    const PATH = "locatie/telefoon";
+    const $ = id => document.getElementById(id);
+
+    const map = L.map("map").setView([53.0, 6.95], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    let marker = null;
+    let circle = null;
+    let firstFix = true;
+
+    subscribe(PATH, (val) => {
+      if (!val || typeof val.lat !== "number" || typeof val.lon !== "number") {
+        $("state").textContent = "Geen signaal";
+        return;
+      }
+      const latlng = [val.lat, val.lon];
+      if (!marker) {
+        marker = L.marker(latlng).addTo(map).bindPopup("Telefoon");
+        circle = L.circle(latlng, { radius: val.acc || 25 }).addTo(map);
+      } else {
+        marker.setLatLng(latlng);
+        circle.setLatLng(latlng).setRadius(val.acc || 25);
+      }
+      if (firstFix) {
+        map.setView(latlng, 16);
+        firstFix = false;
+      }
+      const t = val.ts ? new Date(val.ts).toLocaleTimeString("nl-NL") : "-";
+      $("state").textContent = "Live";
+      $("coords").textContent = `Lat/Lon: ${val.lat.toFixed(5)}, ${val.lon.toFixed(5)}`;
+      $("acc").textContent = `Nauwkeurigheid: ±${val.acc ?? "-"} m`;
+      $("age").textContent = `Laatst gezien: ${t}`;
+    }, () => {
+      $("state").textContent = "Fout";
+    });
+  </script>
+</body>
+</html>
