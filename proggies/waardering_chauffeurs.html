@@ -35,7 +35,7 @@
     }
     .tab-btn.active { background: #fff; position: relative; top: 2px; padding-bottom: 12px; }
 
-    .wrap { padding: 12px; max-width: 1120px; margin: 0 auto 44px auto; display: flex; flex-direction: column; gap: 12px; }
+    .wrap { padding: 12px; max-width: 900px; margin: 0 auto 44px auto; display: flex; flex-direction: column; gap: 12px; }
     .panel { display: none; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
@@ -49,10 +49,10 @@
 
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: end; }
     .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 13px; font-weight: bold; }
+    .field label { font-size: 14px; font-weight: bold; }
 
-    input, select, textarea {
-      font-size: 16px; padding: 8px 10px; background: #fff; color: #000;
+    input, select {
+      font-size: 17px; padding: 9px 10px; background: #fff; color: #000;
       border-top: 2px solid #808080; border-left: 2px solid #808080;
       border-right: 2px solid #fff; border-bottom: 2px solid #fff;
       font-family: inherit; width: 100%;
@@ -62,7 +62,7 @@
       background: #c0c0c0;
       border-top: 2px solid #fff; border-left: 2px solid #fff;
       border-right: 2px solid #000; border-bottom: 2px solid #000;
-      padding: 9px 14px; font-size: 15px; font-weight: bold; color: #000;
+      padding: 10px 14px; font-size: 15px; font-weight: bold; color: #000;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
     .win-btn:active {
@@ -75,22 +75,18 @@
     .win-btn.red { background: #b81d13; color: #fff; }
     .win-btn.small { padding: 5px 9px; font-size: 13px; }
 
-    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .kpi { background: #fff; border: 2px solid #808080; padding: 10px 12px; }
-    .kpi .lbl { font-size: 12px; font-weight: bold; color: #444; }
-    .kpi .val { font-size: 24px; font-weight: bold; color: #000080; margin-top: 2px; }
-
     .row-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .table-wrap { overflow-x: auto; background: #fff; border: 2px solid #808080; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px; }
-    th, td { border: 1px solid #bdbdbd; padding: 8px 10px; text-align: left; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { border: 1px solid #bdbdbd; padding: 9px 10px; text-align: left; vertical-align: middle; }
     th { background: #000080; color: #fff; position: sticky; top: 0; white-space: nowrap; }
 
-    .stars { color: #d97706; font-weight: bold; white-space: nowrap; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; border: 1px solid #888; background: #f3f4f6; }
-    .pill.prive { background: #fef9c3; border-color: #ca8a04; color: #713f12; }
+    .jn-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 4px; font-weight: bold; font-size: 14px;
+    }
+    .jn-j { background: #d8f5dd; color: #0f5c1e; border: 1px solid #1e9e35; }
+    .jn-n { background: #ffd4d4; color: #8f0000; border: 1px solid #cc0000; }
 
     .print-header { display: none; }
 
@@ -106,14 +102,13 @@
       .topbar, .tabs, .row-bar, .no-print, #toast { display: none !important; }
       body, html, .wrap, .panel, .box, .table-wrap { background: #fff !important; padding: 0 !important; margin: 0 !important; border: none !important; }
       .print-header { display: block; margin-bottom: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
-      table { min-width: 0; font-size: 12px; }
       th { background: #000080 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <span>⭐ Waardering Chauffeurs</span>
+    <span>⭐ Waardering Chauffeur</span>
     <div class="sync-meta">
       <span class="dot" id="syncDot"></span>
       <span id="fbState">Laden...</span>
@@ -129,7 +124,7 @@
     <!-- TAB 1: INVOEREN -->
     <div class="panel active" id="panel-invoeren">
       <div class="box">
-        <h3 id="formTitle">Nieuwe chauffeurswaardering invoeren</h3>
+        <h3 id="formTitle">Nieuwe invoer</h3>
         <form id="waarderingForm" style="display:flex;flex-direction:column;gap:12px;">
           <input type="hidden" id="wId">
 
@@ -140,41 +135,18 @@
             </div>
 
             <div class="field">
-              <label for="wNaam">Naam chauffeur</label>
-              <input type="text" id="wNaam" list="chauffeurNamen" required placeholder="bijv. Jan de Vries">
+              <label for="wNaam">Naam Chauffeur</label>
+              <input type="text" id="wNaam" list="chauffeurNamen" required placeholder="Naam invullen...">
               <datalist id="chauffeurNamen"></datalist>
             </div>
 
             <div class="field">
-              <label for="wScore">Waardering (1–5)</label>
-              <select id="wScore" required>
-                <option value="5">★★★★★ — 5 (Uitstekend)</option>
-                <option value="4">★★★★☆ — 4 (Goed)</option>
-                <option value="3">★★★☆☆ — 3 (Voldoende)</option>
-                <option value="2">★★☆☆☆ — 2 (Matig)</option>
-                <option value="1">★☆☆☆☆ — 1 (Slecht)</option>
+              <label for="wJN">J / N</label>
+              <select id="wJN" required>
+                <option value="J">J</option>
+                <option value="N">N</option>
               </select>
             </div>
-
-            <div class="field">
-              <label for="wVervoer">Vervoer / Categorie</label>
-              <select id="wVervoer">
-                <option value="Comtax">Comtax</option>
-                <option value="Bluecab">Bluecab</option>
-                <option value="Privé">Privé</option>
-                <option value="Anders">Anders</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="wKenteken">Kenteken (optioneel)</label>
-              <input type="text" id="wKenteken" placeholder="bijv. AB-123-C">
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="wOpmerking">Opmerking</label>
-            <textarea id="wOpmerking" rows="2" placeholder="bijv. netjes op tijd, rustige rijstijl..."></textarea>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -187,38 +159,21 @@
 
     <!-- TAB 2: OVERZICHT -->
     <div class="panel" id="panel-overzicht">
-      <div class="kpi-row no-print">
-        <div class="kpi">
-          <div class="lbl">Beoordelingen</div>
-          <div class="val" id="kpiCount">0</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">Gemiddelde score</div>
-          <div class="val" id="kpiAvg">-</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">Unieke chauffeurs</div>
-          <div class="val" id="kpiDrivers">0</div>
-        </div>
-      </div>
-
       <div class="box">
         <div class="row-bar" style="margin-bottom:10px;">
-          <div class="filters">
-            <input type="search" id="zoekInput" placeholder="Zoek op naam, kenteken of opmerking...">
-            <select id="filterVervoer">
-              <option value="">Alle vervoerders</option>
-              <option value="Comtax">Comtax</option>
-              <option value="Bluecab">Bluecab</option>
-              <option value="Privé">Privé</option>
-              <option value="Anders">Anders</option>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="search" id="zoekInput" placeholder="Zoek op naam..." style="width:220px;">
+            <select id="filterJN" style="width:120px;">
+              <option value="">Alle (J/N)</option>
+              <option value="J">Alleen J</option>
+              <option value="N">Alleen N</option>
             </select>
           </div>
-          <button type="button" class="win-btn primary" id="btnPdf">📄 PDF (Print / Opslaan)</button>
+          <button type="button" class="win-btn primary" id="btnPdf">📄 PDF</button>
         </div>
 
         <div class="print-header">
-          <h2 style="margin:0 0 4px 0;">Overzicht Waardering Chauffeurs</h2>
+          <h2 style="margin:0 0 4px 0;">Waardering Chauffeur</h2>
           <div id="printMeta" style="font-size:12px;"></div>
         </div>
 
@@ -227,11 +182,8 @@
             <thead>
               <tr>
                 <th>Datum</th>
-                <th>Naam chauffeur</th>
-                <th>Score</th>
-                <th>Vervoer</th>
-                <th>Kenteken</th>
-                <th>Opmerking</th>
+                <th>Naam Chauffeur</th>
+                <th>J/N</th>
                 <th class="no-print">Acties</th>
               </tr>
             </thead>
@@ -259,21 +211,12 @@
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     }
 
-    function formatPlate(val) {
-      return String(val || "").toUpperCase().replace(/\s+/g, "-").trim();
-    }
-
-    function starsText(score) {
-      const n = Math.max(1, Math.min(5, parseInt(score, 10) || 0));
-      return "★".repeat(n) + "☆".repeat(5 - n) + ` (${n})`;
-    }
-
     function toast(msg, err = false) {
       const el = $("toast");
       el.textContent = msg;
       el.className = "show" + (err ? " err" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = ""; }, 2300);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2200);
     }
 
     function switchTab(tab) {
@@ -291,44 +234,34 @@
       $("chauffeurNamen").innerHTML = names.map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
     }
 
-    function filteredLogs() {
-      const q = ($("zoekInput").value || "").trim().toLowerCase();
-      const vervoer = $("filterVervoer").value;
-      return [...logs]
-        .filter(x => !vervoer || (x.vervoer || "") === vervoer)
-        .filter(x => !q || `${x.naam || ""} ${x.kenteken || ""} ${x.opmerking || ""} ${x.vervoer || ""}`.toLowerCase().includes(q))
-        .sort((a, b) => String(b.datum || "").localeCompare(String(a.datum || "")) || (b.ts || 0) - (a.ts || 0));
-    }
-
     function renderOverzicht() {
-      const list = filteredLogs();
-      const scores = list.map(x => parseInt(x.score, 10)).filter(n => !Number.isNaN(n));
-      const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "-";
-      const uniqueDrivers = new Set(list.map(x => (x.naam || "").trim().toLowerCase()).filter(Boolean)).size;
+      const q = ($("zoekInput").value || "").trim().toLowerCase();
+      const jnFilter = $("filterJN").value;
 
-      $("kpiCount").textContent = String(list.length);
-      $("kpiAvg").textContent = avg === "-" ? "-" : `${avg} / 5`;
-      $("kpiDrivers").textContent = String(uniqueDrivers);
-      $("printMeta").textContent = `Gegenereerd op ${todayISO()} • Aantal: ${list.length} • Gemiddelde: ${avg}`;
+      const list = [...logs]
+        .filter(x => !jnFilter || (x.jn || "") === jnFilter)
+        .filter(x => !q || (x.naam || "").toLowerCase().includes(q))
+        .sort((a, b) => String(b.datum || "").localeCompare(String(a.datum || "")) || (b.ts || 0) - (a.ts || 0));
+
+      const countJ = list.filter(x => x.jn === "J").length;
+      const countN = list.filter(x => x.jn === "N").length;
+      $("printMeta").textContent = `Datum: ${todayISO()} • Totaal: ${list.length} • J: ${countJ} • N: ${countN}`;
 
       const tb = $("tbodyLogs");
       tb.innerHTML = "";
 
       if (!list.length) {
-        tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#555;padding:16px;">Geen waarderingen gevonden.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#555;padding:16px;">Geen regels gevonden.</td></tr>`;
         return;
       }
 
       list.forEach(item => {
+        const valJN = item.jn === "N" ? "N" : "J";
         const tr = document.createElement("tr");
-        const isPrive = (item.vervoer || "").toLowerCase() === "privé" || (item.vervoer || "").toLowerCase() === "prive";
         tr.innerHTML = `
           <td><strong>${item.datum || "-"}</strong></td>
           <td>${item.naam || "-"}</td>
-          <td class="stars">${starsText(item.score)}</td>
-          <td><span class="pill ${isPrive ? "prive" : ""}">${item.vervoer || "-"}</span></td>
-          <td>${item.kenteken || "-"}</td>
-          <td>${item.opmerking || "-"}</td>
+          <td><span class="jn-badge ${valJN === "J" ? "jn-j" : "jn-n"}">${valJN}</span></td>
           <td class="no-print"></td>
         `;
 
@@ -343,11 +276,8 @@
           $("wId").value = item.id;
           $("wDatum").value = item.datum || todayISO();
           $("wNaam").value = item.naam || "";
-          $("wScore").value = String(item.score || "5");
-          $("wVervoer").value = item.vervoer || "Comtax";
-          $("wKenteken").value = item.kenteken || "";
-          $("wOpmerking").value = item.opmerking || "";
-          $("formTitle").textContent = "Waardering bewerken";
+          $("wJN").value = valJN;
+          $("formTitle").textContent = "Bewerken";
           switchTab("invoeren");
         };
 
@@ -355,7 +285,7 @@
         bDel.className = "win-btn red small";
         bDel.textContent = "🗑️";
         bDel.onclick = async () => {
-          if (!confirm("Deze waardering verwijderen?")) return;
+          if (!confirm("Deze regel verwijderen?")) return;
           await removeData(`${PATH}/${item.id}`);
           toast("🗑️ Verwijderd");
         };
@@ -370,11 +300,8 @@
       $("wId").value = "";
       $("wDatum").value = todayISO();
       $("wNaam").value = "";
-      $("wScore").value = "5";
-      $("wVervoer").value = "Comtax";
-      $("wKenteken").value = "";
-      $("wOpmerking").value = "";
-      $("formTitle").textContent = "Nieuwe chauffeurswaardering invoeren";
+      $("wJN").value = "J";
+      $("formTitle").textContent = "Nieuwe invoer";
     }
 
     $("btnReset").onclick = resetForm;
@@ -385,17 +312,14 @@
       const payload = {
         datum: $("wDatum").value || todayISO(),
         naam: $("wNaam").value.trim(),
-        score: parseInt($("wScore").value, 10) || 5,
-        vervoer: $("wVervoer").value,
-        kenteken: formatPlate($("wKenteken").value),
-        opmerking: $("wOpmerking").value.trim(),
+        jn: $("wJN").value === "N" ? "N" : "J",
         ts: Date.now()
       };
       try {
         if (id) await setData(`${PATH}/${id}`, payload);
         else await pushData(PATH, payload);
         resetForm();
-        toast("✅ Waardering opgeslagen");
+        toast("✅ Opgeslagen");
         switchTab("overzicht");
       } catch (err) {
         toast("❌ Fout: " + err.message, true);
@@ -409,7 +333,7 @@
     };
 
     $("zoekInput").oninput = renderOverzicht;
-    $("filterVervoer").onchange = renderOverzicht;
+    $("filterJN").onchange = renderOverzicht;
 
     subscribe(PATH, (val) => {
       logs = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
