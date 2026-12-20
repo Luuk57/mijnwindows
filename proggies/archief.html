@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Digitaal Archief (Tablet)</title>
+  <meta name="theme-color" content="#000080">
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: #c0c0c0; color: #000;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+    }
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff; padding: 9px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 18px; font-weight: bold; position: sticky; top: 0; z-index: 20;
+    }
+    .sync-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: normal; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #2ecc71; display: inline-block; }
+    .dot.err { background: #ff4d4d; }
+    .dot.pulse { box-shadow: 0 0 0 5px rgba(46,204,113,0.45); }
+
+    .wrap { padding: 12px; max-width: 1360px; margin: 0 auto 40px auto; display: flex; flex-direction: column; gap: 12px; }
+    .box {
+      background: #dfdfdf;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+      padding: 12px;
+    }
+    .box h3 { margin: 0 0 10px 0; font-size: 16px; color: #000080; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    input, select, textarea {
+      font-size: 15px; padding: 7px 9px; background: #fff; color: #000;
+      border-top: 2px solid #808080; border-left: 2px solid #808080;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+      font-family: inherit;
+    }
+    .win-btn {
+      background: #c0c0c0;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      padding: 8px 12px; font-size: 14px; font-weight: bold; color: #000;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .win-btn:active {
+      border-top: 2px solid #000; border-left: 2px solid #000;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .win-btn.primary { background: #000080; color: #fff; }
+    .win-btn.green { background: #1e9e35; color: #fff; }
+    .win-btn.blue { background: #1084d0; color: #fff; }
+    .win-btn.red { background: #b81d13; color: #fff; }
+    .win-btn.small { padding: 5px 8px; font-size: 12px; }
+
+    .layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; background: #fff; border: 2px solid #808080; max-height: 540px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+    th, td { border: 1px solid #bdbdbd; padding: 7px 8px; text-align: left; vertical-align: middle; }
+    th { background: #000080; color: #fff; position: sticky; top: 0; }
+    tr.selected { background: #dceeff; }
+
+    .viewer {
+      background: #fff; border: 2px solid #808080; min-height: 440px;
+      display: flex; flex-direction: column;
+    }
+    .viewer-head {
+      background: #efefef; border-bottom: 1px solid #bbb; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .viewer-body { flex: 1; padding: 10px; display: flex; align-items: center; justify-content: center; overflow: auto; background: #525659; }
+    .viewer-body img { max-width: 100%; max-height: 520px; background: #fff; }
+    .viewer-body iframe { width: 100%; height: 500px; border: none; background: #fff; }
+    .viewer-text { width: 100%; background: #fff; padding: 14px; white-space: pre-wrap; font-size: 14px; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 1000;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
+      background: #c0c0c0;
+      border-top: 3px solid #fff; border-left: 3px solid #fff;
+      border-right: 3px solid #000; border-bottom: 3px solid #000;
+    }
+    .modal-head {
+      background: linear-gradient(90deg, #000080, #1084d0); color: #fff;
+      padding: 8px 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 13px; font-weight: bold; }
+    .preview-box { background: #fff; border: 2px solid #808080; padding: 10px; min-height: 210px; display: flex; align-items: center; justify-content: center; overflow: auto; }
+    .preview-box img, .preview-box iframe { max-width: 100%; max-height: 300px; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
+      background: #145a24; color: #fff; border: 2px solid #2ecc71;
+      padding: 10px 18px; border-radius: 8px; font-weight: bold; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.err { background: #7a0000; border-color: #ff4d4d; }
+
+    @media print {
+      .topbar, .box:first-child, .table-col, .viewer-head button, #toast { display: none !important; }
+      body, html, .wrap, .layout, .viewer, .viewer-body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .viewer { border: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>🗄️ Digitaal Archief (Tablet)</span>
+    <div class="sync-meta">
+      <span class="dot" id="syncDot"></span>
+      <span id="fbState">Laden...</span>
+      <span id="lastSync">Sync: -</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box toolbar">
+      <div class="filters">
+        <select id="filterAfdeling"><option value="">Alle afdelingen</option></select>
+        <input type="search" id="searchInput" placeholder="Zoek op naam of opslagnaam...">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="win-btn green" id="btnScan">📷 Scannen</button>
+        <button class="win-btn blue" id="btnUpload">📥 Bestand kiezen / Download preview</button>
+        <button class="win-btn primary" id="btnNewDoc">➕ Nieuw item</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="box table-col">
+        <h3>Archief — Afdeling / Naam / Opslagnaam</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Afdeling</th>
+                <th>Naam</th>
+                <th>Opslagnaam</th>
+                <th>Type</th>
+                <th>Acties</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDocs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="box viewer">
+        <div class="viewer-head">
+          <strong id="viewerTitle">Geen document geselecteerd</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="win-btn small blue" id="btnDownloadSelected">⬇️ Download</button>
+            <button class="win-btn small primary" id="btnPrintPdf">🖨️ Print als PDF</button>
+          </div>
+        </div>
+        <div class="viewer-body" id="viewerBody">
+          <div class="viewer-text">Kies een document in de lijst om te lezen, te downloaden of als PDF te printen.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verborgen inputs voor scan en bestand -->
+  <input type="file" id="scanInput" accept="image/*" capture="environment" style="display:none;">
+  <input type="file" id="fileInput" accept="application/pdf,image/*,.txt,.csv,.md" style="display:none;">
+
+  <!-- MODAL: PREVIEW & BESLISSING VOOR OPSLAAN -->
+  <div class="modal-bg" id="docModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="modalTitle">📄 Preview &amp; Opslaan</span>
+        <button class="win-btn small" type="button" onclick="closeModal()">×</button>
+      </div>
+      <form class="modal-body" id="docForm">
+        <input type="hidden" id="dId">
+        <input type="hidden" id="dDataUrl">
+        <input type="hidden" id="dMime">
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="dAfdeling">Afdeling (zelflerend)</label>
+            <div style="display:flex;gap:6px;">
+              <select id="dAfdeling"></select>
+              <button type="button" class="win-btn small" id="btnAddAfdeling">➕</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="dNaam">Naam</label>
+            <input type="text" id="dNaam" required placeholder="bijv. Bloeduitslag december">
+          </div>
+          <div class="field">
+            <label for="dOpslagNaam">Opslagnaam</label>
+            <input type="text" id="dOpslagNaam" required placeholder="bijv. 2026-12-lab.pdf">
+          </div>
+          <div class="field">
+            <label for="dBron">Bron</label>
+            <select id="dBron">
+              <option value="Upload">Upload / Download</option>
+              <option value="Scan">Scan</option>
+              <option value="Notitie">Notitie</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-weight:bold;background:#eef6ff;padding:8px;border:1px solid #7ab8e6;">
+          <input type="checkbox" id="dUseScheme" checked style="width:20px;height:20px;">
+          Gebruik <strong>Afdeling – Naam – Opslagnaam</strong> als definitieve opslagidentiteit bij opslaan
+        </label>
+
+        <div class="field">
+          <label>Preview vóór opslaan</label>
+          <div class="preview-box" id="modalPreview">Geen bestand geladen</div>
+        </div>
+
+        <div class="field">
+          <label for="dTekst">Tekst / Samenvatting (optioneel, ook printbaar als PDF)</label>
+          <textarea id="dTekst" placeholder="Notities of herkende tekst..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="win-btn" onclick="closeModal()">Annuleren</button>
+          <button type="submit" class="win-btn green">💾 Live opslaan in Archief</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { subscribe, setData, pushData, removeData } from "../core/firebase-bus.js";
+
+    const P_DOCS = "archief/items";
+    const P_DEPTS = "archief/afdelingen";
+    const DEVICE_ID = sessionStorage.getItem("archief_dev") || ("tab_" + Math.random().toString(36).slice(2, 8));
+    sessionStorage.setItem("archief_dev", DEVICE_ID);
+
+    let docs = [];
+    let departments = ["Dialyse", "Ziekenhuis", "Vervoer", "Verzekering", "Algemeen"];
+    let selectedId = "";
+    let toastTimer = null;
+
+    const $ = id => document.getElementById(id);
+    window.closeModal = () => $("docModal").classList.remove("open");
+
+    function toast(msg, err = false) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show" + (err ? " err" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2400);
+    }
+
+    function markLive() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      $("fbState").textContent = "Live";
+      $("syncDot").className = "dot pulse";
+      $("lastSync").textContent = `Sync: ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      setTimeout(() => { $("syncDot").className = "dot"; }, 650);
+    }
+
+    function slug(s) {
+      return String(s || "").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, "_");
+    }
+
+    function renderDeptSelects() {
+      const filter = $("filterAfdeling");
+      const curFilter = filter.value;
+      filter.innerHTML = `<option value="">Alle afdelingen</option>`;
+      departments.forEach(dep => {
+        const o = document.createElement("option");
+        o.value = dep; o.textContent = dep;
+        if (dep === curFilter) o.selected = true;
+        filter.appendChild(o);
+      });
+
+      const formSel = $("dAfdeling");
+      const curForm = formSel.value || departments[0] || "Algemeen";
+      formSel.innerHTML = "";
+      departments.forEach(dep => {
+        const o = document.createElement("option");
+        o.value = dep; o.textContent = dep;
+        if (dep === curForm) o.selected = true;
+        formSel.appendChild(o);
+      });
+    }
+
+    async function addDepartment(name) {
+      const clean = (name || "").trim();
+      if (!clean) return;
+      if (!departments.some(d => d.toLowerCase() === clean.toLowerCase())) {
+        departments.push(clean);
+        departments.sort((a, b) => a.localeCompare(b, "nl"));
+        try { await setData(P_DEPTS, { items: departments, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
+      }
+      renderDeptSelects();
+      $("dAfdeling").value = clean;
+    }
+
+    $("btnAddAfdeling").onclick = async () => {
+      const n = prompt("Nieuwe afdeling:");
+      if (n) await addDepartment(n);
+    };
+
+    function renderPreviewBox(el, doc) {
+      if (doc.dataUrl && doc.mime?.startsWith("image/")) {
+        el.innerHTML = `<img src="${doc.dataUrl}" alt="${doc.naam || ""}">`;
+      } else if (doc.dataUrl && doc.mime === "application/pdf") {
+        el.innerHTML = `<iframe src="${doc.dataUrl}"></iframe>`;
+      } else {
+        el.innerHTML = `<div class="viewer-text">${(doc.tekst || "Geen bestandsinhoud beschikbaar.").replace(/</g, "&lt;")}</div>`;
+      }
+    }
+
+    function renderViewer() {
+      const doc = docs.find(x => x.id === selectedId);
+      if (!doc) {
+        $("viewerTitle").textContent = "Geen document geselecteerd";
+        $("viewerBody").innerHTML = `<div class="viewer-text">Kies een document in de lijst.</div>`;
+        return;
+      }
+      $("viewerTitle").textContent = `${doc.afdeling || "-"} — ${doc.naam || "-"} (${doc.opslagNaam || "-"})`;
+      renderPreviewBox($("viewerBody"), doc);
+    }
+
+    function renderTable() {
+      const depFilter = $("filterAfdeling").value;
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const filtered = docs
+        .filter(d => !d.deleted)
+        .filter(d => !depFilter || d.afdeling === depFilter)
+        .filter(d => !q || `${d.afdeling} ${d.naam} ${d.opslagNaam}`.toLowerCase().includes(q))
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+      const tb = $("tbodyDocs");
+      tb.innerHTML = "";
+      if (!filtered.length) {
+        tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#555;padding:16px;">Geen documenten gevonden.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(d => {
+        const tr = document.createElement("tr");
+        if (d.id === selectedId) tr.className = "selected";
+        tr.innerHTML = `
+          <td><strong>${d.afdeling || "-"}</strong></td>
+          <td>${d.naam || "-"}</td>
+          <td>${d.opslagNaam || "-"}</td>
+          <td>${d.bron || "Bestand"}</td>
+          <td></td>
+        `;
+        tr.onclick = () => { selectedId = d.id; renderTable(); renderViewer(); };
+
+        const act = document.createElement("div");
+        act.style.display = "flex"; act.style.gap = "4px";
+        const bOpen = document.createElement("button");
+        bOpen.className = "win-btn small blue"; bOpen.textContent = "👁️";
+        bOpen.onclick = (e) => { e.stopPropagation(); selectedId = d.id; renderTable(); renderViewer(); };
+        const bDel = document.createElement("button");
+        bDel.className = "win-btn small red"; bDel.textContent = "🗑️";
+        bDel.onclick = async (e) => {
+          e.stopPropagation();
+          if (!confirm("Document verwijderen?")) return;
+          await removeData(`${P_DOCS}/${d.id}`);
+          if (selectedId === d.id) selectedId = "";
+          toast("🗑️ Verwijderd");
+        };
+        act.append(bOpen, bDel);
+        tr.lastElementChild.appendChild(act);
+        tb.appendChild(tr);
+      });
+    }
+
+    function openModalWithFile(file, dataUrl = "", bron = "Upload", existing = null) {
+      $("dId").value = existing?.id || "";
+      $("dAfdeling").value = existing?.afdeling || departments[0] || "Algemeen";
+      const baseName = existing?.naam || (file ? file.name.replace(/\.[^.]+$/, "") : "");
+      $("dNaam").value = baseName;
+      $("dOpslagNaam").value = existing?.opslagNaam || (file ? file.name : "document.pdf");
+      $("dBron").value = existing?.bron || bron;
+      $("dTekst").value = existing?.tekst || "";
+      $("dMime").value = existing?.mime || file?.type || "";
+      $("dDataUrl").value = existing?.dataUrl || dataUrl || "";
+      $("dUseScheme").checked = true;
+
+      renderPreviewBox($("modalPreview"), {
+        dataUrl: $("dDataUrl").value,
+        mime: $("dMime").value,
+        tekst: $("dTekst").value
+      });
+      $("docModal").classList.add("open");
+    }
+
+    function handleFileSelection(input, bron) {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > 1_200_000) {
+        toast("Bestand is groot (>1.2MB): metadata wordt live opgeslagen, preview lokaal getoond.", true);
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = file.size <= 1_200_000 ? String(reader.result || "") : "";
+        openModalWithFile(file, result, bron);
+      };
+      reader.readAsDataURL(file);
+      input.value = "";
+    }
+
+    $("btnScan").onclick = () => $("scanInput").click();
+    $("btnUpload").onclick = () => $("fileInput").click();
+    $("scanInput").onchange = () => handleFileSelection($("scanInput"), "Scan");
+    $("fileInput").onchange = () => handleFileSelection($("fileInput"), "Upload");
+    $("btnNewDoc").onclick = () => openModalWithFile(null, "", "Notitie");
+
+    $("docForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const afdeling = $("dAfdeling").value.trim() || "Algemeen";
+      const naam = $("dNaam").value.trim();
+      const rawOpslag = $("dOpslagNaam").value.trim() || `${slug(naam)}.pdf`;
+      const useScheme = $("dUseScheme").checked;
+      const finalOpslag = useScheme ? `${slug(afdeling)}-${slug(naam)}-${slug(rawOpslag)}` : rawOpslag;
+
+      const payload = {
+        afdeling,
+        naam,
+        opslagNaam: finalOpslag,
+        useScheme,
+        bron: $("dBron").value,
+        mime: $("dMime").value,
+        dataUrl: $("dDataUrl").value,
+        tekst: $("dTekst").value.trim(),
+        updatedBy: DEVICE_ID,
+        ts: Date.now()
+      };
+
+      const id = $("dId").value;
+      if (id) await setData(`${P_DOCS}/${id}`, payload);
+      else {
+        const ref = await pushData(P_DOCS, payload);
+        if (ref?.key) selectedId = ref.key;
+      }
+      await addDepartment(afdeling);
+      closeModal();
+      toast("✅ Live opgeslagen in Archief");
+    });
+
+    $("btnDownloadSelected").onclick = () => {
+      const doc = docs.find(x => x.id === selectedId);
+      if (!doc) return toast("Kies eerst een document", true);
+      const href = doc.dataUrl || ("data:text/plain;charset=utf-8," + encodeURIComponent(doc.tekst || doc.naam));
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = doc.opslagNaam || `${slug(doc.naam)}.txt`;
+      a.click();
+    };
+
+    $("btnPrintPdf").onclick = () => {
+      if (!selectedId) return toast("Kies eerst een document om te printen", true);
+      window.print();
+    };
+
+    $("filterAfdeling").onchange = renderTable;
+    $("searchInput").oninput = renderTable;
+
+    subscribe(P_DEPTS, (val) => {
+      if (Array.isArray(val?.items) && val.items.length) {
+        departments = val.items;
+        renderDeptSelects();
+      }
+      markLive();
+    }, () => { $("fbState").textContent = "Fout"; $("syncDot").className = "dot err"; });
+
+    subscribe(P_DOCS, (val) => {
+      docs = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      if (!selectedId && docs.length) selectedId = docs.sort((a, b) => (b.ts || 0) - (a.ts || 0))[0].id;
+      renderTable();
+      renderViewer();
+      markLive();
+    }, () => { $("fbState").textContent = "Fout"; $("syncDot").className = "dot err"; });
+
+    renderDeptSelects();
+  </script>
+</body>
+</html>
