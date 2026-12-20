@@ -168,9 +168,7 @@
     }
     .btn.blue { background: #1084d0; }
     .btn.green { background: #1e9e35; }
-    .btn.orange { background: #e67e00; }
     .btn.red { background: #b81d13; }
-    .btn.dark { background: #000080; }
     .btn.gray { background: #e0e0e0; color: #000; }
 
     .modal-bg {
@@ -339,7 +337,7 @@
     <div id="listPlanned" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 
-  <!-- INVUL / BEWERK SCHERM (DIRECTE LIVE SYNC IN DEZELFDE REGEL) -->
+  <!-- INVUL / BEWERK SCHERM -->
   <div class="modal-bg" id="editModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -347,7 +345,7 @@
         <button class="btn gray" style="padding:6px 12px;" type="button" onclick="closeModal()">Sluiten</button>
       </div>
 
-      <div class="auto-hint">⚡ Elke wijziging gaat direct live naar dezelfde regel op de tablet.</div>
+      <div class="auto-hint">⚡ Elke aanvulling blijft in dezelfde regel op de tablet.</div>
 
       <form id="dialyseForm" onsubmit="return false;" style="display:flex;flex-direction:column;gap:12px;">
         <input type="hidden" id="dId">
@@ -501,6 +499,7 @@
     let stopManualEdited = false;
     let statusManualEdited = false;
     let isHydratingModal = false;
+    let activeModalLogId = "";
     let autoSaveTimer = null;
     let saveQueue = Promise.resolve();
     let toastTimer = null;
@@ -520,9 +519,9 @@
         const match = logs.find(l => l.planningId === planningId && (l.afspraak || "").slice(0, 10) === day);
         if (match) return match.id;
       }
-      if (afspraakIso) {
-        const exact = logs.find(l => l.afspraak === afspraakIso);
-        if (exact) return exact.id;
+      if (day) {
+        const sameDay = logs.find(l => !isDeleted(l) && (l.afspraak || "").slice(0, 10) === day);
+        if (sameDay) return sameDay.id;
       }
       return "";
     }
@@ -535,6 +534,7 @@
 
     window.closeModal = async () => {
       await flushAutoSave();
+      activeModalLogId = "";
       $("editModal").classList.remove("open");
     };
 
@@ -729,13 +729,14 @@
       saveQueue = saveQueue.then(async () => {
         if (!$("editModal").classList.contains("open")) return;
         const payload = buildPayloadFromModal();
-        let id = $("dId").value;
-        if (!id) {
-          id = findExistingLogId(payload.planningId, payload.afspraak) || newLogKey();
-          $("dId").value = id;
-        }
+        const id = activeModalLogId || $("dId").value || findExistingLogId(payload.planningId, payload.afspraak) || newLogKey();
+        activeModalLogId = id;
+        $("dId").value = id;
+
         try {
-          await setData(`${P_LOGS}/${id}`, payload);
+          const exists = logs.some(l => l.id === id);
+          if (exists) await updateData(`${P_LOGS}/${id}`, payload);
+          else await setData(`${P_LOGS}/${id}`, payload);
           if (payload.verpleging) await addVerplegingName(payload.verpleging, false);
           if (showToast) toast("Live opgeslagen");
         } catch (err) {
@@ -823,7 +824,8 @@
       stopManualEdited = Boolean(data.stop);
       statusManualEdited = false;
 
-      const resolvedId = data.id || findExistingLogId(data.planningId, data.afspraak) || (createImmediately ? newLogKey() : "");
+      const resolvedId = data.id || findExistingLogId(data.planningId, data.afspraak) || newLogKey();
+      activeModalLogId = resolvedId;
 
       $("dId").value = resolvedId;
       $("dPlanningId").value = data.planningId || "";
@@ -898,7 +900,7 @@
       const evDate = (isoLocal || "").slice(0, 10);
       return logs.some(t =>
         (t.planningId && t.planningId === evId && ((t.afspraak || "").slice(0, 10) === evDate)) ||
-        (!t.planningId && t.afspraak === isoLocal)
+        (!t.planningId && (t.afspraak || "").slice(0, 10) === evDate)
       );
     }
 
@@ -922,9 +924,8 @@
       const activeLogs = logs
         .filter(l => !isDeleted(l) && !isArchiveReady(l))
         .filter(l => {
-          const key = l.planningId && l.afspraak
-            ? `${l.planningId}_${l.afspraak.slice(0, 10)}`
-            : (l.afspraak || l.id);
+          const day = (l.afspraak || "").slice(0, 10);
+          const key = l.planningId && day ? `${l.planningId}_${day}` : (day || l.id);
           if (seenKeys.has(key)) return false;
           seenKeys.add(key);
           return true;
