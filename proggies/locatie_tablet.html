@@ -8,29 +8,70 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     * { box-sizing: border-box; }
-    body, html { margin: 0; padding: 0; width: 100%; height: 100%; display: flex; flex-direction: column; font-family: Tahoma, Arial, sans-serif; background: #c0c0c0; }
-    .topbar { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; padding: 10px 12px; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; }
-    .device-bar { background: #dfdfdf; border-bottom: 2px solid #808080; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .dev-btn { background: #fff; border: 2px solid #000; padding: 5px 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+      background: #c0c0c0;
+    }
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff; padding: 8px 12px; font-size: 17px; font-weight: bold;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .win-btn {
+      background: #c0c0c0; color: #000;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      font-weight: bold; font-size: 13px; padding: 4px 9px; cursor: pointer;
+    }
+    .win-btn:active {
+      border-top: 2px solid #000; border-left: 2px solid #000;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .device-bar {
+      background: #dfdfdf; border-bottom: 2px solid #808080;
+      padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .dev-btn {
+      background: #fff; color: #000;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      padding: 5px 10px; font-size: 13px; font-weight: bold; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .dev-btn.active { background: #eef6ff; border-color: #000080; }
     .dev-btn.stale { opacity: 0.65; border-style: dashed; }
-    #map { flex: 1; width: 100%; }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #000; display: inline-block; }
+    .meta-note { font-size: 12px; color: #333; margin-left: auto; }
+    #map { flex: 1; width: 100%; min-height: 240px; }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <span>🗺️ Mobielen op Kaart</span>
+    <div class="topbar-left">
+      <button class="win-btn" id="btnBack" title="Sluiten">✕</button>
+      <span>🗺️ Mobielen op Kaart</span>
+    </div>
     <span id="state">Wachten...</span>
   </div>
-  <div class="device-bar" id="deviceBar">Nog geen apparaten gezien</div>
+
+  <div class="device-bar" id="deviceBar">
+    <span>Nog geen apparaten gezien</span>
+  </div>
+
   <div id="map"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { subscribe } from "../core/firebase-bus.js";
 
-    const BASE_PATH = "locatie/apparaten";
+    const PATH_DEVICES = "locatie/apparaten";
+    const PATH_LEGACY = "locatie/telefoon";
+    const COLORS = ["#d92b2b", "#1084d0", "#1e9e35", "#e67e00", "#7b2cbf", "#008080"];
+
     const $ = id => document.getElementById(id);
-    const COLORS = ["#d92b2b", "#1084d0", "#1e9e35", "#e67e00", "#7b2cbf"];
 
     const map = L.map("map").setView([53.0, 6.95], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -39,8 +80,18 @@
     }).addTo(map);
 
     const layers = {};
-    let latestDevices = {};
+    let devicesData = {};
+    let legacyData = null;
+    let selectedId = "";
     let firstFix = true;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function colorForId(id) {
       let hash = 0;
@@ -48,13 +99,46 @@
       return COLORS[hash % COLORS.length];
     }
 
+    function extractName(v, id) {
+      const raw = v?.deviceNaam ?? v?.naam ?? v?.name ?? v?.label ?? v?.deviceId ?? id;
+      const clean = String(raw || "").trim();
+      return clean || id;
+    }
+
+    function mergedEntries() {
+      const fromDevices = Object.entries(devicesData || {}).filter(
+        ([, v]) => v && typeof v === "object" && typeof v.lat === "number" && typeof v.lon === "number"
+      );
+      if (fromDevices.length) return fromDevices;
+
+      if (legacyData && typeof legacyData.lat === "number" && typeof legacyData.lon === "number") {
+        return [[legacyData.deviceId || "telefoon", legacyData]];
+      }
+      return [];
+    }
+
+    function formatAge(ts) {
+      if (!ts) return "onbekend";
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 60) return `${sec}s geleden`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}m geleden`;
+      const hr = Math.floor(min / 60);
+      return `${hr}u geleden`;
+    }
+
     function renderDevices() {
-      const entries = Object.entries(latestDevices).filter(([, v]) => v && typeof v.lat === "number" && typeof v.lon === "number");
+      const entries = mergedEntries();
       const bar = $("deviceBar");
       bar.innerHTML = "";
 
       if (!entries.length) {
-        bar.textContent = "Nog geen apparaten gezien";
+        Object.keys(layers).forEach(id => {
+          map.removeLayer(layers[id].marker);
+          map.removeLayer(layers[id].circle);
+          delete layers[id];
+        });
+        bar.innerHTML = `<span>Nog geen apparaten gezien</span>`;
         $("state").textContent = "Geen signaal";
         return;
       }
@@ -69,21 +153,40 @@
       });
 
       const now = Date.now();
-      let anyLive = false;
+      let liveCount = 0;
 
       entries.forEach(([id, v]) => {
         const latlng = [v.lat, v.lon];
         const ageSec = v.ts ? Math.floor((now - v.ts) / 1000) : 999999;
         const isLive = ageSec <= 120;
-        if (isLive) anyLive = true;
+        if (isLive) liveCount++;
 
         const color = colorForId(id);
-        const label = v.deviceNaam || id;
-        const popup = `<strong>${label}</strong><br>±${v.acc ?? "-"} m • ${ageSec < 999999 ? ageSec + "s geleden" : "onbekend"}`;
+        const label = extractName(v, id);
+        const ageText = formatAge(v.ts);
+        const popup = `<strong>${escapeHtml(label)}</strong><br>±${v.acc ?? "-"} m • ${escapeHtml(ageText)}`;
 
         if (!layers[id]) {
-          const marker = L.circleMarker(latlng, { radius: 9, color: "#000", weight: 2, fillColor: color, fillOpacity: 0.9 }).addTo(map).bindPopup(popup);
-          const circle = L.circle(latlng, { radius: v.acc || 25, color, weight: 1, fillOpacity: 0.12 }).addTo(map);
+          const marker = L.circleMarker(latlng, {
+            radius: 10,
+            color: "#000",
+            weight: 2,
+            fillColor: color,
+            fillOpacity: 0.92
+          }).addTo(map).bindPopup(popup);
+
+          const circle = L.circle(latlng, {
+            radius: v.acc || 25,
+            color,
+            weight: 1.5,
+            fillOpacity: 0.12
+          }).addTo(map);
+
+          marker.on("click", () => {
+            selectedId = id;
+            renderDevices();
+          });
+
           layers[id] = { marker, circle };
         } else {
           layers[id].marker.setLatLng(latlng).setPopupContent(popup);
@@ -91,11 +194,30 @@
         }
 
         const btn = document.createElement("button");
-        btn.className = "dev-btn" + (isLive ? "" : " stale");
-        btn.textContent = `${isLive ? "🟢" : "⚪"} ${label} (${ageSec < 999999 ? ageSec + "s" : "?"})`;
-        btn.onclick = () => map.setView(latlng, Math.max(map.getZoom(), 16));
+        btn.className = "dev-btn" + (isLive ? "" : " stale") + (selectedId === id ? " active" : "");
+        btn.innerHTML = `<span class="swatch" style="background:${color}"></span>${escapeHtml(label)} (${ageSec < 999999 ? ageSec + "s" : "?"})`;
+        btn.onclick = () => {
+          selectedId = id;
+          map.setView(latlng, Math.max(map.getZoom(), 16));
+          layers[id].marker.openPopup();
+          renderDevices();
+        };
         bar.appendChild(btn);
       });
+
+      const fitBtn = document.createElement("button");
+      fitBtn.className = "win-btn";
+      fitBtn.textContent = "🧭 Alles tonen";
+      fitBtn.onclick = () => {
+        const bounds = L.latLngBounds(entries.map(([, v]) => [v.lat, v.lon]));
+        map.fitBounds(bounds.pad(0.25));
+      };
+      bar.appendChild(fitBtn);
+
+      const note = document.createElement("span");
+      note.className = "meta-note";
+      note.textContent = Object.keys(devicesData || {}).length ? "Bron: locatie/apparaten" : "Bron: locatie/telefoon";
+      bar.appendChild(note);
 
       if (firstFix) {
         const bounds = L.latLngBounds(entries.map(([, v]) => [v.lat, v.lon]));
@@ -103,15 +225,30 @@
         firstFix = false;
       }
 
-      $("state").textContent = anyLive ? `Live (${entries.length})` : `Oud (${entries.length})`;
+      $("state").textContent = liveCount > 0
+        ? `Live (${liveCount}/${entries.length})`
+        : `Oud (${entries.length})`;
     }
 
-    subscribe(BASE_PATH, (val) => {
-      latestDevices = (val && typeof val === "object") ? val : {};
+    subscribe(PATH_DEVICES, (val) => {
+      devicesData = (val && typeof val === "object") ? val : {};
       renderDevices();
     }, () => {
       $("state").textContent = "Fout";
     });
+
+    subscribe(PATH_LEGACY, (val) => {
+      legacyData = (val && typeof val === "object") ? val : null;
+      renderDevices();
+    }, () => {});
+
+    $("btnBack").onclick = () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "close-app", id: "locatie" }, "*");
+      } else if (history.length > 1) {
+        history.back();
+      }
+    };
 
     setInterval(renderDevices, 5000);
   </script>
