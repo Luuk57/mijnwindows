@@ -134,10 +134,46 @@
 
     textarea { min-height: 74px; resize: vertical; }
 
-    .inline-add {
+    .vp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #efefef;
+      border: 1px solid #999;
+      padding: 8px;
+      min-height: 44px;
+    }
+    .vp-chip {
+      background: #fff;
+      color: #000;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #000;
+      border-bottom: 2px solid #000;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .vp-chip.selected {
+      background: #000080;
+      color: #fff;
+      border-top: 2px solid #000;
+      border-left: 2px solid #000;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+    }
+    .vp-add-row {
       display: flex;
       gap: 6px;
       align-items: center;
+      margin-top: 4px;
+    }
+    .vp-selected {
+      font-size: 13px;
+      font-weight: bold;
+      color: #000080;
+      margin-top: 2px;
     }
 
     .check-row {
@@ -177,6 +213,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      white-space: nowrap;
     }
 
     .win-btn:active {
@@ -540,12 +577,14 @@
 
         <div class="sec-title">Locatie &amp; Machine</div>
         <div class="grid-form">
-          <div class="field">
-            <label for="dVerpleging">Verpleging (zelflerend)</label>
-            <div class="inline-add">
-              <select id="dVerpleging"></select>
-              <button type="button" class="win-btn small" id="btnAddVerpleging" title="Nieuwe verpleging toevoegen">➕</button>
+          <div class="field full">
+            <label>Verpleging (meerdere namen mogelijk)</label>
+            <div id="verplegingChips" class="vp-chips"></div>
+            <div class="vp-add-row">
+              <input type="text" id="vpNewName" placeholder="Nieuwe naam toevoegen...">
+              <button type="button" class="win-btn small" id="btnAddVerpleging">➕ Toevoegen</button>
             </div>
+            <div class="vp-selected" id="vpSelectedText">Gekozen: -</div>
           </div>
           <div class="field">
             <label for="dKant">Kant (nummeriek)</label>
@@ -647,6 +686,7 @@
     let logs = [];
     let plannedRaw = [];
     let lists = { verpleging: [] };
+    let selectedVerpleging = new Set();
     let settings = { kant: "3", bed: "12", machine: "", droogGewicht: "109.0" };
     let ufIngManualEdited = false;
     let stopManualEdited = false;
@@ -682,6 +722,67 @@
       $("fbState").textContent = "Fout";
       $("syncDot").className = "sync-dot err";
     }
+
+    function parseVerpleging(val) {
+      if (Array.isArray(val)) return val.map(v => String(v).trim()).filter(Boolean);
+      if (typeof val === "string" && val.trim()) return val.split(",").map(s => s.trim()).filter(Boolean);
+      return [];
+    }
+
+    function formatVerpleging(val) {
+      const arr = parseVerpleging(val);
+      return arr.length ? arr.join(", ") : "-";
+    }
+
+    function renderVerplegingChips() {
+      const wrap = $("verplegingChips");
+      wrap.innerHTML = "";
+      const allNames = [...new Set([...(lists.verpleging || []), ...selectedVerpleging])]
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, "nl"));
+
+      if (!allNames.length) {
+        wrap.innerHTML = `<span style="color:#555;font-size:13px;">Nog geen namen. Voeg er hieronder een toe.</span>`;
+      } else {
+        allNames.forEach(name => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const active = selectedVerpleging.has(name);
+          btn.className = "vp-chip" + (active ? " selected" : "");
+          btn.textContent = (active ? "✓ " : "") + name;
+          btn.onclick = () => {
+            if (selectedVerpleging.has(name)) selectedVerpleging.delete(name);
+            else selectedVerpleging.add(name);
+            renderVerplegingChips();
+          };
+          wrap.appendChild(btn);
+        });
+      }
+
+      const chosen = [...selectedVerpleging];
+      $("vpSelectedText").textContent = chosen.length ? `Gekozen: ${chosen.join(", ")}` : "Gekozen: -";
+    }
+
+    async function addVerplegingName(name) {
+      const clean = (name || "").trim();
+      if (!clean) return;
+      if (!lists.verpleging.some(x => x.toLowerCase() === clean.toLowerCase())) {
+        lists.verpleging.push(clean);
+        lists.verpleging.sort((a, b) => a.localeCompare(b, "nl"));
+        try { await setData(P_LISTS, { ...lists, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
+      }
+      selectedVerpleging.add(clean);
+      renderVerplegingChips();
+    }
+
+    $("btnAddVerpleging").onclick = async () => {
+      const inp = $("vpNewName");
+      const naam = inp.value.trim();
+      if (!naam) return;
+      await addVerplegingName(naam);
+      inp.value = "";
+      toast("✅ Verpleging toegevoegd");
+    };
 
     function nowLocalDT() {
       const d = new Date();
@@ -847,38 +948,6 @@
       recalcForm();
     });
 
-    function renderVerplegingSelect(selectedVal = "") {
-      const sel = $("dVerpleging");
-      const current = selectedVal || sel.value || "";
-      const items = [...new Set(["", ...(lists.verpleging || [])])];
-      sel.innerHTML = "";
-      items.forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name || "-- Kies verpleging --";
-        if (name === current) opt.selected = true;
-        sel.appendChild(opt);
-      });
-    }
-
-    async function addVerplegingName(name) {
-      const clean = (name || "").trim();
-      if (!clean) return;
-      if (!lists.verpleging.some(x => x.toLowerCase() === clean.toLowerCase())) {
-        lists.verpleging.push(clean);
-        lists.verpleging.sort((a, b) => a.localeCompare(b, "nl"));
-        try { await setData(P_LISTS, { ...lists, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
-      }
-      renderVerplegingSelect(clean);
-    }
-
-    $("btnAddVerpleging").onclick = async () => {
-      const naam = prompt("Nieuwe verpleegkundige / verpleging:");
-      if (!naam) return;
-      await addVerplegingName(naam);
-      toast("✅ Verpleging toegevoegd");
-    };
-
     function applySettingsToInputs() {
       $("sKant").value = settings.kant ?? "3";
       $("sBed").value = settings.bed ?? "12";
@@ -902,7 +971,9 @@
       $("dStart").value = data.start || "";
       $("dStop").value = data.stop || "";
       $("dDuur").value = data.duur || "";
-      renderVerplegingSelect(data.verpleging || "");
+      selectedVerpleging = new Set(parseVerpleging(data.verpleging));
+      $("vpNewName").value = "";
+      renderVerplegingChips();
       $("dKant").value = data.kant !== undefined && data.kant !== "" ? data.kant : (settings.kant ?? "3");
       $("dBed").value = data.bed !== undefined && data.bed !== "" ? data.bed : (settings.bed ?? "12");
       $("dMachine").value = data.machine !== undefined && data.machine !== "" ? data.machine : (settings.machine ?? "");
@@ -1116,7 +1187,7 @@
           <td>${fmtDT(l.start)}</td>
           <td>${fmtDT(l.stop)}</td>
           <td>${l.duur || "-"}</td>
-          <td>${l.verpleging || "-"}</td>
+          <td>${formatVerpleging(l.verpleging)}</td>
           <td>${l.preGewicht || "-"} / ${l.postGewicht || "-"} / ${l.droogGewicht || "-"}</td>
           <td class="${ufCls}">${l.ufAdvies || "-"} / ${l.ufIngesteld || "-"} / ${l.ufWerkelijk || "-"}</td>
           <td>${l.geschatGewicht || "-"}</td>
@@ -1132,7 +1203,7 @@
       e.preventDefault();
       recalcForm();
       const id = $("dId").value;
-      const verpleging = $("dVerpleging").value.trim();
+      const verplegingArr = [...selectedVerpleging];
       const startVal = $("dStart").value;
       const stopVal = $("dStop").value;
       const statusVal = statusManualEdited
@@ -1149,7 +1220,7 @@
         start: startVal,
         stop: stopVal,
         duur: $("dDuur").value,
-        verpleging,
+        verpleging: verplegingArr,
         kant: $("dKant").value.trim(),
         bed: $("dBed").value.trim(),
         machine: $("dMachine").value.trim(),
@@ -1173,7 +1244,6 @@
       try {
         if (id) await setData(`${P_LOGS}/${id}`, payload);
         else await pushData(P_LOGS, payload);
-        if (verpleging) await addVerplegingName(verpleging);
         closeModal();
         toast("✅ Dialyse opgeslagen!");
       } catch (err) { toast("❌ Fout: " + err.message, "err"); }
@@ -1270,7 +1340,7 @@
       const label = detectRemoteChange("lists", val, sig);
       if (val) {
         lists = { verpleging: Array.isArray(val.verpleging) ? val.verpleging : [] };
-        renderVerplegingSelect();
+        renderVerplegingChips();
       }
       markSynced(label);
     }, markError);
@@ -1308,7 +1378,7 @@
     }, 60000);
 
     applySettingsToInputs();
-    renderVerplegingSelect();
+    renderVerplegingChips();
   </script>
 </body>
 </html>
