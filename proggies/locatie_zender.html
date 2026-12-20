@@ -11,7 +11,9 @@
     .topbar { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; padding: 12px; font-size: 18px; font-weight: bold; }
     .wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; }
     .box { background: #dfdfdf; border: 2px solid #808080; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    select, button { font-size: 17px; padding: 11px; font-weight: bold; cursor: pointer; }
+    input, select, button { font-size: 17px; padding: 11px; font-weight: bold; }
+    input { background: #fff; font-weight: normal; border: 2px solid #808080; cursor: text; }
+    button { cursor: pointer; }
     button.start { background: #000080; color: #fff; border: 2px solid #000; }
     button.stop { background: #b81d13; color: #fff; border: 2px solid #000; }
     button.wake { background: #e0e0e0; color: #000; border: 2px solid #000; }
@@ -21,9 +23,12 @@
   </style>
 </head>
 <body>
-  <div class="topbar">📡 Telefoon Locatie Zender</div>
+  <div class="topbar">📡 Locatie Zender (Multi-apparaat)</div>
   <div class="wrap">
     <div class="box">
+      <label for="deviceName"><strong>Naam van dit mobiel:</strong></label>
+      <input type="text" id="deviceName" placeholder="bijv. Galaxy S20 FE">
+
       <label for="intervalSec"><strong>Verstuur interval:</strong></label>
       <select id="intervalSec">
         <option value="5">5 seconden</option>
@@ -31,6 +36,7 @@
         <option value="30">30 seconden</option>
         <option value="60">60 seconden</option>
       </select>
+
       <button class="start" id="btnStart">▶ Start zenden</button>
       <button class="stop" id="btnStop" disabled>■ Stop</button>
       <button class="wake" id="btnWake">💡 Scherm aan: Uit</button>
@@ -41,14 +47,29 @@
   <script type="module">
     import { setData } from "../core/firebase-bus.js";
 
-    const PATH = "locatie/telefoon";
+    const BASE_PATH = "locatie/apparaten";
     const $ = id => document.getElementById(id);
+
+    const deviceId = localStorage.getItem("loc_device_id") || (() => {
+      const id = "mob_" + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem("loc_device_id", id);
+      return id;
+    })();
+
+    const savedName = localStorage.getItem("loc_device_name") || "Mobiel";
+    $("deviceName").value = savedName;
 
     let timer = null;
     let wakeLock = null;
     let wakeDesired = false;
     let lastStatusText = "Status: Uit";
     let wakeStatusText = "Scherm-slot: Uit";
+
+    function currentName() {
+      const clean = ($("deviceName").value || "").trim() || "Mobiel";
+      localStorage.setItem("loc_device_name", clean);
+      return clean;
+    }
 
     function renderStatus() {
       $("statusBox").innerHTML = `${lastStatusText}<br>${wakeStatusText}`;
@@ -65,66 +86,56 @@
       if (!("wakeLock" in navigator)) {
         wakeLock = null;
         wakeStatusText = "Scherm-slot: Niet ondersteund in deze browser";
-        updateWakeButton();
-        renderStatus();
-        return;
+        updateWakeButton(); renderStatus(); return;
       }
       try {
         wakeLock = await navigator.wakeLock.request("screen");
         wakeStatusText = "Scherm-slot: Actief (scherm blijft aan)";
         wakeLock.addEventListener("release", () => {
           wakeLock = null;
-          wakeStatusText = wakeDesired ? "Scherm-slot: Gepauzeerd (komt terug bij zichtbaar scherm)" : "Scherm-slot: Uit";
-          updateWakeButton();
-          renderStatus();
+          wakeStatusText = wakeDesired ? "Scherm-slot: Gepauzeerd" : "Scherm-slot: Uit";
+          updateWakeButton(); renderStatus();
         });
       } catch (err) {
         wakeLock = null;
         wakeStatusText = "Scherm-slot: Fout — " + err.message;
       }
-      updateWakeButton();
-      renderStatus();
+      updateWakeButton(); renderStatus();
     }
 
     async function releaseWakeLock() {
       wakeDesired = false;
-      if (wakeLock) {
-        try { await wakeLock.release(); } catch {}
-        wakeLock = null;
-      }
+      if (wakeLock) { try { await wakeLock.release(); } catch {} wakeLock = null; }
       wakeStatusText = "Scherm-slot: Uit";
-      updateWakeButton();
-      renderStatus();
+      updateWakeButton(); renderStatus();
     }
 
-    $("btnWake").onclick = async () => {
-      if (wakeDesired || wakeLock) {
-        await releaseWakeLock();
-      } else {
-        wakeDesired = true;
-        await requestWakeLock();
-      }
-    };
-
-    document.addEventListener("visibilitychange", async () => {
-      if (document.visibilityState === "visible" && wakeDesired && !wakeLock) {
-        await requestWakeLock();
-      }
+    $("btnWake").onclick = () => (wakeDesired || wakeLock ? releaseWakeLock() : (wakeDesired = true, requestWakeLock()));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && wakeDesired && !wakeLock) requestWakeLock();
     });
 
-    async function sendOnce() {
+    function sendOnce() {
       if (!navigator.geolocation) {
         lastStatusText = "Status: Geen GPS beschikbaar";
-        renderStatus();
-        return;
+        renderStatus(); return;
       }
+      const deviceNaam = currentName();
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const { latitude: lat, longitude: lon, accuracy: acc } = pos.coords;
           const ts = Date.now();
-          await setData(PATH, { lat, lon, acc: Math.round(acc), ts, source: "telefoon" });
+          await setData(`${BASE_PATH}/${deviceId}`, {
+            deviceId,
+            deviceNaam,
+            source: "telefoon",
+            lat,
+            lon,
+            acc: Math.round(acc),
+            ts
+          });
           const t = new Date(ts).toLocaleTimeString("nl-NL");
-          lastStatusText = `Status: <strong>Actief</strong><br>Lat/Lon: ${lat.toFixed(5)}, ${lon.toFixed(5)}<br>Nauwkeurigheid: ±${Math.round(acc)} m<br>Verzonden: ${t}`;
+          lastStatusText = `Status: <strong>Actief</strong> (${deviceNaam})<br>Lat/Lon: ${lat.toFixed(5)}, ${lon.toFixed(5)}<br>Nauwkeurigheid: ±${Math.round(acc)} m<br>Verzonden: ${t}`;
           renderStatus();
         },
         (err) => {
@@ -145,14 +156,13 @@
     }
 
     function stop() {
-      clearInterval(timer);
-      timer = null;
-      $("btnStart").disabled = false;
-      $("btnStop").disabled = true;
+      clearInterval(timer); timer = null;
+      $("btnStart").disabled = false; $("btnStop").disabled = true;
       lastStatusText = "Status: Gestopt";
       renderStatus();
     }
 
+    $("deviceName").addEventListener("change", currentName);
     $("btnStart").onclick = start;
     $("btnStop").onclick = stop;
     renderStatus();
