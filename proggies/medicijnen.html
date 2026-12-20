@@ -127,6 +127,13 @@
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     #toast.err { background: #7a0000; border-color: #ff4d4d; }
+
+    @media print {
+      .topbar, .tabs, #panel-daglijst > .box:first-child, .intake-check, #toast { display: none !important; }
+      body, html, .wrap, #panel-daglijst { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .blok-card { break-inside: avoid; border: 1px solid #000; }
+      .blok-head { background: #000080 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
@@ -161,7 +168,10 @@
             <option value="Specifiek tijdstip">Specifiek tijdstip</option>
           </select>
         </div>
-        <strong id="dagVoortgang">0 / 0 ingenomen</strong>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <strong id="dagVoortgang">0 / 0 ingenomen</strong>
+          <button type="button" class="win-btn primary small" id="btnArchivePdf">📄 Opslaan als PDF &amp; in Digitaal Archief</button>
+        </div>
       </div>
       <div id="dagBlokken"></div>
     </div>
@@ -259,6 +269,8 @@
 
     const P_MEDS = "medicijnen/lijst";
     const P_INTAKES = "medicijnen/innames";
+    const P_ARCHIVE_DOCS = "archief/items";
+    const P_ARCHIVE_DEPTS = "archief/afdelingen";
     const BLOKKEN = ["Ontbijt", "Lunch", "Avondeten", "Op bed", "Specifiek tijdstip"];
 
     const PRESET_MEDS = [
@@ -283,6 +295,7 @@
     const $ = id => document.getElementById(id);
     let meds = [];
     let dayIntakes = {};
+    let archiveDepts = ["Dialyse", "Ziekenhuis", "Vervoer", "Verzekering", "Algemeen"];
     let unsubDay = null;
     let toastTimer = null;
 
@@ -297,8 +310,74 @@
       el.textContent = msg;
       el.className = "show" + (err ? " err" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = ""; }, 2300);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2600);
     }
+
+    function buildDailyReportText(dateStr) {
+      const activeMeds = meds.filter(m => (m.status || "Actief") === "Actief");
+      const lines = [
+        `MEDICATIE DAGLIJST — Dhr. L. Wagt`,
+        `Datum: ${dateStr}`,
+        `Afdeling: Medicijnen`,
+        `========================================`,
+        ``
+      ];
+      let total = 0;
+      let done = 0;
+
+      BLOKKEN.forEach(blok => {
+        const items = activeMeds.filter(m => Array.isArray(m.blokken) && m.blokken.includes(blok));
+        if (!items.length) return;
+        lines.push(`[${blok}]`);
+        items.forEach(m => {
+          total++;
+          const key = `${m.id}__${blok.replace(/\s+/g, "_")}`;
+          const rec = dayIntakes[key];
+          const isDone = Boolean(rec?.ingenomen);
+          if (isDone) done++;
+          const status = isDone ? `✓ INGENOMEN (${rec.tijd || "-"})` : `[ ] Open`;
+          lines.push(`- ${status} | ${m.naam} (${m.sterkte || "-"}, ${m.inname || "-"})`);
+          if (m.opmerking) lines.push(`    Opmerking: ${m.opmerking}`);
+        });
+        lines.push(``);
+      });
+
+      lines.push(`Totaal ingenomen: ${done} / ${total}`);
+      return lines.join("\n");
+    }
+
+    $("btnArchivePdf").onclick = async () => {
+      const dateStr = $("dagDatum").value || todayISO();
+      const naam = `Medicijneninname ${dateStr}`;
+      const opslagNaam = dateStr;
+      const afdeling = "Medicijnen";
+      const tekst = buildDailyReportText(dateStr);
+
+      try {
+        // Zorg dat afdeling "Medicijnen" ook in de afdelingenlijst van Digitaal Archief staat
+        if (!archiveDepts.some(d => d.toLowerCase() === afdeling.toLowerCase())) {
+          const nextDepts = [...archiveDepts, afdeling].sort((a, b) => a.localeCompare(b, "nl"));
+          await setData(P_ARCHIVE_DEPTS, { items: nextDepts, ts: Date.now() });
+        }
+
+        await pushData(P_ARCHIVE_DOCS, {
+          afdeling,
+          naam,
+          opslagNaam,
+          useScheme: false,
+          bron: "Daglijst PDF",
+          mime: "text/plain",
+          dataUrl: "",
+          tekst,
+          ts: Date.now()
+        });
+
+        toast(`✅ Opgeslagen in Archief: ${naam}`);
+        setTimeout(() => { window.print(); }, 250);
+      } catch (err) {
+        toast("❌ Fout bij archiveren: " + err.message, true);
+      }
+    };
 
     function renderDaglijst() {
       const blokFilter = $("dagBlokFilter").value;
@@ -506,6 +585,12 @@
     $("dagDatum").value = todayISO();
     $("dagDatum").onchange = () => watchDay($("dagDatum").value || todayISO());
     watchDay($("dagDatum").value);
+
+    subscribe(P_ARCHIVE_DEPTS, (val) => {
+      if (Array.isArray(val?.items) && val.items.length) {
+        archiveDepts = val.items;
+      }
+    }, () => {});
 
     subscribe(P_MEDS, (val) => {
       meds = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
