@@ -74,5 +74,15 @@ export const MODULES = [
     tabletUrl: "proggies/locatie_tablet.html",
     phoneUrl: "proggies/locatie_zender.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='6' width='36' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='6' y='6' width='36' height='10' fill='%23000080'/><circle cx='24' cy='28' r='7' fill='%23d92b2b' stroke='%23000' stroke-width='2.5'/></svg>"
+  },
+    {
+    id: "medicijnen",
+    name: "Medicijnen",
+    phoneName: "Medicijnen",
+    icon: "💊",
+    tabletUrl: "proggies/medicijnen.html",
+    phoneUrl: "proggies/medicijnen.html",
+    svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><rect x='14' y='23' width='20' height='10' rx='5' fill='%231e9e35' stroke='%23000' stroke-width='2'/></svg>"
   }
+
 ];
