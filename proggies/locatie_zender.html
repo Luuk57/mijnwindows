@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Locatie Zender</title>
+  <meta name="theme-color" content="#000080">
+  <style>
+    * { box-sizing: border-box; }
+    body, html { margin: 0; padding: 0; background: #c0c0c0; font-family: Tahoma, Arial, sans-serif; }
+    .topbar { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; padding: 12px; font-size: 18px; font-weight: bold; }
+    .wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; }
+    .box { background: #dfdfdf; border: 2px solid #808080; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    select, button { font-size: 17px; padding: 11px; font-weight: bold; }
+    button.start { background: #000080; color: #fff; border: 2px solid #000; }
+    button.stop { background: #b81d13; color: #fff; border: 2px solid #000; }
+    .info { background: #fff; border: 2px solid #808080; padding: 10px; font-size: 15px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="topbar">📡 Telefoon Locatie Zender</div>
+  <div class="wrap">
+    <div class="box">
+      <label for="intervalSec"><strong>Verstuur interval:</strong></label>
+      <select id="intervalSec">
+        <option value="5">5 seconden</option>
+        <option value="15" selected>15 seconden</option>
+        <option value="30">30 seconden</option>
+        <option value="60">60 seconden</option>
+      </select>
+      <button class="start" id="btnStart">▶ Start zenden</button>
+      <button class="stop" id="btnStop" disabled>■ Stop</button>
+    </div>
+    <div class="info" id="statusBox">Status: Uit</div>
+  </div>
+
+  <script type="module">
+    import { setData } from "../core/firebase-bus.js";
+
+    const PATH = "locatie/telefoon";
+    const $ = id => document.getElementById(id);
+    let timer = null;
+
+    async function sendOnce() {
+      if (!navigator.geolocation) {
+        $("statusBox").textContent = "Status: Geen GPS beschikbaar";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude: lat, longitude: lon, accuracy: acc } = pos.coords;
+          const ts = Date.now();
+          await setData(PATH, { lat, lon, acc: Math.round(acc), ts, source: "telefoon" });
+          const t = new Date(ts).toLocaleTimeString("nl-NL");
+          $("statusBox").innerHTML = `Status: <strong>Actief</strong><br>Lat/Lon: ${lat.toFixed(5)}, ${lon.toFixed(5)}<br>Nauwkeurigheid: ±${Math.round(acc)} m<br>Verzonden: ${t}`;
+        },
+        (err) => {
+          $("statusBox").textContent = "Status: Fout — " + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function start() {
+      stop();
+      const sec = parseInt($("intervalSec").value, 10) || 15;
+      sendOnce();
+      timer = setInterval(sendOnce, sec * 1000);
+      $("btnStart").disabled = true;
+      $("btnStop").disabled = false;
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      $("btnStart").disabled = false;
+      $("btnStop").disabled = true;
+    }
+
+    $("btnStart").onclick = start;
+    $("btnStop").onclick = stop;
+  </script>
+</body>
+</html>
