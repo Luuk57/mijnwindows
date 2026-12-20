@@ -339,7 +339,7 @@
     <div id="listPlanned" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 
-  <!-- INVUL / BEWERK SCHERM (DIRECTE LIVE SYNC ZONDER OPSLAAN) -->
+  <!-- INVUL / BEWERK SCHERM (DIRECTE LIVE SYNC IN DEZELFDE REGEL) -->
   <div class="modal-bg" id="editModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -347,7 +347,7 @@
         <button class="btn gray" style="padding:6px 12px;" type="button" onclick="closeModal()">Sluiten</button>
       </div>
 
-      <div class="auto-hint">⚡ Elke wijziging gaat direct live naar de tablet (zonder Opslaan).</div>
+      <div class="auto-hint">⚡ Elke wijziging gaat direct live naar dezelfde regel op de tablet.</div>
 
       <form id="dialyseForm" onsubmit="return false;" style="display:flex;flex-direction:column;gap:12px;">
         <input type="hidden" id="dId">
@@ -480,7 +480,7 @@
   <div id="toast"></div>
 
   <script type="module">
-    import { subscribe, setData, pushData, updateData } from "../core/firebase-bus.js";
+    import { subscribe, setData, updateData } from "../core/firebase-bus.js";
 
     const P_LOGS = "dialyse/logs";
     const P_PLAN = "dialyse/planning";
@@ -502,7 +502,7 @@
     let statusManualEdited = false;
     let isHydratingModal = false;
     let autoSaveTimer = null;
-    let creatingLogPromise = null;
+    let saveQueue = Promise.resolve();
     let toastTimer = null;
     let pulseTimer = null;
     let firstLoad = { logs: true, plan: true, lists: true, settings: true };
@@ -510,10 +510,27 @@
 
     const $ = id => document.getElementById(id);
 
+    function newLogKey() {
+      return "dlg_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function findExistingLogId(planningId, afspraakIso) {
+      const day = (afspraakIso || "").slice(0, 10);
+      if (planningId && day) {
+        const match = logs.find(l => l.planningId === planningId && (l.afspraak || "").slice(0, 10) === day);
+        if (match) return match.id;
+      }
+      if (afspraakIso) {
+        const exact = logs.find(l => l.afspraak === afspraakIso);
+        if (exact) return exact.id;
+      }
+      return "";
+    }
+
     function flushAutoSave() {
       clearTimeout(autoSaveTimer);
       autoSaveTimer = null;
-      return persistModalNow();
+      return enqueueSave(true);
     }
 
     window.closeModal = async () => {
@@ -526,7 +543,7 @@
       el.textContent = msg;
       el.className = "show" + (mode === "err" ? " err" : mode === "sync" ? " sync" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = ""; }, 2200);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2000);
     }
 
     function markLive(remoteLabel = "") {
@@ -708,34 +725,24 @@
       };
     }
 
-    async function ensureLogId() {
-      let id = $("dId").value;
-      if (id) return id;
-      if (creatingLogPromise) return creatingLogPromise;
-      creatingLogPromise = (async () => {
-        const ref = await pushData(P_LOGS, buildPayloadFromModal());
-        id = ref?.key || "";
-        if (id) $("dId").value = id;
-        return id;
-      })();
-      try {
-        return await creatingLogPromise;
-      } finally {
-        creatingLogPromise = null;
-      }
-    }
-
-    async function persistModalNow() {
-      if (!$("editModal").classList.contains("open")) return;
-      const payload = buildPayloadFromModal();
-      try {
-        const id = await ensureLogId();
-        if (id) await updateData(`${P_LOGS}/${id}`, payload);
-        if (payload.verpleging) await addVerplegingName(payload.verpleging, false);
-        toast("Live opgeslagen");
-      } catch (err) {
-        toast("❌ Fout: " + err.message, "err");
-      }
+    function enqueueSave(showToast = true) {
+      saveQueue = saveQueue.then(async () => {
+        if (!$("editModal").classList.contains("open")) return;
+        const payload = buildPayloadFromModal();
+        let id = $("dId").value;
+        if (!id) {
+          id = findExistingLogId(payload.planningId, payload.afspraak) || newLogKey();
+          $("dId").value = id;
+        }
+        try {
+          await setData(`${P_LOGS}/${id}`, payload);
+          if (payload.verpleging) await addVerplegingName(payload.verpleging, false);
+          if (showToast) toast("Live opgeslagen");
+        } catch (err) {
+          toast("❌ Fout: " + err.message, "err");
+        }
+      });
+      return saveQueue;
     }
 
     function scheduleAutoSave(immediate = false) {
@@ -743,9 +750,9 @@
       recalcForm();
       clearTimeout(autoSaveTimer);
       if (immediate) {
-        persistModalNow();
+        enqueueSave(true);
       } else {
-        autoSaveTimer = setTimeout(persistModalNow, 350);
+        autoSaveTimer = setTimeout(() => enqueueSave(true), 400);
       }
     }
 
@@ -816,7 +823,9 @@
       stopManualEdited = Boolean(data.stop);
       statusManualEdited = false;
 
-      $("dId").value = data.id || "";
+      const resolvedId = data.id || findExistingLogId(data.planningId, data.afspraak) || (createImmediately ? newLogKey() : "");
+
+      $("dId").value = resolvedId;
       $("dPlanningId").value = data.planningId || "";
       $("dHerhaling").value = data.herhaling || "Geen";
       $("dEinddatum").value = data.einddatum || "";
@@ -846,8 +855,8 @@
       $("editModal").classList.add("open");
       isHydratingModal = false;
 
-      if (createImmediately && !data.id) {
-        await persistModalNow();
+      if (createImmediately) {
+        await enqueueSave(true);
       }
     }
 
@@ -909,8 +918,17 @@
       openWrap.innerHTML = "";
       planWrap.innerHTML = "";
 
+      const seenKeys = new Set();
       const activeLogs = logs
         .filter(l => !isDeleted(l) && !isArchiveReady(l))
+        .filter(l => {
+          const key = l.planningId && l.afspraak
+            ? `${l.planningId}_${l.afspraak.slice(0, 10)}`
+            : (l.afspraak || l.id);
+          if (seenKeys.has(key)) return false;
+          seenKeys.add(key);
+          return true;
+        })
         .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
 
       if (!activeLogs.length) {
