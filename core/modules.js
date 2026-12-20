@@ -34,6 +34,14 @@ export const MODULES = [
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='20' width='36' height='14' rx='3' fill='%23ffd400' stroke='%23000' stroke-width='3'/><circle cx='14' cy='36' r='5' fill='%23333' stroke='%23000' stroke-width='2'/><circle cx='34' cy='36' r='5' fill='%23333' stroke='%23000' stroke-width='2'/></svg>"
   },
   {
+    id: "gewicht",
+    name: "Gewicht",
+    icon: "⚖️",
+    tabletUrl: "proggies/gewicht.html",
+    phoneUrl: "proggies/gewicht.html",
+    svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><line x1='24' y1='19' x2='24' y2='35' stroke='%23000' stroke-width='3'/><line x1='13' y1='25' x2='35' y2='25' stroke='%23000' stroke-width='3'/><circle cx='15' cy='31' r='4' fill='%231084d0' stroke='%23000' stroke-width='2'/><circle cx='33' cy='31' r='4' fill='%231084d0' stroke='%23000' stroke-width='2'/></svg>"
+  },
+  {
     id: "instellingen",
     name: "Instellingen",
     icon: "⚙️",
@@ -49,4 +57,4 @@ export const MODULES = [
     phoneUrl: "proggies/dialyse_telefoon.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><path d='M24 20 v16 M16 28 h16' stroke='%23cc0000' stroke-width='4'/></svg>"
   }
-]
+];
