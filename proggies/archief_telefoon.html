@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Archief (Telefoon)</title>
+  <meta name="theme-color" content="#000080">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body, html { margin: 0; padding: 0; background: #d9d9d9; color: #000; font-family: Tahoma, Arial, sans-serif; }
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0); color: #fff; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 19px; font-weight: bold; position: sticky; top: 0; z-index: 20;
+    }
+    .pill { font-size: 13px; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; }
+    .wrap { padding: 12px; max-width: 640px; margin: 0 auto 48px auto; display: flex; flex-direction: column; gap: 10px; }
+    .grid-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      padding: 13px; font-size: 16px; font-weight: bold; border: 2px solid #000; border-radius: 10px; color: #fff; cursor: pointer;
+    }
+    .btn.green { background: #1e9e35; }
+    .btn.blue { background: #1084d0; }
+    .btn.navy { background: #000080; }
+    .btn.red { background: #b81d13; }
+    .btn.gray { background: #e0e0e0; color: #000; }
+    select, input, textarea {
+      width: 100%; font-size: 17px; padding: 10px; border: 2px solid #555; border-radius: 8px; background: #fff; color: #000;
+    }
+    .card {
+      background: #fff; border: 2px solid #000; border-radius: 10px; padding: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .card-title { font-size: 17px; font-weight: bold; color: #000080; }
+    .meta { font-size: 14px; color: #333; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: flex-end; z-index: 1000; }
+    .modal-bg.open { display: flex; }
+    .sheet {
+      width: 100%; max-height: 92vh; overflow-y: auto; background: #f2f2f2;
+      border-top: 4px solid #000080; border-radius: 14px 14px 0 0; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .preview img, .preview iframe { max-width: 100%; max-height: 260px; display: block; margin: 0 auto; background: #fff; }
+    #toast {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #145a24; color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-weight: bold; display: none; z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>🗄️ Archief</span>
+    <span class="pill" id="fbState">Live</span>
+  </div>
+
+  <div class="wrap">
+    <div class="grid-actions">
+      <button class="btn green" id="btnScan">📷 Scannen</button>
+      <button class="btn blue" id="btnFile">📥 Bestand</button>
+    </div>
+
+    <select id="filterDept"><option value="">Alle afdelingen</option></select>
+    <div id="cards" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+
+  <input type="file" id="scanInput" accept="image/*" capture="environment" style="display:none;">
+  <input type="file" id="fileInput" accept="application/pdf,image/*,.txt,.csv" style="display:none;">
+
+  <!-- PREVIEW & OPSLAAN SHEET -->
+  <div class="modal-bg" id="saveSheet">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:18px;color:#000080;">Preview vóór opslaan</strong>
+        <button class="btn gray" style="padding:7px 12px;" onclick="closeSave()">Sluiten</button>
+      </div>
+      <div class="preview" id="savePreview"></div>
+      <select id="sDept"></select>
+      <input type="text" id="sName" placeholder="Naam">
+      <input type="text" id="sStoreName" placeholder="Opslagnaam">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:bold;">
+        <input type="checkbox" id="sScheme" checked style="width:22px;height:22px;">
+        Afdeling – Naam – Opslagnaam gebruiken
+      </label>
+      <button class="btn green" id="btnConfirmSave">💾 Live opslaan</button>
+    </div>
+  </div>
+
+  <!-- LEES / DOWNLOAD SHEET -->
+  <div class="modal-bg" id="readSheet">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="readTitle" style="font-size:17px;color:#000080;">Document</strong>
+        <button class="btn gray" style="padding:7px 12px;" onclick="closeRead()">Sluiten</button>
+      </div>
+      <div class="preview" id="readBody"></div>
+      <div class="row">
+        <button class="btn blue" id="btnSheetDownload">⬇️ Download</button>
+        <button class="btn navy" onclick="window.print()">🖨️ PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { subscribe, pushData, removeData } from "../core/firebase-bus.js";
+
+    const P_DOCS = "archief/items";
+    const P_DEPTS = "archief/afdelingen";
+    const DEVICE_ID = sessionStorage.getItem("archief_tel") || ("tel_" + Math.random().toString(36).slice(2, 8));
+    sessionStorage.setItem("archief_tel", DEVICE_ID);
+
+    let docs = [];
+    let departments = ["Dialyse", "Ziekenhuis", "Vervoer", "Algemeen"];
+    let pendingFile = null;
+    let activeDoc = null;
+
+    const $ = id => document.getElementById(id);
+    window.closeSave = () => $("saveSheet").classList.remove("open");
+    window.closeRead = () => $("readSheet").classList.remove("open");
+
+    function toast(msg) {
+      const t = $("toast"); t.textContent = msg; t.style.display = "block";
+      clearTimeout(toast._tm); toast._tm = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function slug(s) {
+      return String(s || "").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, "_");
+    }
+
+    function renderDepts() {
+      const f = $("filterDept"), curF = f.value;
+      f.innerHTML = `<option value="">Alle afdelingen</option>`;
+      const s = $("sDept"), curS = s.value || departments[0];
+      s.innerHTML = "";
+      departments.forEach(d => {
+        const o1 = new Option(d, d, false, d === curF);
+        const o2 = new Option(d, d, false, d === curS);
+        f.add(o1); s.add(o2);
+      });
+    }
+
+    function renderCards() {
+      const dep = $("filterDept").value;
+      const list = docs.filter(d => !dep || d.afdeling === dep).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const wrap = $("cards"); wrap.innerHTML = "";
+      if (!list.length) { wrap.innerHTML = `<div class="card">Geen documenten.</div>`; return; }
+      list.forEach(d => {
+        const c = document.createElement("div"); c.className = "card";
+        c.innerHTML = `
+          <div class="card-title">${d.naam || "-"}</div>
+          <div class="meta"><strong>${d.afdeling || "-"}</strong> • ${d.opslagNaam || "-"}</div>
+          <div class="row">
+            <button class="btn blue">👁️ Lezen</button>
+            <button class="btn red">🗑️ Weg</button>
+          </div>
+        `;
+        const [bRead, bDel] = c.querySelectorAll("button");
+        bRead.onclick = () => openRead(d);
+        bDel.onclick = async () => { if (confirm("Verwijderen?")) { await removeData(`${P_DOCS}/${d.id}`); toast("Verwijderd"); } };
+        wrap.appendChild(c);
+      });
+    }
+
+    function openRead(d) {
+      activeDoc = d;
+      $("readTitle").textContent = `${d.afdeling || ""} — ${d.naam || ""}`;
+      if (d.dataUrl && d.mime?.startsWith("image/")) $("readBody").innerHTML = `<img src="${d.dataUrl}">`;
+      else if (d.dataUrl && d.mime === "application/pdf") $("readBody").innerHTML = `<iframe src="${d.dataUrl}"></iframe>`;
+      else $("readBody").innerHTML = `<div style="background:#fff;padding:12px;white-space:pre-wrap;">${d.tekst || d.opslagNaam || "Geen preview"}</div>`;
+      $("readSheet").classList.add("open");
+    }
+
+    $("btnSheetDownload").onclick = () => {
+      if (!activeDoc) return;
+      const href = activeDoc.dataUrl || ("data:text/plain;charset=utf-8," + encodeURIComponent(activeDoc.tekst || activeDoc.naam));
+      const a = document.createElement("a"); a.href = href; a.download = activeDoc.opslagNaam || "archief.txt"; a.click();
+    };
+
+    function pickFile(input, bron) {
+      const f = input.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        pendingFile = {
+          bron,
+          mime: f.type,
+          dataUrl: f.size <= 1_000_000 ? String(r.result || "") : "",
+          baseName: f.name.replace(/\.[^.]+$/, ""),
+          fileName: f.name
+        };
+        $("sName").value = pendingFile.baseName;
+        $("sStoreName").value = pendingFile.fileName;
+        $("sScheme").checked = true;
+        $("savePreview").innerHTML = pendingFile.mime?.startsWith("image/") && pendingFile.dataUrl
+          ? `<img src="${pendingFile.dataUrl}">`
+          : `<div style="background:#fff;padding:12px;">${pendingFile.fileName}</div>`;
+        $("saveSheet").classList.add("open");
+      };
+      r.readAsDataURL(f);
+      input.value = "";
+    }
+
+    $("btnScan").onclick = () => $("scanInput").click();
+    $("btnFile").onclick = () => $("fileInput").click();
+    $("scanInput").onchange = () => pickFile($("scanInput"), "Scan");
+    $("fileInput").onchange = () => pickFile($("fileInput"), "Upload");
+
+    $("btnConfirmSave").onclick = async () => {
+      if (!pendingFile) return;
+      const afdeling = $("sDept").value || "Algemeen";
+      const naam = ($("sName").value || pendingFile.baseName).trim();
+      const raw = ($("sStoreName").value || pendingFile.fileName).trim();
+      const opslagNaam = $("sScheme").checked ? `${slug(afdeling)}-${slug(naam)}-${slug(raw)}` : raw;
+      await pushData(P_DOCS, {
+        afdeling, naam, opslagNaam, useScheme: $("sScheme").checked,
+        bron: pendingFile.bron, mime: pendingFile.mime, dataUrl: pendingFile.dataUrl,
+        tekst: "", updatedBy: DEVICE_ID, ts: Date.now()
+      });
+      pendingFile = null;
+      closeSave();
+      toast("Live opgeslagen");
+    };
+
+    $("filterDept").onchange = renderCards;
+    subscribe(P_DEPTS, (v) => { if (Array.isArray(v?.items) && v.items.length) { departments = v.items; renderDepts(); } }, () => { $("fbState").textContent = "Fout"; });
+    subscribe(P_DOCS, (v) => { docs = Object.entries(v || {}).map(([id, item]) => ({ id, ...item })); renderCards(); $("fbState").textContent = "Live"; }, () => { $("fbState").textContent = "Fout"; });
+    renderDepts();
+  </script>
+</body>
+</html>
