@@ -213,6 +213,16 @@
       z-index: 5;
     }
 
+    .auto-hint {
+      font-size: 13px;
+      color: #0b4f7a;
+      background: #dceeff;
+      border: 1px solid #7ab8e6;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-weight: bold;
+    }
+
     .field-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -329,15 +339,17 @@
     <div id="listPlanned" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 
-  <!-- INVUL / BEWERK SCHERM -->
+  <!-- INVUL / BEWERK SCHERM (DIRECTE LIVE SYNC ZONDER OPSLAAN) -->
   <div class="modal-bg" id="editModal">
     <div class="modal-sheet">
       <div class="modal-head">
         <span>🩺 Dialyse invullen</span>
-        <button class="btn gray" style="padding:6px 12px;" type="button" onclick="closeModal()">✕</button>
+        <button class="btn gray" style="padding:6px 12px;" type="button" onclick="closeModal()">Sluiten</button>
       </div>
 
-      <form id="dialyseForm" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="auto-hint">⚡ Elke wijziging gaat direct live naar de tablet (zonder Opslaan).</div>
+
+      <form id="dialyseForm" onsubmit="return false;" style="display:flex;flex-direction:column;gap:12px;">
         <input type="hidden" id="dId">
         <input type="hidden" id="dPlanningId">
         <input type="hidden" id="dHerhaling">
@@ -461,11 +473,6 @@
             <textarea id="dVerslag" placeholder="Bijzonderheden..."></textarea>
           </div>
         </div>
-
-        <div class="btn-row">
-          <button type="button" class="btn gray" onclick="closeModal()">Annuleren</button>
-          <button type="submit" class="btn dark">💾 Opslaan</button>
-        </div>
       </form>
     </div>
   </div>
@@ -493,20 +500,33 @@
     let ufIngManualEdited = false;
     let stopManualEdited = false;
     let statusManualEdited = false;
+    let isHydratingModal = false;
+    let autoSaveTimer = null;
+    let creatingLogPromise = null;
     let toastTimer = null;
     let pulseTimer = null;
     let firstLoad = { logs: true, plan: true, lists: true, settings: true };
     let lastSig = { logs: "", plan: "", lists: "", settings: "" };
 
     const $ = id => document.getElementById(id);
-    window.closeModal = () => $("editModal").classList.remove("open");
+
+    function flushAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+      return persistModalNow();
+    }
+
+    window.closeModal = async () => {
+      await flushAutoSave();
+      $("editModal").classList.remove("open");
+    };
 
     function toast(msg, mode = "ok") {
       const el = $("toast");
       el.textContent = msg;
       el.className = "show" + (mode === "err" ? " err" : mode === "sync" ? " sync" : "");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = ""; }, 2600);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2200);
     }
 
     function markLive(remoteLabel = "") {
@@ -514,7 +534,7 @@
       $("syncDot").className = "dot pulse";
       clearTimeout(pulseTimer);
       pulseTimer = setTimeout(() => { $("syncDot").className = "dot"; }, 700);
-      if (remoteLabel) toast(`🔄 Live update: ${remoteLabel}`, "sync");
+      if (remoteLabel) toast(`🔄 Live opgeslagen (${remoteLabel})`, "sync");
     }
 
     function markErr() {
@@ -646,25 +666,115 @@
       }
     }
 
-    $("dType").addEventListener("change", () => { stopManualEdited = false; ufIngManualEdited = false; recalcForm(); });
-    $("dStatus").addEventListener("change", () => { statusManualEdited = true; });
-    $("dAfspraak").addEventListener("input", () => { if ($("dType").value === "Nacht") stopManualEdited = false; recalcForm(); });
-    $("dStart").addEventListener("input", () => { if ($("dType").value === "Dag") stopManualEdited = false; statusManualEdited = false; recalcForm(); });
-    $("dStop").addEventListener("input", () => { stopManualEdited = true; statusManualEdited = false; recalcForm(); });
-    ["dPre", "dPost", "dDroog"].forEach(id => $(id).addEventListener("input", recalcForm));
-    $("dUfIngesteld").addEventListener("input", () => { ufIngManualEdited = true; recalcForm(); });
+    function buildPayloadFromModal() {
+      recalcForm();
+      const verpleging = $("dVerpleging").value.trim();
+      const startVal = $("dStart").value;
+      const stopVal = $("dStop").value;
+      const statusVal = statusManualEdited
+        ? $("dStatus").value
+        : computeAutoStatus({ start: startVal, stop: stopVal, status: $("dStatus").value }, $("dStatus").value);
+
+      return {
+        planningId: $("dPlanningId").value || "",
+        herhaling: $("dHerhaling").value || "Geen",
+        einddatum: $("dEinddatum").value || "",
+        status: statusVal,
+        type: $("dType").value,
+        afspraak: $("dAfspraak").value,
+        start: startVal,
+        stop: stopVal,
+        duur: $("dDuur").value,
+        verpleging,
+        kant: $("dKant").value.trim(),
+        bed: $("dBed").value.trim(),
+        machine: $("dMachine").value.trim(),
+        preGewicht: $("dPre").value,
+        postGewicht: $("dPost").value,
+        droogGewicht: $("dDroog").value,
+        ufAdvies: $("dUfAdvies").value,
+        ufIngesteld: $("dUfIngesteld").value,
+        ufWerkelijk: $("dUfWerkelijk").value,
+        geschatGewicht: $("dGeschat").value,
+        fragmin2500: $("dFragmin2500").checked,
+        fragmin5000: $("dFragmin5000").checked,
+        epo: $("dEpo").checked,
+        venofer: $("dVenofer").checked,
+        shuntflowMeting: $("dShuntMeting").value,
+        shuntflowResultaat: $("dShuntResultaat").value.trim(),
+        verslag: $("dVerslag").value.trim(),
+        updatedBy: DEVICE_ID,
+        ts: Date.now()
+      };
+    }
+
+    async function ensureLogId() {
+      let id = $("dId").value;
+      if (id) return id;
+      if (creatingLogPromise) return creatingLogPromise;
+      creatingLogPromise = (async () => {
+        const ref = await pushData(P_LOGS, buildPayloadFromModal());
+        id = ref?.key || "";
+        if (id) $("dId").value = id;
+        return id;
+      })();
+      try {
+        return await creatingLogPromise;
+      } finally {
+        creatingLogPromise = null;
+      }
+    }
+
+    async function persistModalNow() {
+      if (!$("editModal").classList.contains("open")) return;
+      const payload = buildPayloadFromModal();
+      try {
+        const id = await ensureLogId();
+        if (id) await updateData(`${P_LOGS}/${id}`, payload);
+        if (payload.verpleging) await addVerplegingName(payload.verpleging, false);
+        toast("Live opgeslagen");
+      } catch (err) {
+        toast("❌ Fout: " + err.message, "err");
+      }
+    }
+
+    function scheduleAutoSave(immediate = false) {
+      if (isHydratingModal) return;
+      recalcForm();
+      clearTimeout(autoSaveTimer);
+      if (immediate) {
+        persistModalNow();
+      } else {
+        autoSaveTimer = setTimeout(persistModalNow, 350);
+      }
+    }
+
+    $("dType").addEventListener("change", () => { stopManualEdited = false; ufIngManualEdited = false; scheduleAutoSave(true); });
+    $("dStatus").addEventListener("change", () => { statusManualEdited = true; scheduleAutoSave(true); });
+    $("dVerpleging").addEventListener("change", () => scheduleAutoSave(true));
+    $("dShuntMeting").addEventListener("change", () => scheduleAutoSave(true));
+    $("dAfspraak").addEventListener("input", () => { if ($("dType").value === "Nacht") stopManualEdited = false; scheduleAutoSave(false); });
+    $("dStart").addEventListener("input", () => { if ($("dType").value === "Dag") stopManualEdited = false; statusManualEdited = false; scheduleAutoSave(false); });
+    $("dStop").addEventListener("input", () => { stopManualEdited = true; statusManualEdited = false; scheduleAutoSave(false); });
+    ["dPre", "dPost", "dDroog", "dKant", "dBed", "dMachine", "dShuntResultaat", "dVerslag"].forEach(id => {
+      $(id).addEventListener("input", () => scheduleAutoSave(false));
+    });
+    $("dUfIngesteld").addEventListener("input", () => { ufIngManualEdited = true; scheduleAutoSave(false); });
+    ["dFragmin2500", "dFragmin5000", "dEpo", "dVenofer"].forEach(id => {
+      $(id).addEventListener("change", () => scheduleAutoSave(true));
+    });
 
     $("btnStartNu").onclick = () => {
       $("dStart").value = nowLocalDT();
       statusManualEdited = false;
       if ($("dType").value === "Dag") stopManualEdited = false;
-      recalcForm();
+      scheduleAutoSave(true);
     };
     $("btnStopNu").onclick = () => {
       $("dStop").value = nowLocalDT();
       stopManualEdited = true;
       statusManualEdited = false;
-      recalcForm();
+      scheduleAutoSave(true);
     };
 
     function renderVerplegingSelect(selectedVal = "") {
@@ -681,7 +791,7 @@
       });
     }
 
-    async function addVerplegingName(name) {
+    async function addVerplegingName(name, notify = true) {
       const clean = (name || "").trim();
       if (!clean) return;
       if (!lists.verpleging.some(x => x.toLowerCase() === clean.toLowerCase())) {
@@ -690,16 +800,18 @@
         try { await setData(P_LISTS, { ...lists, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
       }
       renderVerplegingSelect(clean);
+      if (notify) toast("Live opgeslagen");
     }
 
     $("btnAddV").onclick = async () => {
       const naam = prompt("Nieuwe verpleging:");
       if (!naam) return;
-      await addVerplegingName(naam);
-      toast("✅ Verpleging toegevoegd");
+      await addVerplegingName(naam, true);
+      scheduleAutoSave(true);
     };
 
-    function openModal(data = {}) {
+    async function openModal(data = {}, createImmediately = false) {
+      isHydratingModal = true;
       ufIngManualEdited = Boolean(data.ufIngesteld !== undefined && data.ufIngesteld !== "");
       stopManualEdited = Boolean(data.stop);
       statusManualEdited = false;
@@ -732,6 +844,11 @@
       $("dVerslag").value = data.verslag || "";
       recalcForm();
       $("editModal").classList.add("open");
+      isHydratingModal = false;
+
+      if (createImmediately && !data.id) {
+        await persistModalNow();
+      }
     }
 
     function isPlanningBlocked(planItem, isoLocal) {
@@ -822,7 +939,7 @@
             </div>
           `;
           const [btnOpen, btnStop] = card.querySelectorAll("button");
-          btnOpen.onclick = () => openModal(l);
+          btnOpen.onclick = () => openModal(l, false);
           btnStop.onclick = async () => {
             const stopNu = nowLocalDT();
             await updateData(`${P_LOGS}/${l.id}`, {
@@ -831,7 +948,7 @@
               updatedBy: DEVICE_ID,
               ts: Date.now()
             });
-            toast("✅ Dialyse gestopt (na +4 uur naar Archief)");
+            toast("Live opgeslagen");
           };
           openWrap.appendChild(card);
         });
@@ -876,67 +993,16 @@
             </div>
           `;
           const [btnStart, btnDel] = card.querySelectorAll("button");
-          btnStart.onclick = () => openModal({ ...data, start: nowLocalDT(), status: "Bezig" });
+          btnStart.onclick = () => openModal({ ...data, start: nowLocalDT(), status: "Bezig" }, true);
           btnDel.onclick = async () => {
             if (!confirm("Deze geplande dialyse verwijderen?")) return;
             await markPlanningDeleted(ev.id, iso);
-            toast("🗑️ Gemarkeerd als verwijderd");
+            toast("Live opgeslagen");
           };
           planWrap.appendChild(card);
         });
       }
     }
-
-    $("dialyseForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      recalcForm();
-      const id = $("dId").value;
-      const verpleging = $("dVerpleging").value.trim();
-      const startVal = $("dStart").value;
-      const stopVal = $("dStop").value;
-      const statusVal = statusManualEdited
-        ? $("dStatus").value
-        : computeAutoStatus({ start: startVal, stop: stopVal, status: $("dStatus").value }, $("dStatus").value);
-
-      const payload = {
-        planningId: $("dPlanningId").value || "",
-        herhaling: $("dHerhaling").value || "Geen",
-        einddatum: $("dEinddatum").value || "",
-        status: statusVal,
-        type: $("dType").value,
-        afspraak: $("dAfspraak").value,
-        start: startVal,
-        stop: stopVal,
-        duur: $("dDuur").value,
-        verpleging,
-        kant: $("dKant").value.trim(),
-        bed: $("dBed").value.trim(),
-        machine: $("dMachine").value.trim(),
-        preGewicht: $("dPre").value,
-        postGewicht: $("dPost").value,
-        droogGewicht: $("dDroog").value,
-        ufAdvies: $("dUfAdvies").value,
-        ufIngesteld: $("dUfIngesteld").value,
-        ufWerkelijk: $("dUfWerkelijk").value,
-        geschatGewicht: $("dGeschat").value,
-        fragmin2500: $("dFragmin2500").checked,
-        fragmin5000: $("dFragmin5000").checked,
-        epo: $("dEpo").checked,
-        venofer: $("dVenofer").checked,
-        shuntflowMeting: $("dShuntMeting").value,
-        shuntflowResultaat: $("dShuntResultaat").value.trim(),
-        verslag: $("dVerslag").value.trim(),
-        updatedBy: DEVICE_ID,
-        ts: Date.now()
-      };
-      try {
-        if (id) await setData(`${P_LOGS}/${id}`, payload);
-        else await pushData(P_LOGS, payload);
-        if (verpleging) await addVerplegingName(verpleging);
-        closeModal();
-        toast("✅ Opgeslagen!");
-      } catch (err) { toast("❌ Fout: " + err.message, "err"); }
-    });
 
     $("btnNew").onclick = () => openModal({
       afspraak: nowLocalDT(),
@@ -945,7 +1011,7 @@
       bed: settings.bed ?? "12",
       machine: settings.machine ?? "",
       droogGewicht: settings.droogGewicht ?? "109.0"
-    });
+    }, true);
 
     function detectRemoteChange(key, val, sig) {
       const prevSig = lastSig[key];
@@ -959,9 +1025,9 @@
       const byOther = (val && val.updatedBy && val.updatedBy !== DEVICE_ID) ||
         (latest && latest.updatedBy && latest.updatedBy !== DEVICE_ID);
       if (!byOther) return "";
-      if (key === "logs") return "dialyse-logboek";
-      if (key === "plan") return "dialyse-planning";
-      if (key === "lists") return "verpleging-lijst";
+      if (key === "logs") return "tablet";
+      if (key === "plan") return "planning";
+      if (key === "lists") return "verpleging";
       if (key === "settings") return "instellingen";
       return "dialyse";
     }
