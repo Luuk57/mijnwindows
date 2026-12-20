@@ -47,8 +47,6 @@ export const MODULES = [
     icon: "🩺",
     tabletUrl: "proggies/dialyse.html",
     phoneUrl: "proggies/dialyse.html",
-    width: 1120,
-    height: 760,
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><path d='M24 20 v16 M16 28 h16' stroke='%23cc0000' stroke-width='4'/></svg>"
-  }
+  },
 ];
