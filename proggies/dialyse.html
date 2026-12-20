@@ -1104,6 +1104,7 @@
       }
       sorted.forEach(p => {
         const delFlag = isDeleted(p) || Object.keys(p.deletedDates || {}).length > 0;
+        const isSeries = (p.herhaling || "Geen") !== "Geen";
         const tr = document.createElement("tr");
         if (delFlag) tr.className = "deleted-row";
         tr.innerHTML = `
@@ -1115,6 +1116,9 @@
           <td></td>
         `;
         const act = tr.lastElementChild;
+        const g = document.createElement("div");
+        g.className = "action-group";
+
         if (delFlag) {
           const btnR = document.createElement("button");
           btnR.className = "win-btn green small";
@@ -1123,18 +1127,26 @@
             await updateData(`${P_PLAN}/${p.id}`, { status: "Gepland", deletedDates: null, updatedBy: DEVICE_ID });
             toast("✅ Planning hersteld");
           };
-          act.appendChild(btnR);
-        } else {
-          const btnD = document.createElement("button");
-          btnD.className = "win-btn red small";
-          btnD.textContent = "🗑️ Delete";
-          btnD.onclick = async () => {
-            if (!confirm("Deze geplande dialyse op 'verwijderd' zetten?")) return;
-            await updateData(`${P_PLAN}/${p.id}`, { status: "verwijderd", deletedAt: Date.now(), updatedBy: DEVICE_ID });
-            toast("🗑️ Status op verwijderd gezet");
-          };
-          act.appendChild(btnD);
+          g.appendChild(btnR);
         }
+
+        const btnD = document.createElement("button");
+        btnD.className = "win-btn red small";
+        btnD.textContent = isSeries ? "🗑️ Verwijder reeks" : "🗑️ Verwijder";
+        btnD.onclick = async () => {
+          const msg = isSeries
+            ? "Deze volledige herhalingsreeks definitief verwijderen uit Planning?"
+            : "Deze geplande regel definitief verwijderen uit Planning?";
+          if (!confirm(msg)) return;
+          try {
+            await removeData(`${P_PLAN}/${p.id}`);
+            toast(isSeries ? "🗑️ Hele reeks verwijderd" : "🗑️ Regel verwijderd");
+          } catch (err) {
+            toast("❌ Fout: " + err.message, "err");
+          }
+        };
+        g.appendChild(btnD);
+        act.appendChild(g);
         tb.appendChild(tr);
       });
     }
