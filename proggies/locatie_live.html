@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Live Locatie</title>
+  <meta name="theme-color" content="#000080">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #c0c0c0; color: #000;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+      display: flex; flex-direction: column;
+    }
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff; padding: 8px 10px; font-size: 17px; font-weight: bold;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .win-btn {
+      background: #c0c0c0; color: #000;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      font-weight: bold; font-size: 14px; padding: 5px 10px; cursor: pointer;
+    }
+    .win-btn:active {
+      border-top: 2px solid #000; border-left: 2px solid #000;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .win-btn.primary { background: #000080; color: #fff; }
+    .win-btn.stop { background: #b81d13; color: #fff; }
+    .bar {
+      background: #dfdfdf; border-bottom: 2px solid #808080;
+      padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    select { font-size: 15px; padding: 6px 8px; font-family: inherit; background: #fff; }
+    .info {
+      background: #fff; border-bottom: 2px solid #808080;
+      padding: 8px 12px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 14px;
+    }
+    #map { flex: 1; width: 100%; min-height: 240px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="win-btn" id="btnBack" title="Terug">✕</button>
+      <span>📍 Live Locatie</span>
+    </div>
+    <span id="status">Uit</span>
+  </div>
+
+  <div class="bar">
+    <label for="intervalSec"><strong>Interval:</strong></label>
+    <select id="intervalSec">
+      <option value="2">2 sec</option>
+      <option value="5" selected>5 sec</option>
+      <option value="10">10 sec</option>
+      <option value="30">30 sec</option>
+      <option value="60">60 sec</option>
+    </select>
+    <button class="win-btn primary" id="btnStart">▶ Start</button>
+    <button class="win-btn stop" id="btnStop" disabled>■ Stop</button>
+    <button class="win-btn" id="btnCenter">🎯 Centreer</button>
+  </div>
+
+  <div class="info">
+    <span id="coords">Lat/Lon: -</span>
+    <span id="acc">Nauwkeurigheid: -</span>
+    <span id="updated">Laatst: -</span>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    const map = L.map("map").setView([53.0, 6.95], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    let marker = null;
+    let accuracyCircle = null;
+    let timer = null;
+    let lastLatLng = null;
+
+    function updatePositionOnce() {
+      if (!navigator.geolocation) {
+        $("status").textContent = "Geen GPS";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+          lastLatLng = [lat, lon];
+
+          if (!marker) {
+            marker = L.marker(lastLatLng).addTo(map);
+            accuracyCircle = L.circle(lastLatLng, { radius: accuracy }).addTo(map);
+            map.setView(lastLatLng, 16);
+          } else {
+            marker.setLatLng(lastLatLng);
+            accuracyCircle.setLatLng(lastLatLng).setRadius(accuracy);
+          }
+
+          const now = new Date();
+          const p = n => String(n).padStart(2, "0");
+          $("status").textContent = "Actief";
+          $("coords").textContent = `Lat/Lon: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+          $("acc").textContent = `Nauwkeurigheid: ±${Math.round(accuracy)} m`;
+          $("updated").textContent = `Laatst: ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+        },
+        (err) => {
+          $("status").textContent = "Fout";
+          $("coords").textContent = "Locatie fout: " + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function startPolling() {
+      stopPolling();
+      const sec = parseInt($("intervalSec").value, 10) || 5;
+      updatePositionOnce();
+      timer = setInterval(updatePositionOnce, sec * 1000);
+      $("btnStart").disabled = true;
+      $("btnStop").disabled = false;
+    }
+
+    function stopPolling() {
+      clearInterval(timer);
+      timer = null;
+      $("btnStart").disabled = false;
+      $("btnStop").disabled = true;
+      $("status").textContent = "Gestopt";
+    }
+
+    $("btnStart").onclick = startPolling;
+    $("btnStop").onclick = stopPolling;
+    $("intervalSec").onchange = () => { if (timer) startPolling(); };
+    $("btnCenter").onclick = () => {
+      if (lastLatLng) map.setView(lastLatLng, Math.max(map.getZoom(), 16));
+    };
+    $("btnBack").onclick = () => {
+      stopPolling();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "close-app", id: "locatie" }, "*");
+      } else if (history.length > 1) {
+        history.back();
+      }
+    };
+  </script>
+</body>
+</html>
