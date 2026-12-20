@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Locater Zender — MijnWindowsOS</title>
+  <meta name="theme-color" content="#000080">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MijnWindows">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: #c0c0c0; color: #000;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+    }
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 18px; font-weight: bold; position: sticky; top: 0; z-index: 20;
+    }
+    .badge { font-size: 12px; padding: 3px 9px; background: #dfdfdf; color: #000; border: 2px solid #000; font-weight: bold; }
+    .badge.live { background: #1e9e35; color: #fff; }
+
+    .wrap { max-width: 520px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .box {
+      background: #dfdfdf;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 13px; font-weight: bold; color: #000080; }
+    input[type="text"], select {
+      font-size: 17px; padding: 9px 10px; background: #fff; color: #000;
+      border-top: 2px solid #808080; border-left: 2px solid #808080;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff; width: 100%;
+    }
+    .colors { display: flex; gap: 8px; flex-wrap: wrap; }
+    .color-dot { width: 34px; height: 34px; border: 2px solid #000; cursor: pointer; }
+    .color-dot.active { outline: 3px solid #000080; }
+
+    .win-btn {
+      width: 100%; padding: 14px; font-size: 17px; font-weight: bold; cursor: pointer;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      background: #1e9e35; color: #fff;
+    }
+    .win-btn.stop { background: #b81d13; }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat { background: #fff; border: 2px solid #808080; padding: 10px; }
+    .stat span { display: block; font-size: 11px; color: #444; font-weight: bold; }
+    .stat strong { font-size: 16px; color: #000080; }
+    .hint { background: #fff; border: 1px solid #808080; padding: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>📍 Locater Zender</span>
+    <span class="badge" id="statusBadge">UIT</span>
+  </div>
+
+  <div class="wrap">
+    <div class="box">
+      <div class="field">
+        <label for="tagInput">Tag / Naam van deze telefoon</label>
+        <input type="text" id="tagInput" maxlength="24" placeholder="Bijv. Luuk, Auto, Telefoon 2">
+      </div>
+      <div class="field">
+        <label>Tag-kleur op tabletkaart</label>
+        <div class="colors" id="colorPicker"></div>
+      </div>
+      <div class="field">
+        <label for="intervalSelect">Zend-interval</label>
+        <select id="intervalSelect">
+          <option value="3000">Elke 3 seconden (Live)</option>
+          <option value="5000" selected>Elke 5 seconden (Aanrader)</option>
+          <option value="10000">Elke 10 seconden (Spaarzaam)</option>
+        </select>
+      </div>
+      <button class="win-btn" id="toggleBtn" onclick="toggleSending()">Start zenden</button>
+    </div>
+
+    <div class="box">
+      <div class="stats">
+        <div class="stat"><span>Lat</span><strong id="latVal">--</strong></div>
+        <div class="stat"><span>Lng</span><strong id="lngVal">--</strong></div>
+        <div class="stat"><span>Nauwkeurigheid</span><strong id="accVal">--</strong></div>
+        <div class="stat"><span>Laatste verzending</span><strong id="lastVal">--:--:--</strong></div>
+      </div>
+      <div class="hint" id="msgBox">Elke telefoon krijgt een uniek ID en stuurt zijn tag naar de ontvanger.</div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app";
+    const DB_PATH = "locater/devices";
+    const COLORS = ["#38bdf8", "#22c55e", "#f59e0b", "#a78bfa", "#fb7185", "#2dd4bf"];
+
+    let deviceId = localStorage.getItem("locater_device_id") || (() => {
+      const id = "tel_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("locater_device_id", id);
+      return id;
+    })();
+    let selectedColor = localStorage.getItem("locater_color") || COLORS[0];
+    let sending = false, watchId = null, sendTimer = null, latestPos = null, wakeLock = null;
+
+    const tagInput = document.getElementById("tagInput");
+    tagInput.value = localStorage.getItem("locater_tag") || "Telefoon";
+    tagInput.addEventListener("input", () => localStorage.setItem("locater_tag", tagInput.value.trim() || "Telefoon"));
+
+    const colorPicker = document.getElementById("colorPicker");
+    COLORS.forEach(c => {
+      const d = document.createElement("div");
+      d.className = "color-dot" + (c === selectedColor ? " active" : "");
+      d.style.background = c;
+      d.onclick = () => {
+        selectedColor = c;
+        localStorage.setItem("locater_color", c);
+        document.querySelectorAll(".color-dot").forEach(el => el.classList.remove("active"));
+        d.classList.add("active");
+      };
+      colorPicker.appendChild(d);
+    });
+
+    async function sendToFirebase() {
+      if (!latestPos) return;
+      const tag = (tagInput.value.trim() || "Telefoon").slice(0, 24);
+      const payload = {
+        id: deviceId, tag, color: selectedColor,
+        lat: latestPos.coords.latitude, lng: latestPos.coords.longitude,
+        accuracy: latestPos.coords.accuracy || 0, speed: latestPos.coords.speed || 0,
+        updatedAt: Date.now()
+      };
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/${DB_PATH}/${encodeURIComponent(deviceId)}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        document.getElementById("lastVal").textContent = new Date().toLocaleTimeString("nl-NL", { hour12: false });
+        document.getElementById("msgBox").textContent = `Tag "${tag}" succesvol verzonden.`;
+      } catch (e) {
+        document.getElementById("msgBox").textContent = "Fout bij verzenden: " + e.message;
+      }
+    }
+
+    function toggleSending() {
+      const btn = document.getElementById("toggleBtn");
+      const badge = document.getElementById("statusBadge");
+      if (sending) {
+        sending = false;
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+        if (sendTimer) clearInterval(sendTimer);
+        watchId = sendTimer = null;
+        wakeLock?.release?.().catch(() => {}); wakeLock = null;
+        btn.textContent = "Start zenden"; btn.className = "win-btn";
+        badge.textContent = "UIT"; badge.classList.remove("live");
+        document.getElementById("msgBox").textContent = "Verzenden gestopt.";
+        return;
+      }
+      if (!("geolocation" in navigator)) { document.getElementById("msgBox").textContent = "Geen GPS."; return; }
+      sending = true; btn.textContent = "Stop zenden"; btn.className = "win-btn stop";
+      badge.textContent = "LIVE"; badge.classList.add("live");
+      document.getElementById("msgBox").textContent = "GPS-signaal zoeken...";
+      navigator.wakeLock?.request?.("screen").then(w => wakeLock = w).catch(() => {});
+      watchId = navigator.geolocation.watchPosition(pos => {
+        latestPos = pos;
+        document.getElementById("latVal").textContent = pos.coords.latitude.toFixed(5);
+        document.getElementById("lngVal").textContent = pos.coords.longitude.toFixed(5);
+        document.getElementById("accVal").textContent = `±${Math.round(pos.coords.accuracy)} m`;
+        sendToFirebase();
+      }, err => { document.getElementById("msgBox").textContent = "GPS-fout: " + err.message; }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 });
+      const ms = parseInt(document.getElementById("intervalSelect").value, 10) || 5000;
+      sendTimer = setInterval(sendToFirebase, ms);
+    }
+  </script>
+</body>
+</html>
