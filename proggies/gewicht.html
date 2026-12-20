@@ -165,7 +165,6 @@
       border-bottom: 2px solid #fff;
     }
     .win-btn.primary { background: #000080; color: #fff; }
-    .win-btn.green { background: #1e9e35; color: #fff; }
     .win-btn.red { background: #b81d13; color: #fff; }
     .win-btn.blue { background: #1084d0; color: #fff; }
     .win-btn.small { padding: 5px 9px; font-size: 13px; }
@@ -261,6 +260,41 @@
       min-height: 20px;
     }
 
+    .uf-hero {
+      background: #fff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .uf-box {
+      border: 2px solid #999;
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 6px;
+    }
+    .uf-box .lbl { font-size: 12px; font-weight: bold; color: #444; text-transform: uppercase; }
+    .uf-box .val { font-size: 28px; font-weight: bold; margin-top: 4px; color: #000080; }
+    .uf-box .sub { font-size: 13px; color: #444; margin-top: 4px; }
+
+    .uf-green { background: #d8f5dd; color: #0f5c1e; border-color: #1e9e35; }
+    .uf-orange { background: #ffe8c2; color: #8a4b00; border-color: #e67e00; }
+    .uf-red { background: #ffd4d4; color: #8f0000; border-color: #cc0000; }
+    .uf-muted { background: #ececec; color: #444; border-color: #888; }
+
+    .rule-note {
+      background: #eef6ff;
+      border: 1px solid #7ab8e6;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #0b3c61;
+    }
+
     #toast {
       position: fixed;
       left: 50%;
@@ -297,6 +331,7 @@
   <div class="tabs">
     <button class="tab-btn active" data-tab="overzicht">📋 Overzicht</button>
     <button class="tab-btn" data-tab="grafiek">📈 Grafiek</button>
+    <button class="tab-btn" data-tab="ufadvies">💧 UF Advies</button>
   </div>
 
   <div class="wrap">
@@ -394,6 +429,48 @@
         </div>
       </div>
     </div>
+
+    <!-- TAB 3: UF ADVIES -->
+    <div class="panel" id="panel-ufadvies">
+      <div class="box">
+        <h3>UF Advies op basis van laatste meting</h3>
+        <div class="grid-form" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="ufDroogInput">Drooggewicht (kg)</label>
+            <input type="number" step="0.1" inputmode="decimal" id="ufDroogInput" value="109.0">
+          </div>
+          <div class="field">
+            <button type="button" class="win-btn primary" id="btnSaveDroog" style="height:38px;">💾 Drooggewicht opslaan</button>
+          </div>
+        </div>
+
+        <div class="uf-hero">
+          <div class="uf-box" id="ufAdviesBox">
+            <div class="lbl">UF Advies</div>
+            <div class="val" id="ufAdviesVal">-</div>
+            <div class="sub" id="ufFormuleText">-</div>
+          </div>
+
+          <div class="uf-box">
+            <div class="lbl">Laatste meting</div>
+            <div class="val" id="ufLaatsteGewicht">-</div>
+            <div class="sub" id="ufLaatsteMeta">-</div>
+          </div>
+
+          <div class="uf-box">
+            <div class="lbl">Tijdvenster &amp; Opmerking</div>
+            <div class="val" id="ufVensterVal" style="font-size:20px;">-</div>
+            <div class="sub" id="ufToeslagSub">-</div>
+          </div>
+        </div>
+
+        <div class="rule-note" style="margin-top:12px;">
+          <strong>Regels:</strong>
+          <strong>21:00–07:00</strong> + <em>Voor dialyse</em> → <code>Gewicht - Drooggewicht + 0,3</code> &nbsp;|&nbsp;
+          <strong>07:01–20:59</strong> + <em>Voor dialyse</em> → <code>Gewicht - Drooggewicht + 0,6</code>.
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast"></div>
@@ -412,8 +489,9 @@
     })();
 
     let entries = [];
-    let opmerkingen = [];
+    let opmerkingen = ["Voor dialyse", "Na dialyse"];
     let doelGewicht = 109.0;
+    let droogGewicht = 109.0;
     let toastTimer = null;
     let pulseTimer = null;
     let firstLoad = { logs: true, lists: true, settings: true };
@@ -458,7 +536,7 @@
     function renderOpmerkingen(selected = "") {
       const sel = $("gOpmerking");
       const current = selected || sel.value || "";
-      const items = [...new Set(["", ...opmerkingen])];
+      const items = [...new Set(["", "Voor dialyse", ...opmerkingen])];
       sel.innerHTML = "";
       items.forEach(txt => {
         const opt = document.createElement("option");
@@ -493,6 +571,80 @@
       return [...entries].sort((a, b) => new Date(b.datumTijd || 0) - new Date(a.datumTijd || 0));
     }
 
+    function getTimeWindowInfo(iso) {
+      if (!iso || !iso.includes("T")) return { window: "Onbekend", toeslag: null, label: "Geen geldige tijd" };
+      const [, hm] = iso.split("T");
+      const [hhStr, mmStr] = hm.split(":");
+      const mins = (parseInt(hhStr, 10) || 0) * 60 + (parseInt(mmStr, 10) || 0);
+      const nightStart = 21 * 60;      // 21:00
+      const nightEnd = 7 * 60;         // 07:00
+      const dayStart = 7 * 60 + 1;     // 07:01
+      const dayEnd = 20 * 60 + 59;     // 20:59
+
+      if (mins >= nightStart || mins <= nightEnd) {
+        return { window: "21:00–07:00", toeslag: 0.3, label: "Nacht (+0,3)" };
+      }
+      if (mins >= dayStart && mins <= dayEnd) {
+        return { window: "07:01–20:59", toeslag: 0.6, label: "Dag (+0,6)" };
+      }
+      return { window: hm, toeslag: null, label: "Buiten venster" };
+    }
+
+    function ufClass(val) {
+      const n = parseFloat(val);
+      if (Number.isNaN(n)) return "uf-muted";
+      if (n >= 4.5) return "uf-red";
+      if (n >= 4.0) return "uf-orange";
+      return "uf-green";
+    }
+
+    function renderUfAdvies() {
+      const desc = sortedDesc();
+      const box = $("ufAdviesBox");
+      box.className = "uf-box uf-muted";
+
+      if (!desc.length) {
+        $("ufAdviesVal").textContent = "-";
+        $("ufFormuleText").textContent = "Nog geen meting beschikbaar";
+        $("ufLaatsteGewicht").textContent = "-";
+        $("ufLaatsteMeta").textContent = "-";
+        $("ufVensterVal").textContent = "-";
+        $("ufToeslagSub").textContent = "-";
+        return;
+      }
+
+      const latest = desc[0];
+      const gewicht = parseFloat(latest.gewicht);
+      const opmerking = (latest.opmerking || "").trim();
+      const isVoorDialyse = opmerking.toLowerCase() === "voor dialyse";
+      const win = getTimeWindowInfo(latest.datumTijd);
+      const droog = parseFloat($("ufDroogInput").value);
+
+      $("ufLaatsteGewicht").textContent = Number.isNaN(gewicht) ? "-" : `${gewicht.toFixed(1)} kg`;
+      $("ufLaatsteMeta").textContent = `${fmtDT(latest.datumTijd)} • ${opmerking || "Geen opmerking"}`;
+      $("ufVensterVal").textContent = win.window;
+
+      if (!isVoorDialyse) {
+        $("ufAdviesVal").textContent = "-";
+        $("ufToeslagSub").textContent = `Opmerking is "${opmerking || "-"}" (geen Voor dialyse)`;
+        $("ufFormuleText").textContent = "Alleen van toepassing bij opmerking: Voor dialyse";
+        return;
+      }
+
+      if (win.toeslag === null || Number.isNaN(gewicht) || Number.isNaN(droog)) {
+        $("ufAdviesVal").textContent = "-";
+        $("ufToeslagSub").textContent = win.label;
+        $("ufFormuleText").textContent = "Controleer gewicht, tijd of drooggewicht";
+        return;
+      }
+
+      const advies = Math.round(((gewicht - droog) + win.toeslag) * 10) / 10;
+      $("ufAdviesVal").textContent = `${advies.toFixed(1)} L`;
+      $("ufToeslagSub").textContent = `${win.label} • Voor dialyse`;
+      $("ufFormuleText").textContent = `${gewicht.toFixed(1)} - ${droog.toFixed(1)} + ${win.toeslag.toFixed(1).replace(".", ",")} = ${advies.toFixed(1)}`;
+      box.className = `uf-box ${ufClass(advies)}`;
+    }
+
     function renderOverzicht() {
       const desc = sortedDesc();
       const tb = $("tbodyGewicht");
@@ -505,6 +657,7 @@
         $("kpiMinMax").textContent = "-";
         $("kpiAantal").textContent = "0 metingen";
         tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#555;padding:16px;">Nog geen gewichtsmetingen.</td></tr>`;
+        renderUfAdvies();
         return;
       }
 
@@ -580,6 +733,8 @@
         tr.lastElementChild.appendChild(act);
         tb.appendChild(tr);
       });
+
+      renderUfAdvies();
     }
 
     function renderGrafiek() {
@@ -623,8 +778,6 @@
       const yPos = (v) => pad.top + (1 - (v - minY) / (maxY - minY)) * plotH;
 
       let parts = [];
-
-      // Grid + Y-labels
       for (let i = 0; i <= 4; i++) {
         const v = minY + (i / 4) * (maxY - minY);
         const y = yPos(v);
@@ -632,18 +785,15 @@
         parts.push(`<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#444" font-size="12">${v.toFixed(1)}</text>`);
       }
 
-      // Doellijn
       if (hasTarget) {
         const ty = yPos(target);
         parts.push(`<line x1="${pad.left}" y1="${ty.toFixed(1)}" x2="${W - pad.right}" y2="${ty.toFixed(1)}" stroke="#1e9e35" stroke-width="2" stroke-dasharray="6,5"/>`);
         parts.push(`<text x="${W - pad.right - 4}" y="${(ty - 6).toFixed(1)}" text-anchor="end" fill="#1e9e35" font-size="12" font-weight="bold">Doel ${target.toFixed(1)}</text>`);
       }
 
-      // Lijn
       const pts = filtered.map((d, i) => `${xPos(i).toFixed(1)},${yPos(parseFloat(d.gewicht)).toFixed(1)}`);
       parts.push(`<polyline fill="none" stroke="#000080" stroke-width="3" points="${pts.join(" ")}"/>`);
 
-      // X-labels (begin, midden, eind)
       const labelIdx = [...new Set([0, Math.floor((filtered.length - 1) / 2), filtered.length - 1])];
       labelIdx.forEach(i => {
         const lbl = (filtered[i].datumTijd || "").slice(5, 16).replace("T", " ");
@@ -652,7 +802,6 @@
 
       svg.innerHTML = parts.join("");
 
-      // Punten toevoegen met interactie
       filtered.forEach((d, i) => {
         const cx = xPos(i);
         const cy = yPos(parseFloat(d.gewicht));
@@ -710,10 +859,24 @@
       const val = parseFloat($("doelInput").value);
       if (!Number.isNaN(val)) {
         doelGewicht = val;
-        try { await setData(P_SETTINGS, { doelGewicht, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
+        try { await setData(P_SETTINGS, { doelGewicht, droogGewicht, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
       }
       renderGrafiek();
     });
+
+    $("ufDroogInput").addEventListener("input", renderUfAdvies);
+    $("btnSaveDroog").onclick = async () => {
+      const val = parseFloat($("ufDroogInput").value);
+      if (Number.isNaN(val)) return;
+      droogGewicht = val;
+      try {
+        await setData(P_SETTINGS, { doelGewicht, droogGewicht, updatedBy: DEVICE_ID, ts: Date.now() });
+        renderUfAdvies();
+        toast("✅ Drooggewicht opgeslagen!");
+      } catch (err) {
+        toast("❌ Fout: " + err.message, "err");
+      }
+    };
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
@@ -722,6 +885,7 @@
         btn.classList.add("active");
         $("panel-" + btn.dataset.tab).classList.add("active");
         if (btn.dataset.tab === "grafiek") renderGrafiek();
+        if (btn.dataset.tab === "ufadvies") renderUfAdvies();
       };
     });
 
@@ -739,18 +903,25 @@
       if (!byOther) return "";
       if (key === "logs") return "gewicht";
       if (key === "lists") return "opmerkingen";
-      if (key === "settings") return "doelgewicht";
+      if (key === "settings") return "instellingen";
       return "update";
     }
 
     subscribe(P_SETTINGS, (val) => {
-      const sig = JSON.stringify({ doelGewicht: val?.doelGewicht });
+      const sig = JSON.stringify({ doelGewicht: val?.doelGewicht, droogGewicht: val?.droogGewicht });
       const label = detectRemoteChange("settings", val, sig);
-      if (val && val.doelGewicht !== undefined) {
-        doelGewicht = parseFloat(val.doelGewicht) || 109.0;
-        $("doelInput").value = doelGewicht.toFixed(1);
+      if (val) {
+        if (val.doelGewicht !== undefined) {
+          doelGewicht = parseFloat(val.doelGewicht) || 109.0;
+          $("doelInput").value = doelGewicht.toFixed(1);
+        }
+        if (val.droogGewicht !== undefined) {
+          droogGewicht = parseFloat(val.droogGewicht) || 109.0;
+          $("ufDroogInput").value = droogGewicht.toFixed(1);
+        }
       }
       renderGrafiek();
+      renderUfAdvies();
       markSynced(label);
     }, markError);
 
@@ -779,6 +950,7 @@
     }, markError);
 
     resetForm();
+    renderUfAdvies();
   </script>
 </body>
 </html>
