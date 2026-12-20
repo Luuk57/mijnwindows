@@ -57,24 +57,22 @@ export const MODULES = [
     phoneUrl: "proggies/dialyse_telefoon.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><path d='M24 20 v16 M16 28 h16' stroke='%23cc0000' stroke-width='4'/></svg>"
   },
-    {
+  {
     id: "archief",
     name: "Digitaal Archief",
     phoneName: "Archief",
     icon: "🗄️",
     tabletUrl: "proggies/archief.html",
-    ​phoneUrl: "proggies/locatie_zender.html",
+    phoneUrl: "proggies/archief_telefoon.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='8' width='36' height='32' rx='2' fill='%23ffe28a' stroke='%23000' stroke-width='3'/><rect x='6' y='8' width='36' height='10' fill='%23000080'/><line x1='13' y1='25' x2='35' y2='25' stroke='%23000' stroke-width='2.5'/><line x1='13' y1='32' x2='29' y2='32' stroke='%23000' stroke-width='2.5'/></svg>"
   },
-    {
+  {
     id: "locatie",
     name: "Live Locatie",
     phoneName: "Locatie",
     icon: "📍",
-    ​tabletUrl: "proggies/locatie_tablet.html",
-    phoneUrl: "proggies/locatie_live.html",
+    tabletUrl: "proggies/locatie_tablet.html",
+    phoneUrl: "proggies/locatie_zender.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='6' width='36' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='6' y='6' width='36' height='10' fill='%23000080'/><circle cx='24' cy='28' r='7' fill='%23d92b2b' stroke='%23000' stroke-width='2.5'/></svg>"
   }
-
-
 ];
