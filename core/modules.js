@@ -83,6 +83,16 @@ export const MODULES = [
     tabletUrl: "proggies/medicijnen.html",
     phoneUrl: "proggies/medicijnen.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><rect x='14' y='23' width='20' height='10' rx='5' fill='%231e9e35' stroke='%23000' stroke-width='2'/></svg>"
+  },
+    {
+    id: "waardering",
+    name: "Waardering Chauffeurs",
+    phoneName: "Chauffeurs",
+    icon: "⭐",
+    tabletUrl: "proggies/waardering_chauffeurs.html",
+    phoneUrl: "proggies/waardering_chauffeurs.html",
+    svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><polygon points='24,18 27,25 35,25 29,30 31,38 24,33 17,38 19,30 13,25 21,25' fill='%23ffd400' stroke='%23000' stroke-width='2'/></svg>"
   }
+
 
 ];
