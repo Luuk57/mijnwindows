@@ -1,19 +1,8 @@
-// Gedeelde Firebase-kern (WinBus) voor tablet en telefoon.
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+// Gedeelde Google Sheets-kern (WinBus) voor tablet en telefoon (vervangt Firebase).
+const GOOGLE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwfGFO9ddv8VQSD5DB1EmX3ScrjSzPXB_yKpnCPoBxgxfV1Th7DXSKV7_B1gCt473DQ/exec";
+const POLL_MS = 4000;
 
-const firebaseConfig = {
-  apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
-  authDomain: "mijnwindows.firebaseapp.com",
-  databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "mijnwindows",
-  storageBucket: "mijnwindows.firebasestorage.app",
-  messagingSenderId: "252947278224",
-  appId: "1:252947278224:web:94931928686134337bab15"
-};
-
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-export const db = getDatabase(app);
+export const db = { provider: "google-sheets", url: GOOGLE_WEBAPP_URL };
 
 export const PATHS = {
   ritten: "proggies/vervoer/ritten",
@@ -36,21 +25,65 @@ export const DEFAULT_CONFIG = {
   dryWeight: 109
 };
 
-export function subscribe(path, onData, onError) {
-  return onValue(
-    ref(db, path),
-    (snap) => onData(snap.val(), snap),
-    (err) => { if (onError) onError(err); }
-  );
+function normPath(path) {
+  return String(path || "").replace(/^\/+|\/+$/g, "");
 }
 
-export function setData(path, value) { return set(ref(db, path), value); }
-export function updateData(path, value) { return update(ref(db, path), value); }
-export function pushData(path, value) {
-  const newRef = push(ref(db, path));
-  return set(newRef, value).then(() => newRef.key);
+async function postGas(payload) {
+  const res = await fetch(GOOGLE_WEBAPP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
 }
-export function removeData(path) { return remove(ref(db, path)); }
+
+export function subscribe(path, onData, onError) {
+  const p = normPath(path);
+  let active = true;
+  let lastJson = "";
+
+  async function poll() {
+    if (!active) return;
+    try {
+      const res = await fetch(`${GOOGLE_WEBAPP_URL}?path=${encodeURIComponent(p)}&_=${Date.now()}`);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const val = await res.json();
+      const serialized = JSON.stringify(val);
+      if (active && serialized !== lastJson) {
+        lastJson = serialized;
+        onData(val, { val: () => val });
+      }
+    } catch (err) {
+      if (active && onError) onError(err);
+    }
+  }
+
+  poll();
+  const timer = setInterval(poll, POLL_MS);
+  return () => {
+    active = false;
+    clearInterval(timer);
+  };
+}
+
+export async function setData(path, value) {
+  await postGas({ action: "set", path: normPath(path), value });
+}
+
+export async function updateData(path, value) {
+  await postGas({ action: "update", path: normPath(path), value });
+}
+
+export async function pushData(path, value) {
+  const res = await postGas({ action: "push", path: normPath(path), value });
+  return res.key;
+}
+
+export async function removeData(path) {
+  await postGas({ action: "remove", path: normPath(path) });
+}
 
 export async function saveTrip(tripId, payload, source = "telefoon") {
   const clean = { ...payload, source, ts: Date.now() };
