@@ -9,13 +9,14 @@ export const MODULES = [
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='8' y='6' width='32' height='36' fill='%23ffffd0' stroke='%23000' stroke-width='3'/><rect x='8' y='6' width='32' height='9' fill='%23000080'/><line x1='14' y1='22' x2='34' y2='22' stroke='%23000' stroke-width='2'/><line x1='14' y1='28' x2='34' y2='28' stroke='%23000' stroke-width='2'/><line x1='14' y1='34' x2='28' y2='34' stroke='%23000' stroke-width='2'/></svg>"
   },
   {
-    id: "vocht",
-    name: "Vocht POS",
-    icon: "💧",
-    tabletUrl: "proggies/vocht.html",
-    phoneUrl: "proggies/vocht.html",
-    svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M24 4 C24 4 8 22 8 32 C8 40 15 44 24 44 C33 44 40 40 40 32 C40 22 24 4 24 4 Z' fill='%231084d0' stroke='%23000' stroke-width='3'/></svg>"
-  },
+  id: "vocht",
+  name: "Vocht",
+  phoneName: "Vocht",
+  icon: "💧",
+  tabletUrl: "proggies/vocht.html",
+  phoneUrl: "proggies/vocht.html",
+  svgIcon: "..."
+},
   {
     id: "vochtlijst",
     name: "Vochtlijst",
