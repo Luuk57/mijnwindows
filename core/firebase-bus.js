@@ -1,21 +1,33 @@
-/**
- * Google Sheets + Apps Script brug (vervanger voor Firebase WinBus)
- * Houdt exact dezelfde exports aan zodat alle bestaande modules blijven werken.
- */
+// Gedeelde Firebase-kern (WinBus) voor tablet en telefoon.
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-export const GAS_URL = "https://script.google.com/macros/s/AKfycbwPgIJW0CdKfSwktf4BkABJZ4JF2Xgnr93dQGkZGRxO1SDPKerTXG93Cevc2-Mb7UqnAw/exec";
-const POLL_MS = 3500; // Elke 3,5 seconde syncen (snel, maar vriendelijk voor limieten)
+const firebaseConfig = {
+  apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+  authDomain: "mijnwindows.firebaseapp.com",
+  databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "mijnwindows",
+  storageBucket: "mijnwindows.firebasestorage.app",
+  messagingSenderId: "252947278224",
+  appId: "1:252947278224:web:94931928686134337bab15"
+};
+
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+export const db = getDatabase(app);
 
 export const PATHS = {
-  config: "config",
-  kladblok: "kladblok",
-  vocht: "vocht",
-  dialyse: "dialyse",
-  gewicht: "gewicht",
-  vervoer: "vervoer",
-  waardering: "waardering",
-  archief: "archief",
-  locaterDevices: "locater/devices"
+  ritten: "proggies/vervoer/ritten",
+  planning: "proggies/planning/afspraken",
+  lijsten: "proggies/vervoer/lijsten",
+  config: "proggies/instellingen/config",
+  vocht: "proggies/vocht/logs",
+  kladblok: "proggies/kladblok/tekst"
+};
+
+export const DEFAULT_LISTS = {
+  adressen: ["Stadskanaal", "Emmen"],
+  chauffeurs: ["Luuk", "Jenny"],
+  bedrijven: ["Prive", "Comtax", "Bluecab"]
 };
 
 export const DEFAULT_CONFIG = {
@@ -24,94 +36,37 @@ export const DEFAULT_CONFIG = {
   dryWeight: 109
 };
 
-const listeners = new Map(); // path -> Set<callback>
-const timers = new Map();    // path -> intervalId
-const cache = new Map();     // path -> laatste waarde
-
-async function fetchPath(path) {
-  const url = `${GAS_URL}?path=${encodeURIComponent(path)}&_t=${Date.now()}`;
-  const res = await fetch(url, { method: "GET", redirect: "follow" });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return await res.json();
+export function subscribe(path, onData, onError) {
+  return onValue(
+    ref(db, path),
+    (snap) => onData(snap.val(), snap),
+    (err) => { if (onError) onError(err); }
+  );
 }
 
-export function subscribe(path, onValue, onError) {
-  if (!listeners.has(path)) listeners.set(path, new Set());
-  listeners.get(path).add(onValue);
+export function setData(path, value) { return set(ref(db, path), value); }
+export function updateData(path, value) { return update(ref(db, path), value); }
+export function pushData(path, value) {
+  const newRef = push(ref(db, path));
+  return set(newRef, value).then(() => newRef.key);
+}
+export function removeData(path) { return remove(ref(db, path)); }
 
-  if (cache.has(path)) {
-    try { onValue(cache.get(path)); } catch {}
-  }
-
-  const tick = async () => {
-    try {
-      const val = await fetchPath(path);
-      const prevStr = JSON.stringify(cache.get(path));
-      const nextStr = JSON.stringify(val);
-      cache.set(path, val);
-      if (prevStr !== nextStr) {
-        listeners.get(path)?.forEach(cb => cb(val));
-      }
-    } catch (err) {
-      if (onError) onError(err);
-    }
-  };
-
-  tick();
-
-  if (!timers.has(path)) {
-    timers.set(path, setInterval(() => {
-      if (document.visibilityState === "visible") tick();
-    }, POLL_MS));
-  }
-
-  return () => {
-    const set = listeners.get(path);
-    if (!set) return;
-    set.delete(onValue);
-    if (set.size === 0 && timers.has(path)) {
-      clearInterval(timers.get(path));
-      timers.delete(path);
-      listeners.delete(path);
-    }
-  };
+export async function saveTrip(tripId, payload, source = "telefoon") {
+  const clean = { ...payload, source, ts: Date.now() };
+  if (tripId) { await updateData(`${PATHS.ritten}/${tripId}`, clean); return tripId; }
+  return await pushData(PATHS.ritten, clean);
 }
 
-export async function setData(path, data) {
-  cache.set(path, data);
-  listeners.get(path)?.forEach(cb => cb(data));
-
-  const res = await fetch(GAS_URL, {
-    method: "POST",
-    redirect: "follow",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "set", path, data })
-  });
-  return await res.json();
+export async function finishTrip(tripId, stopIso, extra = {}, source = "telefoon") {
+  const clean = { ...extra, stop: stopIso, source, ts: Date.now() };
+  if (tripId) { await updateData(`${PATHS.ritten}/${tripId}`, clean); return tripId; }
+  return await pushData(PATHS.ritten, clean);
 }
 
-export async function pushData(path, data) {
-  const res = await fetch(GAS_URL, {
-    method: "POST",
-    redirect: "follow",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "push", path, data })
-  });
-  const json = await res.json();
-  try {
-    const fresh = await fetchPath(path);
-    cache.set(path, fresh);
-    listeners.get(path)?.forEach(cb => cb(fresh));
-  } catch {}
-  return json;
-}
-
-export async function removeData(path) {
-  const res = await fetch(GAS_URL, {
-    method: "POST",
-    redirect: "follow",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "delete", path })
-  });
-  return await res.json();
-}
+export const WinBus = {
+  db, PATHS, DEFAULT_LISTS, DEFAULT_CONFIG,
+  subscribe, setData, updateData, pushData, removeData,
+  saveTrip, finishTrip
+};
+if (typeof window !== "undefined") window.WinBus = WinBus;
