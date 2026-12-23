@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Windows 95/98 OS — Keuzemenu</title>
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#000080">
-  <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#000080">
+  <meta name="theme-color" content="#000080">
   <style>
     * { box-sizing: border-box; user-select: none; }
     body, html {
@@ -57,30 +55,22 @@
       <a class="choice-btn" href="tablet.html"><span class="icon">🖥️</span><span>Tablet / PC</span></a>
       <a class="choice-btn" href="telefoon.html"><span class="icon">📱</span><span>Telefoon</span></a>
     </div>
-    <div class="footer"><span>Firebase Live Sync</span><span id="clock">00:00</span></div>
+    <div class="footer"><span>Google Sheets Live Sync</span><span id="clock">00:00</span></div>
   </div>
   <script>
     function updateClock() {
       document.getElementById("clock").textContent =
         new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
     }
-    updateClock(); setInterval(updateClock, 10000);
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(error => console.error("Service worker:", error));
+      });
+    }
   </script>
-  <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js")
-        .catch(error => console.error("Service worker:", error));
-    });
-  }
-    <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js")
-        .catch(error => console.error("Service worker:", error));
-    });
-  }
-</script>
-</script>
 </body>
 </html>
