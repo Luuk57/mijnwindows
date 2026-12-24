@@ -23,10 +23,14 @@
     }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 15px; font-weight: bold; }
-    input {
-      font-size: 18px; padding: 10px; background: #fff;
+    input, select {
+      font-size: 18px; padding: 10px; background: #fff; color: #000;
       border-top: 2px solid #808080; border-left: 2px solid #808080;
       border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .hint {
+      background: #fff; border: 1px solid #808080; padding: 8px 10px;
+      font-size: 13px; color: #000080; font-weight: bold;
     }
     .win-btn {
       background: #c0c0c0; border-top: 2px solid #fff; border-left: 2px solid #fff;
@@ -61,6 +65,14 @@
         <input type="number" id="limit48" min="200" step="50" required>
       </div>
       <div class="field">
+        <label for="window48Mode">Startpunt 48-uurslimiet</label>
+        <select id="window48Mode">
+          <option value="last_dialysis">Vanaf start laatste dialyse</option>
+          <option value="rolling">Rollend (afgelopen 48 uur)</option>
+        </select>
+      </div>
+      <div class="hint" id="dialysisAnchorInfo">Laatste dialysestart: laden...</div>
+      <div class="field">
         <label for="dryWeight">Streefgewicht / drooggewicht (kg)</label>
         <input type="number" id="dryWeight" step="0.1" required>
       </div>
@@ -73,9 +85,27 @@
     import { PATHS, DEFAULT_CONFIG, subscribe, setData } from "../core/firebase-bus.js";
     const $ = id => document.getElementById(id);
     let toastTimer = null;
+    let latestDialysisStart = null;
+
     function toast(msg) {
       $("toast").textContent = msg; $("toast").className = "show";
       clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").className = "", 2400);
+    }
+
+    function updateAnchorHint() {
+      const mode = $("window48Mode").value;
+      if (mode === "rolling") {
+        $("dialysisAnchorInfo").textContent = "Actief venster: afgelopen 48 uur vanaf nu.";
+        return;
+      }
+      if (!latestDialysisStart) {
+        $("dialysisAnchorInfo").textContent = "Laatste dialysestart: niet gevonden (valt terug op 48u rollend).";
+        return;
+      }
+      const startDate = new Date(latestDialysisStart);
+      const endDate = new Date(startDate.getTime() + 48 * 3600 * 1000);
+      $("dialysisAnchorInfo").textContent =
+        `Start laatste dialyse: ${startDate.toLocaleString("nl-NL")} → einde 48u: ${endDate.toLocaleString("nl-NL")}`;
     }
 
     subscribe(PATHS.config, (val) => {
@@ -83,8 +113,22 @@
       const c = { ...DEFAULT_CONFIG, ...(val || {}) };
       $("limitDay").value = c.limitDay;
       $("limit48").value = c.limit48;
+      $("window48Mode").value = c.window48Mode || "last_dialysis";
       $("dryWeight").value = c.dryWeight;
+      updateAnchorHint();
     }, () => { $("fbState").textContent = "Fout"; });
+
+    subscribe("dialyse/logs", (val) => {
+      const items = Object.values(val || {})
+        .filter(d => d && String(d.status || "").toLowerCase() !== "verwijderd")
+        .map(d => new Date(d.start || d.afspraak || 0).getTime())
+        .filter(t => !Number.isNaN(t) && t > 0)
+        .sort((a, b) => b - a);
+      latestDialysisStart = items[0] || null;
+      updateAnchorHint();
+    });
+
+    $("window48Mode").addEventListener("change", updateAnchorHint);
 
     $("cfgForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -92,6 +136,8 @@
         await setData(PATHS.config, {
           limitDay: Number($("limitDay").value) || 1000,
           limit48: Number($("limit48").value) || 2000,
+          window48Mode: $("window48Mode").value || "last_dialysis",
+          window48Hours: 48,
           dryWeight: Number($("dryWeight").value) || 109,
           ts: Date.now()
         });
