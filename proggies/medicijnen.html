@@ -175,7 +175,8 @@
 
     const P_SCHEMA = "medicijnen/schema";
     const P_DAGEN = "medicijnen/dagen";
-    const RESET_HOUR = 5; // Nieuwe schone lijst elke dag om 05:00
+    const RESET_HOUR = 5;
+    const DIRTY_MS = 15000;
 
     const DEFAULT_SCHEMA = [
       { id: "med_ont_01", naam: "Pantoprazol tablet msr 40 mg", dosis: "1 stuk", moment: "ontbijt", tijd: "", actief: true },
@@ -212,7 +213,6 @@
 
     const $ = (id) => document.getElementById(id);
 
-    // Medicijndag wisselt elke dag om 05:00 lokale tijd
     function medDayKey(d = new Date()) {
       const shifted = new Date(d.getTime() - RESET_HOUR * 60 * 60 * 1000);
       const y = shifted.getFullYear();
@@ -227,9 +227,22 @@
     let daysLoaded = false;
     let schema = [...DEFAULT_SCHEMA];
     let daysMap = {};
-    let pendingChecks = {};
-    let isWriting = false;
+    // `${dateKey}__${medId}` -> { ingenomen, ingenomenOm, expires }
+    let dirtyMap = {};
+    let dayDirtyUntil = {}; // dateKey -> timestamp (voor reset/nieuwe lijst)
+    let writeQueue = Promise.resolve();
+    let pendingWrites = 0;
     let toastTimer = null;
+
+    function enqueueDayWrite(dateKey, taskFn) {
+      pendingWrites += 1;
+      writeQueue = writeQueue
+        .then(taskFn)
+        .finally(() => {
+          pendingWrites = Math.max(0, pendingWrites - 1);
+        });
+      return writeQueue;
+    }
 
     function toast(msg, isErr = false) {
       const el = $("toast");
@@ -282,16 +295,16 @@
       return { datum: dateKey, resetHour: RESET_HOUR, items, ts: Date.now() };
     }
 
-    function buildDayEntries(dateKey) {
-      const savedItems = daysMap?.[dateKey]?.items || {};
+    function getMergedItemsForDay(dateKey) {
       const now = Date.now();
-      const map = new Map();
+      const savedItems = daysMap?.[dateKey]?.items || {};
+      const merged = {};
 
       for (const med of activeSchemaList()) {
         if (!med || med.actief === false) continue;
         const moment = normalizeMoment(med);
         const saved = savedItems[med.id] || {};
-        map.set(med.id, {
+        merged[med.id] = {
           id: med.id,
           naam: med.naam || "",
           dosis: med.dosis || "",
@@ -299,22 +312,45 @@
           tijd: (saved.moment || moment) === "vaste_tijd" ? (saved.tijd || med.tijd || "08:00") : "",
           ingenomen: Boolean(saved.ingenomen),
           ingenomenOm: saved.ingenomenOm || ""
-        });
+        };
       }
 
-      for (const [k, p] of Object.entries(pendingChecks)) {
-        if (p.expires < now) {
-          delete pendingChecks[k];
+      for (const [id, saved] of Object.entries(savedItems)) {
+        if (!saved || merged[id]) continue;
+        const moment = normalizeMoment(saved);
+        merged[id] = {
+          id,
+          naam: saved.naam || id,
+          dosis: saved.dosis || "",
+          moment,
+          tijd: moment === "vaste_tijd" ? (saved.tijd || "") : "",
+          ingenomen: Boolean(saved.ingenomen),
+          ingenomenOm: saved.ingenomenOm || ""
+        };
+      }
+
+      for (const [k, d] of Object.entries(dirtyMap)) {
+        if (d.expires < now) {
+          delete dirtyMap[k];
           continue;
         }
         const [dKey, medId] = k.split("__");
-        if (dKey === dateKey && map.has(medId)) {
-          const cur = map.get(medId);
-          map.set(medId, { ...cur, ingenomen: p.ingenomen, ingenomenOm: p.ingenomenOm });
+        if (dKey === dateKey) {
+          const base = merged[medId] || { id: medId, naam: medId, dosis: "", moment: "vaste_tijd", tijd: "" };
+          merged[medId] = {
+            ...base,
+            ingenomen: d.ingenomen,
+            ingenomenOm: d.ingenomenOm
+          };
         }
       }
 
-      return [...map.values()].sort(compareItems);
+      return merged;
+    }
+
+    function buildDayEntries(dateKey) {
+      const merged = getMergedItemsForDay(dateKey);
+      return Object.values(merged).sort(compareItems);
     }
 
     function renderDay() {
@@ -358,45 +394,49 @@
             const cb = document.createElement("input");
             cb.type = "checkbox";
             cb.checked = item.ingenomen;
-            cb.onchange = async () => {
+            cb.onchange = () => {
               const checked = cb.checked;
               const nowTime = new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-              const pendingKey = `${activeDate}__${item.id}`;
-              pendingChecks[pendingKey] = {
+              const dKey = activeDate;
+              const dirtyKey = `${dKey}__${item.id}`;
+
+              dirtyMap[dirtyKey] = {
                 ingenomen: checked,
                 ingenomenOm: checked ? nowTime : "",
-                expires: Date.now() + 12000
+                expires: Date.now() + DIRTY_MS
               };
-              renderDay();
 
-              const currentItems = { ...(daysMap?.[activeDate]?.items || {}) };
-              currentItems[item.id] = {
-                id: item.id,
-                naam: item.naam,
-                dosis: item.dosis,
-                moment: item.moment,
-                tijd: item.tijd,
+              // Werk lokale cache direct bij zodat snelle volgende kliks alle eerdere vinkjes behouden
+              const nextItems = getMergedItemsForDay(dKey);
+              nextItems[item.id] = {
+                ...item,
                 ingenomen: checked,
                 ingenomenOm: checked ? nowTime : ""
               };
+              daysMap[dKey] = {
+                ...(daysMap[dKey] || {}),
+                datum: dKey,
+                resetHour: RESET_HOUR,
+                items: nextItems,
+                ts: Date.now()
+              };
 
-              isWriting = true;
-              try {
-                await setData(`${P_DAGEN}/${activeDate}`, {
-                  datum: activeDate,
+              renderDay();
+
+              enqueueDayWrite(dKey, async () => {
+                const payloadItems = getMergedItemsForDay(dKey);
+                await setData(`${P_DAGEN}/${dKey}`, {
+                  datum: dKey,
                   resetHour: RESET_HOUR,
-                  items: currentItems,
+                  items: payloadItems,
                   ts: Date.now()
                 });
-                daysMap[activeDate] = { datum: activeDate, items: currentItems, ts: Date.now() };
                 toast(checked ? `Ingenomen (${nowTime})` : "Vinkje verwijderd");
-              } catch (err) {
-                delete pendingChecks[pendingKey];
+              }).catch((err) => {
+                delete dirtyMap[dirtyKey];
                 renderDay();
                 toast("Opslaan mislukt: " + err.message, true);
-              } finally {
-                isWriting = false;
-              }
+              });
             };
 
             const txtWrap = document.createElement("div");
@@ -454,13 +494,48 @@
       });
     }
 
+    function mergeRemoteDays(remoteVal) {
+      const incoming = remoteVal && typeof remoteVal === "object" ? remoteVal : {};
+      const now = Date.now();
+      const nextDaysMap = { ...incoming };
+
+      // Bescherm dagen die recent zijn gereset
+      for (const [dKey, until] of Object.entries(dayDirtyUntil)) {
+        if (until < now) {
+          delete dayDirtyUntil[dKey];
+          continue;
+        }
+        if (daysMap[dKey]) nextDaysMap[dKey] = daysMap[dKey];
+      }
+
+      // Bescherm individuele hokjes die nog in de schrijfwachtrij of dirty-venster zitten
+      for (const [k, d] of Object.entries(dirtyMap)) {
+        if (d.expires < now) {
+          delete dirtyMap[k];
+          continue;
+        }
+        const [dKey, medId] = k.split("__");
+        const prevItem = daysMap?.[dKey]?.items?.[medId];
+        if (!prevItem) continue;
+        nextDaysMap[dKey] = {
+          ...(nextDaysMap[dKey] || { datum: dKey, resetHour: RESET_HOUR, items: {} }),
+          items: {
+            ...((nextDaysMap[dKey] && nextDaysMap[dKey].items) || {}),
+            [medId]: prevItem
+          }
+        };
+      }
+
+      daysMap = nextDaysMap;
+    }
+
     async function ensureCleanCycleDay(dateKey) {
       if (!daysLoaded) return;
       if (daysMap && daysMap[dateKey]) return;
       const cleanObj = buildCleanDayObject(dateKey);
       daysMap[dateKey] = cleanObj;
       try {
-        await setData(`${P_DAGEN}/${dateKey}`, cleanObj);
+        await enqueueDayWrite(dateKey, () => setData(`${P_DAGEN}/${dateKey}`, cleanObj));
       } catch {}
     }
 
@@ -522,11 +597,12 @@
     $("btnCleanDay").onclick = async () => {
       if (!confirm(`Nieuwe schone daglijst maken voor ${activeDate}?`)) return;
       const cleanObj = buildCleanDayObject(activeDate);
-      pendingChecks = {};
+      Object.keys(dirtyMap).forEach((k) => { if (k.startsWith(activeDate + "__")) delete dirtyMap[k]; });
+      dayDirtyUntil[activeDate] = Date.now() + DIRTY_MS;
       daysMap[activeDate] = cleanObj;
+      renderDay();
       try {
-        await setData(`${P_DAGEN}/${activeDate}`, cleanObj);
-        renderDay();
+        await enqueueDayWrite(activeDate, () => setData(`${P_DAGEN}/${activeDate}`, cleanObj));
         toast("Nieuwe schone daglijst klaar");
       } catch (err) {
         toast("Reset mislukt: " + err.message, true);
@@ -564,15 +640,15 @@
       schema = parsed.length ? parsed.sort(compareItems) : [...DEFAULT_SCHEMA];
       $("fbState").textContent = "Live";
       renderSchema();
-      if (!isWriting) renderDay();
+      renderDay();
     }, () => { $("fbState").textContent = "Fout"; });
 
     subscribe(P_DAGEN, async (val) => {
       daysLoaded = true;
-      daysMap = val && typeof val === "object" ? val : {};
+      mergeRemoteDays(val);
       $("fbState").textContent = "Live";
       await ensureCleanCycleDay(medDayKey());
-      if (!isWriting) renderDay();
+      renderDay();
     }, () => { $("fbState").textContent = "Fout"; });
 
     renderSchema();
