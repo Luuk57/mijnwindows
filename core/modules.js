@@ -67,15 +67,6 @@ export const MODULES = [
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='8' width='36' height='32' rx='2' fill='%23ffe28a' stroke='%23000' stroke-width='3'/><rect x='6' y='8' width='36' height='10' fill='%23000080'/><line x1='13' y1='25' x2='35' y2='25' stroke='%23000' stroke-width='2.5'/><line x1='13' y1='32' x2='29' y2='32' stroke='%23000' stroke-width='2.5'/></svg>"
   },
   {
-    id: "locatie",
-    name: "Live Locatie",
-    phoneName: "Locatie",
-    icon: "📍",
-    tabletUrl: "proggies/locatie_tablet.html",
-    phoneUrl: "proggies/locatie_zender.html",
-    svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='6' width='36' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='6' y='6' width='36' height='10' fill='%23000080'/><circle cx='24' cy='28' r='7' fill='%23d92b2b' stroke='%23000' stroke-width='2.5'/></svg>"
-  },
-    {
     id: "medicijnen",
     name: "Medicijnen",
     phoneName: "Medicijnen",
@@ -84,7 +75,7 @@ export const MODULES = [
     phoneUrl: "proggies/medicijnen.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><rect x='14' y='23' width='20' height='10' rx='5' fill='%231e9e35' stroke='%23000' stroke-width='2'/></svg>"
   },
-    {
+  {
     id: "waardering",
     name: "Waardering Chauffeurs",
     phoneName: "Chauffeurs",
@@ -92,16 +83,5 @@ export const MODULES = [
     tabletUrl: "proggies/waardering_chauffeurs.html",
     phoneUrl: "proggies/waardering_chauffeurs.html",
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><polygon points='24,18 27,25 35,25 29,30 31,38 24,33 17,38 19,30 13,25 21,25' fill='%23ffd400' stroke='%23000' stroke-width='2'/></svg>"
-  },
-  {
-    id: "locater",
-    name: "Locater",
-    phoneName: "Locater",
-    icon: "📍",
-    tabletUrl: "proggies/locater.html",
-    phoneUrl: "proggies/locater_telefoon.html",
-    svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='7' y='6' width='34' height='36' fill='%23ffffff' stroke='%23000' stroke-width='3'/><rect x='7' y='6' width='34' height='10' fill='%23000080'/><circle cx='24' cy='28' r='8' fill='%231084d0' stroke='%23000' stroke-width='2.5'/></svg>"
   }
-
-
 ];
