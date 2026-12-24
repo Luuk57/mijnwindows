@@ -5,176 +5,230 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Vocht POS</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body, html {
-      margin: 0; padding: 0; width: 100%; min-height: 100%;
-      background: #0d141c; color: #fff; font-family: Arial, sans-serif;
+      margin: 0; padding: 0; min-height: 100%;
+      background: #c0c0c0; color: #000;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
     }
     .topbar {
-      background: #000080; padding: 10px 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 18px; font-weight: bold; position: sticky; top: 0; z-index: 10;
+      background: linear-gradient(90deg, #000080, #1084d0); color: #fff;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 18px; font-weight: bold; position: sticky; top: 0; z-index: 20;
     }
-    .nav-btn { color: #fff; text-decoration: none; font-size: 14px; background: #1084d0; padding: 6px 10px; border-radius: 6px; }
-    .wrap { padding: 12px; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-card {
-      background: #1b2633; border: 3px solid #354b63; border-radius: 10px; padding: 12px; text-align: center;
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi {
+      background: #fff; border: 2px solid #000; border-radius: 8px; padding: 12px;
     }
-    .stat-card.ok { border-color: #2ecc71; background: #145a24; }
-    .stat-card.warn { border-color: #f39c12; background: #8a4f00; }
-    .stat-card.danger { border-color: #ff4d4d; background: #7a0000; }
-    .stat-lbl { font-size: 13px; opacity: 0.9; text-transform: uppercase; font-weight: bold; }
-    .stat-val { font-size: 28px; font-weight: bold; margin-top: 4px; }
-    .stat-sub { font-size: 13px; opacity: 0.9; margin-top: 2px; }
-    .section-title { font-size: 15px; font-weight: bold; color: #8fd3ff; }
-    .drink-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 420px) { .drink-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi.green { background: #d8f5dd; color: #0f5c1e; border-color: #1e9e35; }
+    .kpi.orange { background: #ffe8c2; color: #8a4b00; border-color: #e67e00; }
+    .kpi.red { background: #ffd4d4; color: #8f0000; border-color: #cc0000; }
+    .kpi small { display: block; font-size: 12px; font-weight: bold; }
+    .kpi strong { font-size: 24px; display: block; margin-top: 2px; }
+    .kpi span { font-size: 12px; display: block; margin-top: 2px; }
+
+    .box {
+      background: #dfdfdf; border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
     .tile {
-      background: #253445; border: 2px solid #48637e; border-radius: 10px;
-      color: #fff; font-size: 18px; font-weight: bold; padding: 14px 8px; cursor: pointer;
+      background: #000080; color: #fff; border: 2px solid #000; border-radius: 6px;
+      padding: 14px 10px; font-size: 16px; font-weight: bold; cursor: pointer; text-align: center;
     }
-    .tile.active { background: #1084d0; border-color: #fff; }
-    .ml-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .ml-btn {
-      background: #1e9e35; border: none; border-radius: 10px;
-      color: #fff; font-size: 22px; font-weight: bold; padding: 16px 8px; cursor: pointer;
+    .tile small { display: block; font-size: 13px; opacity: 0.9; margin-top: 4px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select {
+      font-size: 16px; padding: 9px 10px; background: #fff; color: #000;
+      border: 2px solid #808080; flex: 1; min-width: 140px;
     }
-    .ml-btn:active { transform: scale(0.97); }
-    .last-box {
-      background: #1b2633; border: 2px solid #354b63; border-radius: 10px; padding: 10px 12px;
-      font-size: 14px; display: flex; justify-content: space-between; align-items: center;
+    .win-btn {
+      background: #1e9e35; color: #fff; border: 2px solid #000;
+      padding: 10px 16px; font-size: 16px; font-weight: bold; cursor: pointer;
     }
-    .link-btn {
-      background: #37474f; color: #fff; text-decoration: none; padding: 12px;
-      border-radius: 10px; text-align: center; font-size: 16px; font-weight: bold; display: block;
+    .win-btn.secondary { background: #c0c0c0; color: #000; text-decoration: none; display: inline-flex; align-items: center; }
+    .log-item {
+      background: #fff; border: 1px solid #999; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
+    .del-btn { background: #b81d13; color: #fff; border: 2px solid #000; padding: 6px 10px; font-weight: bold; cursor: pointer; }
     #toast {
-      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
-      background: #145a24; color: #fff; border: 2px solid #2ecc71;
-      padding: 12px 20px; border-radius: 10px; font-size: 16px; font-weight: bold;
-      opacity: 0; pointer-events: none; transition: 0.2s; z-index: 999;
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: #145a24; color: #fff; padding: 10px 18px; border-radius: 8px;
+      font-weight: bold; display: none; z-index: 999;
     }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <a class="nav-btn" href="../telefoon.html">◀ Menu</a>
     <span>💧 Vocht POS</span>
     <span id="fbState" style="font-size:13px;">Laden...</span>
   </div>
+
   <div class="wrap">
-    <div class="stats">
-      <div class="stat-card" id="cardDay">
-        <div class="stat-lbl">Vandaag</div>
-        <div class="stat-val" id="valDay">0 ml</div>
-        <div class="stat-sub" id="subDay">Limiet: 1000 ml</div>
+    <div class="kpis">
+      <div class="kpi" id="kpiDay">
+        <small>Vandaag</small>
+        <strong id="valDay">0 ml</strong>
+        <span id="limDay">Limiet: 1000 ml</span>
       </div>
-      <div class="stat-card" id="card48">
-        <div class="stat-lbl">48 uur</div>
-        <div class="stat-val" id="val48">0 ml</div>
-        <div class="stat-sub" id="sub48">Limiet: 2000 ml</div>
+      <div class="kpi" id="kpi48">
+        <small>48-uursvenster</small>
+        <strong id="val48">0 ml</strong>
+        <span id="lim48">Limiet: 2000 ml</span>
       </div>
     </div>
 
-    <div class="section-title">1. Kies drank</div>
-    <div class="drink-grid" id="drinkGrid"></div>
+    <div class="box">
+      <div class="tiles" id="tiles"></div>
+      <div class="row">
+        <input type="text" id="customDrank" placeholder="Drank (bijv. Koffie)">
+        <input type="number" id="customMl" placeholder="ml" min="1" step="10">
+        <button class="win-btn" id="btnAddCustom">+ Toevoegen</button>
+      </div>
+      <div class="row">
+        <a class="win-btn secondary" href="vochtlijst.html">📋 Volledige lijst</a>
+        <a class="win-btn secondary" href="instellingen.html">⚙️ Limiet &amp; startpunt</a>
+      </div>
+    </div>
 
-    <div class="section-title">2. Tik op hoeveelheid (slaat direct op)</div>
-    <div class="ml-grid" id="mlGrid"></div>
-
-    <div class="last-box">
-      <span id="lastText">Laatste invoer: -</span>
-      <a class="nav-btn" href="vochtlijst.html">📋 Lijst</a>
+    <div class="box">
+      <strong>Innames in actief 48-uursvenster (nieuwste bovenaan)</strong>
+      <div id="recentList" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
   </div>
+
   <div id="toast"></div>
 
   <script type="module">
-    import { PATHS, DEFAULT_CONFIG, subscribe, pushData } from "../core/firebase-bus.js";
+    import { PATHS, DEFAULT_CONFIG, subscribe, pushData, removeData } from "../core/firebase-bus.js";
+    import { computeVochtTotals, thresholdColorClass } from "../core/vocht-window.js";
 
-    const DRINKS = ["Koffie", "Thee", "Water", "Ranja", "Fris", "Overig"];
-    const AMOUNTS = [50, 75, 100, 130, 150, 200, 250, 330, 500];
-    let selectedDrink = "Koffie";
-    let config = { ...DEFAULT_CONFIG };
-    let logs = [];
-    let toastTimer = null;
+    const PRESETS = [
+      { drank: "Water", ml: 200 },
+      { drank: "Koffie", ml: 150 },
+      { drank: "Thee", ml: 200 },
+      { drank: "Melk", ml: 150 },
+      { drank: "Sap", ml: 150 },
+      { drank: "IJsblokje", ml: 50 }
+    ];
 
-    const $ = id => document.getElementById(id);
+    let config = { ...DEFAULT_CONFIG, window48Mode: "last_dialysis", window48Hours: 48 };
+    let dialyseLogs = {};
+    let vochtEntries = [];
+    const $ = (id) => document.getElementById(id);
+
     function toast(msg) {
-      $("toast").textContent = msg; $("toast").className = "show";
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").className = "", 2200);
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(() => { t.style.display = "none"; }, 2000);
     }
 
-    function renderButtons() {
-      const dg = $("drinkGrid"); dg.innerHTML = "";
-      DRINKS.forEach(d => {
+    function renderTiles() {
+      const wrap = $("tiles");
+      wrap.innerHTML = "";
+      PRESETS.forEach((p) => {
         const b = document.createElement("button");
-        b.className = "tile" + (d === selectedDrink ? " active" : "");
-        b.textContent = d;
-        b.onclick = () => { selectedDrink = d; renderButtons(); };
-        dg.appendChild(b);
-      });
-      const mg = $("mlGrid"); mg.innerHTML = "";
-      AMOUNTS.forEach(ml => {
-        const b = document.createElement("button");
-        b.className = "ml-btn";
-        b.textContent = `+${ml} ml`;
-        b.onclick = async () => {
-          try {
-            await pushData(PATHS.vocht, { drank: selectedDrink, ml, ts: Date.now() });
-            toast(`✅ +${ml} ml ${selectedDrink}`);
-          } catch (e) { toast("❌ " + e.message); }
-        };
-        mg.appendChild(b);
+        b.type = "button";
+        b.className = "tile";
+        b.innerHTML = `${p.drank}<small>${p.ml} ml</small>`;
+        b.onclick = () => addIntake(p.drank, p.ml);
+        wrap.appendChild(b);
       });
     }
 
-    function colorCard(el, val, limit) {
-      const pct = limit > 0 ? val / limit : 0;
-      el.className = "stat-card " + (pct >= 1 ? "danger" : pct >= 0.8 ? "warn" : "ok");
-    }
-
-    function renderTotals() {
+    async function addIntake(drank, ml) {
+      const cleanDrank = String(drank || "").trim() || "Vocht";
+      const cleanMl = Number(ml);
+      if (!cleanMl || cleanMl <= 0) return;
       const now = new Date();
-      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const start48 = now.getTime() - 48 * 3600 * 1000;
-      let sumDay = 0, sum48 = 0;
-      logs.forEach(x => {
-        const ml = Number(x.ml) || 0;
-        const ts = Number(x.ts) || 0;
-        if (ts >= startToday) sumDay += ml;
-        if (ts >= start48) sum48 += ml;
+      const pad = (n) => String(n).padStart(2, "0");
+      const datumTijd = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      await pushData(PATHS.vocht, {
+        drank: cleanDrank,
+        ml: cleanMl,
+        datumTijd,
+        ts: Date.now()
       });
-      const limDay = Number(config.limitDay) || 1000;
-      const lim48 = Number(config.limit48) || 2000;
-      $("valDay").textContent = `${sumDay} ml`;
-      $("subDay").textContent = `Limiet: ${limDay} ml`;
-      $("val48").textContent = `${sum48} ml`;
-      $("sub48").textContent = `Limiet: ${lim48} ml`;
-      colorCard($("cardDay"), sumDay, limDay);
-      colorCard($("card48"), sum48, lim48);
-
-      const sorted = [...logs].sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      if (sorted.length) {
-        const l = sorted[0];
-        $("lastText").textContent = `Laatste: ${l.ml} ml ${l.drank} (${new Date(l.ts).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })})`;
-      } else {
-        $("lastText").textContent = "Laatste invoer: -";
-      }
+      toast(`+${cleanMl} ml ${cleanDrank}`);
     }
 
-    renderButtons();
+    function render() {
+      const totals = computeVochtTotals(vochtEntries, config, dialyseLogs);
+      const limitDay = Number(config.limitDay) || 1000;
+      const limit48 = Number(config.limit48) || 2000;
+
+      $("valDay").textContent = `${totals.dayMl} ml`;
+      $("limDay").textContent = `Limiet: ${limitDay} ml`;
+      $("kpiDay").className = `kpi ${thresholdColorClass(totals.dayMl, limitDay)}`;
+
+      $("val48").textContent = `${totals.window48Ml} ml`;
+      $("lim48").textContent = `${totals.range.label} • Limiet: ${limit48} ml`;
+      $("kpi48").className = `kpi ${thresholdColorClass(totals.window48Ml, limit48)}`;
+
+      const list = $("recentList");
+      list.innerHTML = "";
+      if (!totals.window48Items.length) {
+        list.innerHTML = `<div class="log-item">Geen innames in dit venster.</div>`;
+        return;
+      }
+
+      totals.window48Items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "log-item";
+        const info = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = `${item.drank || "Vocht"} — ${item.ml} ml`;
+        const sub = document.createElement("div");
+        sub.style.fontSize = "12px";
+        sub.style.color = "#444";
+        sub.textContent = new Date(item._ts).toLocaleString("nl-NL");
+        info.append(title, sub);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "🗑️";
+        del.onclick = async () => {
+          if (!item.id) return;
+          await removeData(`${PATHS.vocht}/${item.id}`);
+          toast("Verwijderd");
+        };
+
+        row.append(info, del);
+        list.appendChild(row);
+      });
+    }
+
+    $("btnAddCustom").onclick = () => {
+      addIntake($("customDrank").value, $("customMl").value);
+      $("customDrank").value = "";
+      $("customMl").value = "";
+    };
+
     subscribe(PATHS.config, (val) => {
-      if (val) config = { ...DEFAULT_CONFIG, ...val };
-      renderTotals();
-    });
-    subscribe(PATHS.vocht, (val) => {
+      config = { ...DEFAULT_CONFIG, window48Mode: "last_dialysis", window48Hours: 48, ...(val || {}) };
       $("fbState").textContent = "Live";
-      logs = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
-      renderTotals();
+      render();
     }, () => { $("fbState").textContent = "Fout"; });
+
+    subscribe("dialyse/logs", (val) => {
+      dialyseLogs = val || {};
+      render();
+    });
+
+    subscribe(PATHS.vocht, (val) => {
+      vochtEntries = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      $("fbState").textContent = "Live";
+      render();
+    }, () => { $("fbState").textContent = "Fout"; });
+
+    renderTiles();
+    render();
   </script>
 </body>
 </html>
