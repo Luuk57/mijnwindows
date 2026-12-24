@@ -27,7 +27,7 @@
     }
     .tab-btn.active { background: #fff; position: relative; top: 2px; padding-bottom: 10px; }
 
-    .wrap { max-width: 920px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
     .panel { display: none; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
@@ -86,6 +86,7 @@
       background: #145a24; color: #fff; padding: 10px 18px; border-radius: 8px;
       font-weight: bold; display: none; z-index: 999;
     }
+    #toast.err { background: #8f0000; }
   </style>
 </head>
 <body>
@@ -100,7 +101,6 @@
   </div>
 
   <div class="wrap">
-    <!-- TAB 1: DAGLIJST -->
     <div class="panel active" id="panel-daglijst">
       <div class="box day-bar">
         <div>
@@ -110,14 +110,14 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <input type="date" id="datePicker" style="width:auto;">
           <button class="win-btn small" id="btnToday">Vandaag</button>
-          <button class="win-btn small green" id="btnNewDay">Nieuwe daglijst</button>
+          <button class="win-btn small green" id="btnSaveDay">Daglijst opslaan</button>
+          <button class="win-btn small red" id="btnResetDay">Leegmaken</button>
         </div>
       </div>
 
       <div class="slots-grid" id="slotsGrid"></div>
     </div>
 
-    <!-- TAB 2: SCHEMA -->
     <div class="panel" id="panel-schema">
       <form class="box" id="medForm">
         <h3>Medicijn toevoegen aan schema</h3>
@@ -194,20 +194,21 @@
     }
 
     let activeDate = localDateKey();
+    let schemaLoaded = false;
+    let daysLoaded = false;
     let schema = [];
     let daysMap = {};
+    let pendingChecks = {}; // `${dateKey}__${medId}` -> { ingenomen, ingenomenOm, expires }
+    let isWriting = false;
     let toastTimer = null;
 
-    function toast(msg) {
+    function toast(msg, isErr = false) {
       const el = $("toast");
       el.textContent = msg;
+      el.className = isErr ? "err" : "";
       el.style.display = "block";
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2000);
-    }
-
-    function momentLabel(key) {
-      return MOMENTS.find((m) => m.key === key)?.label || "⏰ Vaste tijd";
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
     }
 
     function normalizeMoment(med) {
@@ -218,55 +219,78 @@
       return "vaste_tijd";
     }
 
+    function momentLabel(key) {
+      return MOMENTS.find((m) => m.key === key)?.label || "⏰ Vaste tijd";
+    }
+
+    function compareItems(a, b) {
+      if (a.moment === "vaste_tijd" && b.moment === "vaste_tijd") {
+        const tCmp = String(a.tijd || "").localeCompare(String(b.tijd || ""));
+        if (tCmp !== 0) return tCmp;
+      }
+      return String(a.naam || "").localeCompare(String(b.naam || ""), "nl");
+    }
+
     function buildDayEntries(dateKey) {
-      const existing = daysMap?.[dateKey]?.items || {};
-      const list = [];
+      const savedItems = daysMap?.[dateKey]?.items || {};
+      const now = Date.now();
+      const map = new Map();
+
+      // 1. Basis uit actief schema
       for (const med of schema) {
         if (!med || med.actief === false) continue;
         const moment = normalizeMoment(med);
-        const tijd = moment === "vaste_tijd" ? (med.tijd || "08:00") : "";
-        const prev = existing[med.id] || {};
-        list.push({
+        const saved = savedItems[med.id] || {};
+        map.set(med.id, {
           id: med.id,
           naam: med.naam || "",
           dosis: med.dosis || "",
-          moment,
-          tijd,
-          ingenomen: Boolean(prev.ingenomen),
-          ingenomenOm: prev.ingenomenOm || ""
+          moment: saved.moment || moment,
+          tijd: (saved.moment || moment) === "vaste_tijd" ? (saved.tijd || med.tijd || "08:00") : "",
+          ingenomen: Boolean(saved.ingenomen),
+          ingenomenOm: saved.ingenomenOm || ""
         });
       }
-      return list;
-    }
 
-    async function ensureDayExists(dateKey, forceReset = false) {
-      const current = daysMap?.[dateKey];
-      if (!current || forceReset) {
-        const itemsObj = {};
-        for (const med of schema) {
-          if (!med || med.actief === false) continue;
-          const moment = normalizeMoment(med);
-          itemsObj[med.id] = {
-            id: med.id,
-            naam: med.naam || "",
-            dosis: med.dosis || "",
-            moment,
-            tijd: moment === "vaste_tijd" ? (med.tijd || "08:00") : "",
-            ingenomen: false,
-            ingenomenOm: ""
-          };
-        }
-        await setData(`${P_DAGEN}/${dateKey}`, {
-          datum: dateKey,
-          items: itemsObj,
-          ts: Date.now()
+      // 2. Eventuele items die al in de daglijst staan maar niet meer in schema
+      for (const [id, saved] of Object.entries(savedItems)) {
+        if (!saved || map.has(id)) continue;
+        const moment = normalizeMoment(saved);
+        map.set(id, {
+          id,
+          naam: saved.naam || id,
+          dosis: saved.dosis || "",
+          moment,
+          tijd: moment === "vaste_tijd" ? (saved.tijd || "") : "",
+          ingenomen: Boolean(saved.ingenomen),
+          ingenomenOm: saved.ingenomenOm || ""
         });
       }
+
+      // 3. Optimistische vinkjes toepassen zolang de poll-ronde nog loopt
+      for (const [k, p] of Object.entries(pendingChecks)) {
+        if (p.expires < now) {
+          delete pendingChecks[k];
+          continue;
+        }
+        const [dKey, medId] = k.split("__");
+        if (dKey === dateKey && map.has(medId)) {
+          const cur = map.get(medId);
+          map.set(medId, { ...cur, ingenomen: p.ingenomen, ingenomenOm: p.ingenomenOm });
+        }
+      }
+
+      return [...map.values()].sort(compareItems);
     }
 
     function renderDay() {
       $("datePicker").value = activeDate;
       $("dayTitle").textContent = `Daglijst: ${activeDate}`;
+
+      if (!schemaLoaded && !daysLoaded) {
+        $("slotsGrid").innerHTML = `<div class="box"><div class="empty">Daglijst laden...</div></div>`;
+        return;
+      }
 
       const entries = buildDayEntries(activeDate);
       const doneCount = entries.filter((e) => e.ingenomen).length;
@@ -305,18 +329,43 @@
             cb.type = "checkbox";
             cb.checked = item.ingenomen;
             cb.onchange = async () => {
+              const checked = cb.checked;
               const nowTime = new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-              const payload = {
+              const pendingKey = `${activeDate}__${item.id}`;
+              pendingChecks[pendingKey] = {
+                ingenomen: checked,
+                ingenomenOm: checked ? nowTime : "",
+                expires: Date.now() + 12000
+              };
+              renderDay();
+
+              const currentItems = { ...(daysMap?.[activeDate]?.items || {}) };
+              currentItems[item.id] = {
                 id: item.id,
                 naam: item.naam,
                 dosis: item.dosis,
                 moment: item.moment,
                 tijd: item.tijd,
-                ingenomen: cb.checked,
-                ingenomenOm: cb.checked ? nowTime : ""
+                ingenomen: checked,
+                ingenomenOm: checked ? nowTime : ""
               };
-              await setData(`${P_DAGEN}/${activeDate}/items/${item.id}`, payload);
-              toast(cb.checked ? `Ingenomen (${nowTime})` : "Vinkje verwijderd");
+
+              isWriting = true;
+              try {
+                await setData(`${P_DAGEN}/${activeDate}`, {
+                  datum: activeDate,
+                  items: currentItems,
+                  ts: Date.now()
+                });
+                daysMap[activeDate] = { datum: activeDate, items: currentItems, ts: Date.now() };
+                toast(checked ? `Ingenomen (${nowTime})` : "Vinkje verwijderd");
+              } catch (err) {
+                delete pendingChecks[pendingKey];
+                renderDay();
+                toast("Opslaan mislukt: " + err.message, true);
+              } finally {
+                isWriting = false;
+              }
             };
 
             const txtWrap = document.createElement("div");
@@ -347,20 +396,15 @@
     function renderSchema() {
       const tb = $("tbodySchema");
       tb.innerHTML = "";
-      if (!schema.length) {
+      const sorted = [...schema].sort(compareItems);
+      if (!sorted.length) {
         tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#555;">Nog geen medicijnen in schema.</td></tr>`;
         return;
       }
-      schema.forEach((med) => {
+      sorted.forEach((med) => {
         const moment = normalizeMoment(med);
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        `;
+        tr.innerHTML = `<td></td><td></td><td></td><td></td><td></td>`;
         tr.children[0].textContent = med.naam || "-";
         tr.children[1].textContent = med.dosis || "-";
         tr.children[2].textContent = momentLabel(moment);
@@ -371,8 +415,12 @@
         del.textContent = "🗑️";
         del.onclick = async () => {
           if (!confirm("Uit schema verwijderen?")) return;
-          await removeData(`${P_SCHEMA}/${med.id}`);
-          toast("Verwijderd uit schema");
+          try {
+            await removeData(`${P_SCHEMA}/${med.id}`);
+            toast("Verwijderd uit schema");
+          } catch (err) {
+            toast("Verwijderen mislukt: " + err.message, true);
+          }
         };
         tr.children[4].appendChild(del);
         tb.appendChild(tr);
@@ -395,30 +443,74 @@
         ts: Date.now()
       };
       if (!payload.naam) return;
-      await pushData(P_SCHEMA, payload);
-      $("mNaam").value = "";
-      $("mDosis").value = "";
-      toast("Toegevoegd aan schema");
+      try {
+        await pushData(P_SCHEMA, payload);
+        $("mNaam").value = "";
+        $("mDosis").value = "";
+        toast("Toegevoegd aan schema");
+      } catch (err) {
+        toast("Toevoegen mislukt: " + err.message, true);
+      }
     });
 
-    $("datePicker").addEventListener("change", async () => {
+    $("datePicker").addEventListener("change", () => {
       if (!$("datePicker").value) return;
       activeDate = $("datePicker").value;
-      await ensureDayExists(activeDate, false);
       renderDay();
     });
 
-    $("btnToday").onclick = async () => {
+    $("btnToday").onclick = () => {
       activeDate = localDateKey();
-      await ensureDayExists(activeDate, false);
       renderDay();
     };
 
-    $("btnNewDay").onclick = async () => {
-      if (!confirm(`Nieuwe schone daglijst aanmaken voor ${activeDate}?`)) return;
-      await ensureDayExists(activeDate, true);
-      renderDay();
-      toast("Nieuwe daglijst aangemaakt");
+    $("btnSaveDay").onclick = async () => {
+      const entries = buildDayEntries(activeDate);
+      const itemsObj = {};
+      for (const e of entries) {
+        itemsObj[e.id] = {
+          id: e.id,
+          naam: e.naam,
+          dosis: e.dosis,
+          moment: e.moment,
+          tijd: e.tijd,
+          ingenomen: e.ingenomen,
+          ingenomenOm: e.ingenomenOm
+        };
+      }
+      try {
+        await setData(`${P_DAGEN}/${activeDate}`, { datum: activeDate, items: itemsObj, ts: Date.now() });
+        daysMap[activeDate] = { datum: activeDate, items: itemsObj, ts: Date.now() };
+        toast("Daglijst opgeslagen");
+      } catch (err) {
+        toast("Opslaan mislukt: " + err.message, true);
+      }
+    };
+
+    $("btnResetDay").onclick = async () => {
+      if (!confirm(`Alle vinkjes voor ${activeDate} wissen?`)) return;
+      const entries = buildDayEntries(activeDate);
+      const itemsObj = {};
+      for (const e of entries) {
+        itemsObj[e.id] = {
+          id: e.id,
+          naam: e.naam,
+          dosis: e.dosis,
+          moment: e.moment,
+          tijd: e.tijd,
+          ingenomen: false,
+          ingenomenOm: ""
+        };
+      }
+      try {
+        await setData(`${P_DAGEN}/${activeDate}`, { datum: activeDate, items: itemsObj, ts: Date.now() });
+        daysMap[activeDate] = { datum: activeDate, items: itemsObj, ts: Date.now() };
+        pendingChecks = {};
+        renderDay();
+        toast("Daglijst leeggemaakt");
+      } catch (err) {
+        toast("Wissen mislukt: " + err.message, true);
+      }
     };
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -430,34 +522,35 @@
       };
     });
 
-    // Automatische datumwisseling (ook na slaapstand)
     let lastKnownToday = localDateKey();
-    async function checkRollover() {
+    function checkRollover() {
       const nowKey = localDateKey();
       if (nowKey !== lastKnownToday) {
         const wasOnToday = activeDate === lastKnownToday;
         lastKnownToday = nowKey;
-        if (wasOnToday) activeDate = nowKey;
-        await ensureDayExists(nowKey, false);
-        renderDay();
+        if (wasOnToday) {
+          activeDate = nowKey;
+          renderDay();
+        }
       }
     }
     setInterval(checkRollover, 30000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) checkRollover(); });
     window.addEventListener("focus", checkRollover);
 
-    subscribe(P_SCHEMA, async (val) => {
+    subscribe(P_SCHEMA, (val) => {
+      schemaLoaded = true;
       schema = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
       $("fbState").textContent = "Live";
       renderSchema();
-      await ensureDayExists(activeDate, false);
-      renderDay();
+      if (!isWriting) renderDay();
     }, () => { $("fbState").textContent = "Fout"; });
 
     subscribe(P_DAGEN, (val) => {
-      daysMap = val || {};
+      daysLoaded = true;
+      daysMap = val && typeof val === "object" ? val : {};
       $("fbState").textContent = "Live";
-      renderDay();
+      if (!isWriting) renderDay();
     }, () => { $("fbState").textContent = "Fout"; });
   </script>
 </body>
