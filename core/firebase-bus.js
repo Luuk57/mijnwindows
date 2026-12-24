@@ -1,8 +1,8 @@
 // Gedeelde Google Sheets-kern (WinBus) voor tablet en telefoon.
 // Drop-in vervanger voor Firebase Realtime Database.
 
-const SHEET_API_URL = "PLAK_HIER_JOUW_APPS_SCRIPT_EXEC_URL";
-const POLL_MS = 4000; // Elke 4 seconden verversen (pas aan naar wens)
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyn00NlZ7PD6d0rMQRSj3IV4XJ-k0ddeT9DhHU8rCqqrolLb1JGZbUpEpt7zAoqILI/exec";
+const POLL_MS = 2000; // Elke 4 seconden verversen (pas aan naar wens)
 
 export const db = { type: "google-sheets", url: SHEET_API_URL };
 
