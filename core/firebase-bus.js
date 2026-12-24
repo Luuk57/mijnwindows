@@ -1,19 +1,10 @@
-// Gedeelde Firebase-kern (WinBus) voor tablet en telefoon.
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+// Gedeelde Google Sheets-kern (WinBus) voor tablet en telefoon.
+// Drop-in vervanger voor Firebase Realtime Database.
 
-const firebaseConfig = {
-  apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
-  authDomain: "mijnwindows.firebaseapp.com",
-  databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "mijnwindows",
-  storageBucket: "mijnwindows.firebasestorage.app",
-  messagingSenderId: "252947278224",
-  appId: "1:252947278224:web:94931928686134337bab15"
-};
+const SHEET_API_URL = "PLAK_HIER_JOUW_APPS_SCRIPT_EXEC_URL";
+const POLL_MS = 4000; // Elke 4 seconden verversen (pas aan naar wens)
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-export const db = getDatabase(app);
+export const db = { type: "google-sheets", url: SHEET_API_URL };
 
 export const PATHS = {
   ritten: "proggies/vervoer/ritten",
@@ -36,31 +27,140 @@ export const DEFAULT_CONFIG = {
   dryWeight: 109
 };
 
-export function subscribe(path, onData, onError) {
-  return onValue(
-    ref(db, path),
-    (snap) => onData(snap.val(), snap),
-    (err) => { if (onError) onError(err); }
-  );
+function normalizePath(p) {
+  return String(p || "").trim().replace(/^\/+|\/+$/g, "").replace(/\/+/g, "/");
 }
 
-export function setData(path, value) { return set(ref(db, path), value); }
-export function updateData(path, value) { return update(ref(db, path), value); }
-export function pushData(path, value) {
-  const newRef = push(ref(db, path));
-  return set(newRef, value).then(() => newRef.key);
+function getByPath(root, path) {
+  const norm = normalizePath(path);
+  if (!norm) return root;
+  const parts = norm.split("/").filter(Boolean);
+  let cur = root;
+  for (let i = 0; i < parts.length; i++) {
+    if (cur === null || cur === undefined || typeof cur !== "object") return null;
+    if (!(parts[i] in cur)) return null;
+    cur = cur[parts[i]];
+  }
+  return cur;
 }
-export function removeData(path) { return remove(ref(db, path)); }
+
+// Gedeelde cache zodat alle subscribe()-luisteraars maar 1 request per cycle doen
+let cacheTree = null;
+let lastSignatures = new Map();
+const listeners = new Set();
+let pollTimer = null;
+let isFetching = false;
+
+async function fetchTree() {
+  if (isFetching) return;
+  if (!SHEET_API_URL || SHEET_API_URL.includes("PLAK_HIER")) {
+    const err = new Error("Vul eerst SHEET_API_URL in core/firebase-bus.js in.");
+    listeners.forEach(l => l.onError && l.onError(err));
+    return;
+  }
+  isFetching = true;
+  try {
+    const res = await fetch(`${SHEET_API_URL}?action=all&_t=${Date.now()}`, {
+      method: "GET",
+      cache: "no-store"
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Fout bij lezen uit Google Sheet");
+    cacheTree = json.data || {};
+    notifyListeners();
+  } catch (err) {
+    listeners.forEach(l => l.onError && l.onError(err));
+  } finally {
+    isFetching = false;
+  }
+}
+
+function notifyListeners() {
+  if (cacheTree === null) return;
+  listeners.forEach((l) => {
+    const val = getByPath(cacheTree, l.path);
+    const sig = JSON.stringify(val);
+    if (lastSignatures.get(l) !== sig) {
+      lastSignatures.set(l, sig);
+      const snap = { val: () => val };
+      l.onData(val, snap);
+    }
+  });
+}
+
+function ensurePolling() {
+  if (pollTimer !== null) return;
+  fetchTree();
+  pollTimer = setInterval(fetchTree, POLL_MS);
+}
+
+async function sendMutation(payload) {
+  if (!SHEET_API_URL || SHEET_API_URL.includes("PLAK_HIER")) {
+    throw new Error("Vul eerst SHEET_API_URL in core/firebase-bus.js in.");
+  }
+  // Content-Type text/plain voorkomt CORS preflight bij Google Apps Script
+  const res = await fetch(SHEET_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || "Fout bij schrijven naar Google Sheet");
+  await fetchTree();
+  return json;
+}
+
+export function subscribe(path, onData, onError) {
+  const entry = { path: normalizePath(path), onData, onError };
+  listeners.add(entry);
+  ensurePolling();
+  if (cacheTree !== null) {
+    const val = getByPath(cacheTree, entry.path);
+    lastSignatures.set(entry, JSON.stringify(val));
+    onData(val, { val: () => val });
+  }
+  return () => {
+    listeners.delete(entry);
+    lastSignatures.delete(entry);
+    if (listeners.size === 0 && pollTimer !== null) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  };
+}
+
+export function setData(path, value) {
+  return sendMutation({ action: "set", path, value });
+}
+
+export function updateData(path, value) {
+  return sendMutation({ action: "update", path, value });
+}
+
+export async function pushData(path, value) {
+  const res = await sendMutation({ action: "push", path, value });
+  return res.key;
+}
+
+export function removeData(path) {
+  return sendMutation({ action: "remove", path });
+}
 
 export async function saveTrip(tripId, payload, source = "telefoon") {
   const clean = { ...payload, source, ts: Date.now() };
-  if (tripId) { await updateData(`${PATHS.ritten}/${tripId}`, clean); return tripId; }
+  if (tripId) {
+    await updateData(`${PATHS.ritten}/${tripId}`, clean);
+    return tripId;
+  }
   return await pushData(PATHS.ritten, clean);
 }
 
 export async function finishTrip(tripId, stopIso, extra = {}, source = "telefoon") {
   const clean = { ...extra, stop: stopIso, source, ts: Date.now() };
-  if (tripId) { await updateData(`${PATHS.ritten}/${tripId}`, clean); return tripId; }
+  if (tripId) {
+    await updateData(`${PATHS.ritten}/${tripId}`, clean);
+    return tripId;
+  }
   return await pushData(PATHS.ritten, clean);
 }
 
@@ -69,4 +169,5 @@ export const WinBus = {
   subscribe, setData, updateData, pushData, removeData,
   saveTrip, finishTrip
 };
+
 if (typeof window !== "undefined") window.WinBus = WinBus;
