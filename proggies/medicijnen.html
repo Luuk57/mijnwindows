@@ -1,55 +1,464 @@
-export function getLocalDateKey(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-export function buildDayChecklist(schedule = [], existingDay = null, dateKey = getLocalDateKey()) {
-  const takenMap = existingDay?.items && typeof existingDay.items === "object"
-    ? existingDay.items
-    : {};
-
-  const items = {};
-  for (const med of schedule) {
-    if (!med || med.actief === false) continue;
-    const id = med.id || med.naam;
-    items[id] = {
-      id,
-      naam: med.naam || "",
-      dosis: med.dosis || "",
-      tijd: med.tijd || "",
-      ingenomen: Boolean(takenMap[id]?.ingenomen),
-      ingenomenOm: takenMap[id]?.ingenomenOm || ""
-    };
-  }
-
-  return {
-    datum: dateKey,
-    items,
-    ts: existingDay?.ts || Date.now()
-  };
-}
-
-export function attachDayRollover(onDateChange) {
-  let currentKey = getLocalDateKey();
-
-  const check = () => {
-    const nextKey = getLocalDateKey();
-    if (nextKey !== currentKey) {
-      currentKey = nextKey;
-      onDateChange(nextKey);
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Medicijnen — Daglijst</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body, html {
+      margin: 0; padding: 0; min-height: 100%;
+      background: #c0c0c0; color: #000;
+      font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
     }
-  };
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0); color: #fff;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 18px; font-weight: bold; position: sticky; top: 0; z-index: 20;
+    }
+    .tabs {
+      display: flex; gap: 4px; padding: 8px 10px 0 10px;
+      background: #c0c0c0; border-bottom: 2px solid #808080;
+    }
+    .tab-btn {
+      background: #dfdfdf; border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: none;
+      padding: 8px 16px; font-size: 15px; font-weight: bold; cursor: pointer; color: #000;
+    }
+    .tab-btn.active { background: #fff; position: relative; top: 2px; padding-bottom: 10px; }
 
-  const timer = setInterval(check, 30000);
-  const onWake = () => check();
-  document.addEventListener("visibilitychange", onWake);
-  window.addEventListener("focus", onWake);
+    .wrap { max-width: 920px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
 
-  return () => {
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", onWake);
-    window.removeEventListener("focus", onWake);
-  };
-}
+    .box {
+      background: #dfdfdf;
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .box h3 { margin: 0; font-size: 16px; color: #000080; }
+
+    .day-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+    .slot-card {
+      background: #fff; border: 2px solid #808080;
+      display: flex; flex-direction: column;
+    }
+    .slot-head {
+      background: #000080; color: #fff; padding: 8px 10px;
+      font-weight: bold; font-size: 15px; display: flex; justify-content: space-between;
+    }
+    .slot-body { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .med-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px; border: 1px solid #ccc; background: #fafafa;
+    }
+    .med-row.done { background: #e3f7e8; border-color: #1e9e35; }
+    .med-left { display: flex; align-items: center; gap: 8px; }
+    .med-left input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; }
+    .med-meta { font-size: 12px; color: #444; }
+    .empty { color: #666; font-size: 13px; padding: 6px; }
+
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 13px; font-weight: bold; }
+    input, select {
+      font-size: 15px; padding: 8px; background: #fff; color: #000;
+      border: 2px solid #808080; width: 100%;
+    }
+    .win-btn {
+      background: #c0c0c0; border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #000; border-bottom: 2px solid #000;
+      padding: 8px 12px; font-size: 14px; font-weight: bold; cursor: pointer; color: #000;
+    }
+    .win-btn.primary { background: #000080; color: #fff; }
+    .win-btn.green { background: #1e9e35; color: #fff; }
+    .win-btn.red { background: #b81d13; color: #fff; }
+    .win-btn.small { padding: 5px 8px; font-size: 12px; }
+
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+    th, td { border: 1px solid #bdbdbd; padding: 7px 8px; text-align: left; }
+    th { background: #000080; color: #fff; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: #145a24; color: #fff; padding: 10px 18px; border-radius: 8px;
+      font-weight: bold; display: none; z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>💊 Medicijnen</span>
+    <span id="fbState" style="font-size:13px;">Laden...</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="daglijst">📋 Daglijst</button>
+    <button class="tab-btn" data-tab="schema">🕒 Schema</button>
+  </div>
+
+  <div class="wrap">
+    <!-- TAB 1: DAGLIJST -->
+    <div class="panel active" id="panel-daglijst">
+      <div class="box day-bar">
+        <div>
+          <strong id="dayTitle">Daglijst: -</strong>
+          <div class="med-meta" id="dayProgress">0 / 0 ingenomen</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <input type="date" id="datePicker" style="width:auto;">
+          <button class="win-btn small" id="btnToday">Vandaag</button>
+          <button class="win-btn small green" id="btnNewDay">Nieuwe daglijst</button>
+        </div>
+      </div>
+
+      <div class="slots-grid" id="slotsGrid"></div>
+    </div>
+
+    <!-- TAB 2: SCHEMA -->
+    <div class="panel" id="panel-schema">
+      <form class="box" id="medForm">
+        <h3>Medicijn toevoegen aan schema</h3>
+        <div class="grid-form">
+          <div class="field">
+            <label for="mNaam">Naam</label>
+            <input type="text" id="mNaam" required placeholder="bijv. Pantoprazol">
+          </div>
+          <div class="field">
+            <label for="mDosis">Dosering</label>
+            <input type="text" id="mDosis" placeholder="bijv. 40 mg">
+          </div>
+          <div class="field">
+            <label for="mMoment">Innamemoment</label>
+            <select id="mMoment">
+              <option value="ontbijt">Ontbijt</option>
+              <option value="lunch">Lunch</option>
+              <option value="avondeten">Avondeten</option>
+              <option value="vaste_tijd">Vaste tijd</option>
+            </select>
+          </div>
+          <div class="field" id="fixedTimeWrap" style="display:none;">
+            <label for="mTijd">Vaste tijd</label>
+            <input type="time" id="mTijd" value="08:00">
+          </div>
+          <div class="field">
+            <button type="submit" class="win-btn primary">+ Toevoegen</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="box">
+        <h3>Vast schema</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Naam</th>
+                <th>Dosering</th>
+                <th>Moment</th>
+                <th>Tijd</th>
+                <th>Actie</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySchema"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { subscribe, setData, pushData, removeData } from "../core/firebase-bus.js";
+
+    const P_SCHEMA = "medicijnen/schema";
+    const P_DAGEN = "medicijnen/dagen";
+
+    const MOMENTS = [
+      { key: "ontbijt", label: "🥐 Ontbijt" },
+      { key: "lunch", label: "🥪 Lunch" },
+      { key: "avondeten", label: "🍽️ Avondeten" },
+      { key: "vaste_tijd", label: "⏰ Vaste tijd" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    function localDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    let activeDate = localDateKey();
+    let schema = [];
+    let daysMap = {};
+    let toastTimer = null;
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2000);
+    }
+
+    function momentLabel(key) {
+      return MOMENTS.find((m) => m.key === key)?.label || "⏰ Vaste tijd";
+    }
+
+    function normalizeMoment(med) {
+      const raw = String(med?.moment || med?.dagdeel || "").trim().toLowerCase();
+      if (raw === "ontbijt" || raw === "ochtend") return "ontbijt";
+      if (raw === "lunch" || raw === "middag") return "lunch";
+      if (raw === "avondeten" || raw === "avond") return "avondeten";
+      return "vaste_tijd";
+    }
+
+    function buildDayEntries(dateKey) {
+      const existing = daysMap?.[dateKey]?.items || {};
+      const list = [];
+      for (const med of schema) {
+        if (!med || med.actief === false) continue;
+        const moment = normalizeMoment(med);
+        const tijd = moment === "vaste_tijd" ? (med.tijd || "08:00") : "";
+        const prev = existing[med.id] || {};
+        list.push({
+          id: med.id,
+          naam: med.naam || "",
+          dosis: med.dosis || "",
+          moment,
+          tijd,
+          ingenomen: Boolean(prev.ingenomen),
+          ingenomenOm: prev.ingenomenOm || ""
+        });
+      }
+      return list;
+    }
+
+    async function ensureDayExists(dateKey, forceReset = false) {
+      const current = daysMap?.[dateKey];
+      if (!current || forceReset) {
+        const itemsObj = {};
+        for (const med of schema) {
+          if (!med || med.actief === false) continue;
+          const moment = normalizeMoment(med);
+          itemsObj[med.id] = {
+            id: med.id,
+            naam: med.naam || "",
+            dosis: med.dosis || "",
+            moment,
+            tijd: moment === "vaste_tijd" ? (med.tijd || "08:00") : "",
+            ingenomen: false,
+            ingenomenOm: ""
+          };
+        }
+        await setData(`${P_DAGEN}/${dateKey}`, {
+          datum: dateKey,
+          items: itemsObj,
+          ts: Date.now()
+        });
+      }
+    }
+
+    function renderDay() {
+      $("datePicker").value = activeDate;
+      $("dayTitle").textContent = `Daglijst: ${activeDate}`;
+
+      const entries = buildDayEntries(activeDate);
+      const doneCount = entries.filter((e) => e.ingenomen).length;
+      $("dayProgress").textContent = `${doneCount} / ${entries.length} ingenomen`;
+
+      const grid = $("slotsGrid");
+      grid.innerHTML = "";
+
+      MOMENTS.forEach((slot) => {
+        const slotItems = entries.filter((e) => e.moment === slot.key);
+        const card = document.createElement("div");
+        card.className = "slot-card";
+
+        const head = document.createElement("div");
+        head.className = "slot-head";
+        const slotDone = slotItems.filter((x) => x.ingenomen).length;
+        head.innerHTML = `<span>${slot.label}</span><span>${slotDone}/${slotItems.length}</span>`;
+
+        const body = document.createElement("div");
+        body.className = "slot-body";
+
+        if (!slotItems.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "Geen medicijnen voor dit moment.";
+          body.appendChild(empty);
+        } else {
+          slotItems.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "med-row" + (item.ingenomen ? " done" : "");
+
+            const left = document.createElement("label");
+            left.className = "med-left";
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = item.ingenomen;
+            cb.onchange = async () => {
+              const nowTime = new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+              const payload = {
+                id: item.id,
+                naam: item.naam,
+                dosis: item.dosis,
+                moment: item.moment,
+                tijd: item.tijd,
+                ingenomen: cb.checked,
+                ingenomenOm: cb.checked ? nowTime : ""
+              };
+              await setData(`${P_DAGEN}/${activeDate}/items/${item.id}`, payload);
+              toast(cb.checked ? `Ingenomen (${nowTime})` : "Vinkje verwijderd");
+            };
+
+            const txtWrap = document.createElement("div");
+            const nameEl = document.createElement("div");
+            nameEl.style.fontWeight = "bold";
+            nameEl.textContent = item.naam;
+
+            const metaEl = document.createElement("div");
+            metaEl.className = "med-meta";
+            const parts = [];
+            if (item.dosis) parts.push(item.dosis);
+            if (item.moment === "vaste_tijd" && item.tijd) parts.push(`om ${item.tijd}`);
+            if (item.ingenomen && item.ingenomenOm) parts.push(`ingenomen ${item.ingenomenOm}`);
+            metaEl.textContent = parts.join(" • ") || "Nog niet ingenomen";
+
+            txtWrap.append(nameEl, metaEl);
+            left.append(cb, txtWrap);
+            row.appendChild(left);
+            body.appendChild(row);
+          });
+        }
+
+        card.append(head, body);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSchema() {
+      const tb = $("tbodySchema");
+      tb.innerHTML = "";
+      if (!schema.length) {
+        tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#555;">Nog geen medicijnen in schema.</td></tr>`;
+        return;
+      }
+      schema.forEach((med) => {
+        const moment = normalizeMoment(med);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        `;
+        tr.children[0].textContent = med.naam || "-";
+        tr.children[1].textContent = med.dosis || "-";
+        tr.children[2].textContent = momentLabel(moment);
+        tr.children[3].textContent = moment === "vaste_tijd" ? (med.tijd || "-") : "-";
+
+        const del = document.createElement("button");
+        del.className = "win-btn small red";
+        del.textContent = "🗑️";
+        del.onclick = async () => {
+          if (!confirm("Uit schema verwijderen?")) return;
+          await removeData(`${P_SCHEMA}/${med.id}`);
+          toast("Verwijderd uit schema");
+        };
+        tr.children[4].appendChild(del);
+        tb.appendChild(tr);
+      });
+    }
+
+    $("mMoment").addEventListener("change", () => {
+      $("fixedTimeWrap").style.display = $("mMoment").value === "vaste_tijd" ? "flex" : "none";
+    });
+
+    $("medForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const moment = $("mMoment").value;
+      const payload = {
+        naam: $("mNaam").value.trim(),
+        dosis: $("mDosis").value.trim(),
+        moment,
+        tijd: moment === "vaste_tijd" ? ($("mTijd").value || "08:00") : "",
+        actief: true,
+        ts: Date.now()
+      };
+      if (!payload.naam) return;
+      await pushData(P_SCHEMA, payload);
+      $("mNaam").value = "";
+      $("mDosis").value = "";
+      toast("Toegevoegd aan schema");
+    });
+
+    $("datePicker").addEventListener("change", async () => {
+      if (!$("datePicker").value) return;
+      activeDate = $("datePicker").value;
+      await ensureDayExists(activeDate, false);
+      renderDay();
+    });
+
+    $("btnToday").onclick = async () => {
+      activeDate = localDateKey();
+      await ensureDayExists(activeDate, false);
+      renderDay();
+    };
+
+    $("btnNewDay").onclick = async () => {
+      if (!confirm(`Nieuwe schone daglijst aanmaken voor ${activeDate}?`)) return;
+      await ensureDayExists(activeDate, true);
+      renderDay();
+      toast("Nieuwe daglijst aangemaakt");
+    };
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $("panel-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    // Automatische datumwisseling (ook na slaapstand)
+    let lastKnownToday = localDateKey();
+    async function checkRollover() {
+      const nowKey = localDateKey();
+      if (nowKey !== lastKnownToday) {
+        const wasOnToday = activeDate === lastKnownToday;
+        lastKnownToday = nowKey;
+        if (wasOnToday) activeDate = nowKey;
+        await ensureDayExists(nowKey, false);
+        renderDay();
+      }
+    }
+    setInterval(checkRollover, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkRollover(); });
+    window.addEventListener("focus", checkRollover);
+
+    subscribe(P_SCHEMA, async (val) => {
+      schema = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      $("fbState").textContent = "Live";
+      renderSchema();
+      await ensureDayExists(activeDate, false);
+      renderDay();
+    }, () => { $("fbState").textContent = "Fout"; });
+
+    subscribe(P_DAGEN, (val) => {
+      daysMap = val || {};
+      $("fbState").textContent = "Live";
+      renderDay();
+    }, () => { $("fbState").textContent = "Fout"; });
+  </script>
+</body>
+</html>
