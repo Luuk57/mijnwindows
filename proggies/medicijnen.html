@@ -27,7 +27,7 @@
     }
     .tab-btn.active { background: #fff; position: relative; top: 2px; padding-bottom: 10px; }
 
-    .wrap { max-width: 960px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
     .panel { display: none; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
@@ -41,10 +41,7 @@
 
     .day-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
     .slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
-    .slot-card {
-      background: #fff; border: 2px solid #808080;
-      display: flex; flex-direction: column;
-    }
+    .slot-card { background: #fff; border: 2px solid #808080; display: flex; flex-direction: column; }
     .slot-head {
       background: #000080; color: #fff; padding: 8px 10px;
       font-weight: bold; font-size: 15px; display: flex; justify-content: space-between;
@@ -52,11 +49,11 @@
     .slot-body { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
     .med-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px; border: 1px solid #ccc; background: #fafafa;
+      padding: 9px; border: 1px solid #ccc; background: #fafafa;
     }
     .med-row.done { background: #e3f7e8; border-color: #1e9e35; }
-    .med-left { display: flex; align-items: center; gap: 8px; }
-    .med-left input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; }
+    .med-left { display: flex; align-items: center; gap: 10px; width: 100%; cursor: pointer; }
+    .med-left input[type="checkbox"] { width: 24px; height: 24px; cursor: pointer; flex: 0 0 auto; }
     .med-meta { font-size: 12px; color: #444; }
     .empty { color: #666; font-size: 13px; padding: 6px; }
 
@@ -75,7 +72,7 @@
     .win-btn.primary { background: #000080; color: #fff; }
     .win-btn.green { background: #1e9e35; color: #fff; }
     .win-btn.red { background: #b81d13; color: #fff; }
-    .win-btn.small { padding: 5px 8px; font-size: 12px; }
+    .win-btn.small { padding: 6px 10px; font-size: 12px; }
 
     table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
     th, td { border: 1px solid #bdbdbd; padding: 7px 8px; text-align: left; }
@@ -105,13 +102,12 @@
       <div class="box day-bar">
         <div>
           <strong id="dayTitle">Daglijst: -</strong>
-          <div class="med-meta" id="dayProgress">0 / 0 ingenomen</div>
+          <div class="med-meta" id="dayProgress">0 / 0 ingenomen • Nieuwe schone lijst elke dag om 05:00</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <input type="date" id="datePicker" style="width:auto;">
-          <button class="win-btn small" id="btnToday">Vandaag</button>
-          <button class="win-btn small green" id="btnSaveDay">Daglijst opslaan</button>
-          <button class="win-btn small red" id="btnResetDay">Leegmaken</button>
+          <button class="win-btn small" id="btnToday">Vandaag (05:00-dag)</button>
+          <button class="win-btn small green" id="btnCleanDay">↺ Nieuwe schone lijst</button>
         </div>
       </div>
 
@@ -124,11 +120,11 @@
         <div class="grid-form">
           <div class="field">
             <label for="mNaam">Naam</label>
-            <input type="text" id="mNaam" required placeholder="bijv. Pantoprazol">
+            <input type="text" id="mNaam" required placeholder="bijv. Pantoprazol tablet msr 40 mg">
           </div>
           <div class="field">
             <label for="mDosis">Dosering</label>
-            <input type="text" id="mDosis" placeholder="bijv. 40 mg">
+            <input type="text" id="mDosis" placeholder="bijv. 1 stuk">
           </div>
           <div class="field">
             <label for="mMoment">Innamemoment</label>
@@ -150,7 +146,10 @@
       </form>
 
       <div class="box">
-        <h3>Vast schema</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h3 style="margin:0;">Vast schema</h3>
+          <button type="button" class="win-btn small" id="btnRestoreDefaultSchema">Standaardschema (23) herstellen</button>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -176,6 +175,33 @@
 
     const P_SCHEMA = "medicijnen/schema";
     const P_DAGEN = "medicijnen/dagen";
+    const RESET_HOUR = 5; // Nieuwe schone lijst elke dag om 05:00
+
+    const DEFAULT_SCHEMA = [
+      { id: "med_ont_01", naam: "Pantoprazol tablet msr 40 mg", dosis: "1 stuk", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_02", naam: "Bisoprolol tablet 2,5 mg", dosis: "1 stuk", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_03", naam: "Amiodaron tablet 200 mg", dosis: "1 stuk", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_04", naam: "FLUoxetine capsule 20 mg", dosis: "1 stuk", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_05", naam: "Alfacalcidol capsule 0,25 ug", dosis: "2 stuks", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_06", naam: "Sacubitril/valsartan tablet 24/26 mg", dosis: "1 stuk", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_07", naam: "Beclometason/formoterol inhpr 120d next 200/6 ug/do", dosis: "2 dosis", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_08", naam: "Sevelameer tablet (carbonaat) 800 mg", dosis: "2 stuks", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_09", naam: "Diclofenac 50 mg", dosis: "1 stuk", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_10", naam: "Paracetamol 500 mg", dosis: "2 stuk", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_ont_11", naam: "Eliquoise 2,5mg", dosis: "1 stuk", moment: "ontbijt", tijd: "", actief: true },
+      { id: "med_lun_01", naam: "Sevelameer tablet (carbonaat) 800 mg", dosis: "2 stuks", moment: "lunch", tijd: "", actief: true },
+      { id: "med_din_01", naam: "Sacubitril/valsartan tablet 24/26 mg", dosis: "1 stuk", moment: "avondeten", tijd: "", actief: true },
+      { id: "med_din_02", naam: "Sevelameer tablet (carbonaat) 800 mg", dosis: "2 stuks", moment: "avondeten", tijd: "", actief: true },
+      { id: "med_din_03", naam: "Eliquoise 2,5mg", dosis: "1 stuk", moment: "avondeten", tijd: "", actief: true },
+      { id: "med_vast_01", naam: "Beclometason/formoterol inhpr 120d next 200/6 ug/do", dosis: "2 dosis", moment: "vaste_tijd", tijd: "21:30", actief: true },
+      { id: "med_vast_02", naam: "Pramipexol tablet (0,088 mg base) 0,125 mg", dosis: "1 stuk", moment: "vaste_tijd", tijd: "19:00", actief: true },
+      { id: "med_vast_03", naam: "Vitamine C (Dialyse medicatie) 500 mg", dosis: "1 tablet", moment: "vaste_tijd", tijd: "06:00", actief: true },
+      { id: "med_vast_04", naam: "Multivit HD (Dialyse medicatie) Standaard", dosis: "1 capsule", moment: "vaste_tijd", tijd: "06:00", actief: true },
+      { id: "med_vast_05", naam: "Aranesp (Dialyse medicatie) 30 mcg", dosis: "1 injectie", moment: "vaste_tijd", tijd: "22:30", actief: true },
+      { id: "med_vast_06", naam: "Venofer (Dialyse medicatie) 100 mg", dosis: "1 toediening", moment: "vaste_tijd", tijd: "08:00", actief: true },
+      { id: "med_vast_07", naam: "Diclofenac 50 mg", dosis: "1 stuk", moment: "vaste_tijd", tijd: "17:00", actief: true },
+      { id: "med_vast_08", naam: "Paracetamol 500 mg", dosis: "2 stuk", moment: "vaste_tijd", tijd: "17:00", actief: true }
+    ];
 
     const MOMENTS = [
       { key: "ontbijt", label: "🥐 Ontbijt" },
@@ -186,19 +212,22 @@
 
     const $ = (id) => document.getElementById(id);
 
-    function localDateKey(d = new Date()) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
+    // Medicijndag wisselt elke dag om 05:00 lokale tijd
+    function medDayKey(d = new Date()) {
+      const shifted = new Date(d.getTime() - RESET_HOUR * 60 * 60 * 1000);
+      const y = shifted.getFullYear();
+      const m = String(shifted.getMonth() + 1).padStart(2, "0");
+      const day = String(shifted.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
     }
 
-    let activeDate = localDateKey();
+    let activeDate = medDayKey();
+    let lastCycleKey = medDayKey();
     let schemaLoaded = false;
     let daysLoaded = false;
-    let schema = [];
+    let schema = [...DEFAULT_SCHEMA];
     let daysMap = {};
-    let pendingChecks = {}; // `${dateKey}__${medId}` -> { ingenomen, ingenomenOm, expires }
+    let pendingChecks = {};
     let isWriting = false;
     let toastTimer = null;
 
@@ -215,7 +244,7 @@
       const raw = String(med?.moment || med?.dagdeel || "").trim().toLowerCase();
       if (raw === "ontbijt" || raw === "ochtend") return "ontbijt";
       if (raw === "lunch" || raw === "middag") return "lunch";
-      if (raw === "avondeten" || raw === "avond") return "avondeten";
+      if (raw === "avondeten" || raw === "avond" || raw === "diner") return "avondeten";
       return "vaste_tijd";
     }
 
@@ -228,7 +257,29 @@
         const tCmp = String(a.tijd || "").localeCompare(String(b.tijd || ""));
         if (tCmp !== 0) return tCmp;
       }
-      return String(a.naam || "").localeCompare(String(b.naam || ""), "nl");
+      return String(a.id || "").localeCompare(String(b.id || ""));
+    }
+
+    function activeSchemaList() {
+      return schemaLoaded && schema.length ? schema : DEFAULT_SCHEMA;
+    }
+
+    function buildCleanDayObject(dateKey) {
+      const items = {};
+      for (const med of activeSchemaList()) {
+        if (!med || med.actief === false) continue;
+        const moment = normalizeMoment(med);
+        items[med.id] = {
+          id: med.id,
+          naam: med.naam || "",
+          dosis: med.dosis || "",
+          moment,
+          tijd: moment === "vaste_tijd" ? (med.tijd || "08:00") : "",
+          ingenomen: false,
+          ingenomenOm: ""
+        };
+      }
+      return { datum: dateKey, resetHour: RESET_HOUR, items, ts: Date.now() };
     }
 
     function buildDayEntries(dateKey) {
@@ -236,8 +287,7 @@
       const now = Date.now();
       const map = new Map();
 
-      // 1. Basis uit actief schema
-      for (const med of schema) {
+      for (const med of activeSchemaList()) {
         if (!med || med.actief === false) continue;
         const moment = normalizeMoment(med);
         const saved = savedItems[med.id] || {};
@@ -252,22 +302,6 @@
         });
       }
 
-      // 2. Eventuele items die al in de daglijst staan maar niet meer in schema
-      for (const [id, saved] of Object.entries(savedItems)) {
-        if (!saved || map.has(id)) continue;
-        const moment = normalizeMoment(saved);
-        map.set(id, {
-          id,
-          naam: saved.naam || id,
-          dosis: saved.dosis || "",
-          moment,
-          tijd: moment === "vaste_tijd" ? (saved.tijd || "") : "",
-          ingenomen: Boolean(saved.ingenomen),
-          ingenomenOm: saved.ingenomenOm || ""
-        });
-      }
-
-      // 3. Optimistische vinkjes toepassen zolang de poll-ronde nog loopt
       for (const [k, p] of Object.entries(pendingChecks)) {
         if (p.expires < now) {
           delete pendingChecks[k];
@@ -285,16 +319,12 @@
 
     function renderDay() {
       $("datePicker").value = activeDate;
-      $("dayTitle").textContent = `Daglijst: ${activeDate}`;
-
-      if (!schemaLoaded && !daysLoaded) {
-        $("slotsGrid").innerHTML = `<div class="box"><div class="empty">Daglijst laden...</div></div>`;
-        return;
-      }
+      const isCycleToday = activeDate === medDayKey();
+      $("dayTitle").textContent = `Daglijst: ${activeDate}${isCycleToday ? " (actief)" : ""}`;
 
       const entries = buildDayEntries(activeDate);
       const doneCount = entries.filter((e) => e.ingenomen).length;
-      $("dayProgress").textContent = `${doneCount} / ${entries.length} ingenomen`;
+      $("dayProgress").textContent = `${doneCount} / ${entries.length} ingenomen • Nieuwe schone lijst elke dag om 05:00`;
 
       const grid = $("slotsGrid");
       grid.innerHTML = "";
@@ -354,6 +384,7 @@
               try {
                 await setData(`${P_DAGEN}/${activeDate}`, {
                   datum: activeDate,
+                  resetHour: RESET_HOUR,
                   items: currentItems,
                   ts: Date.now()
                 });
@@ -396,12 +427,8 @@
     function renderSchema() {
       const tb = $("tbodySchema");
       tb.innerHTML = "";
-      const sorted = [...schema].sort(compareItems);
-      if (!sorted.length) {
-        tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#555;">Nog geen medicijnen in schema.</td></tr>`;
-        return;
-      }
-      sorted.forEach((med) => {
+      const list = activeSchemaList();
+      list.forEach((med) => {
         const moment = normalizeMoment(med);
         const tr = document.createElement("tr");
         tr.innerHTML = `<td></td><td></td><td></td><td></td><td></td>`;
@@ -425,6 +452,16 @@
         tr.children[4].appendChild(del);
         tb.appendChild(tr);
       });
+    }
+
+    async function ensureCleanCycleDay(dateKey) {
+      if (!daysLoaded) return;
+      if (daysMap && daysMap[dateKey]) return;
+      const cleanObj = buildCleanDayObject(dateKey);
+      daysMap[dateKey] = cleanObj;
+      try {
+        await setData(`${P_DAGEN}/${dateKey}`, cleanObj);
+      } catch {}
     }
 
     $("mMoment").addEventListener("change", () => {
@@ -453,63 +490,46 @@
       }
     });
 
-    $("datePicker").addEventListener("change", () => {
+    $("btnRestoreDefaultSchema").onclick = async () => {
+      if (!confirm("Standaardschema met alle 23 medicijnen terugzetten?")) return;
+      const map = {};
+      DEFAULT_SCHEMA.forEach((m) => { map[m.id] = { ...m, ts: Date.now() }; });
+      try {
+        await setData(P_SCHEMA, map);
+        schema = [...DEFAULT_SCHEMA];
+        schemaLoaded = true;
+        renderSchema();
+        renderDay();
+        toast("Standaardschema hersteld");
+      } catch (err) {
+        toast("Herstellen mislukt: " + err.message, true);
+      }
+    };
+
+    $("datePicker").addEventListener("change", async () => {
       if (!$("datePicker").value) return;
       activeDate = $("datePicker").value;
+      await ensureCleanCycleDay(activeDate);
       renderDay();
     });
 
-    $("btnToday").onclick = () => {
-      activeDate = localDateKey();
+    $("btnToday").onclick = async () => {
+      activeDate = medDayKey();
+      await ensureCleanCycleDay(activeDate);
       renderDay();
     };
 
-    $("btnSaveDay").onclick = async () => {
-      const entries = buildDayEntries(activeDate);
-      const itemsObj = {};
-      for (const e of entries) {
-        itemsObj[e.id] = {
-          id: e.id,
-          naam: e.naam,
-          dosis: e.dosis,
-          moment: e.moment,
-          tijd: e.tijd,
-          ingenomen: e.ingenomen,
-          ingenomenOm: e.ingenomenOm
-        };
-      }
+    $("btnCleanDay").onclick = async () => {
+      if (!confirm(`Nieuwe schone daglijst maken voor ${activeDate}?`)) return;
+      const cleanObj = buildCleanDayObject(activeDate);
+      pendingChecks = {};
+      daysMap[activeDate] = cleanObj;
       try {
-        await setData(`${P_DAGEN}/${activeDate}`, { datum: activeDate, items: itemsObj, ts: Date.now() });
-        daysMap[activeDate] = { datum: activeDate, items: itemsObj, ts: Date.now() };
-        toast("Daglijst opgeslagen");
-      } catch (err) {
-        toast("Opslaan mislukt: " + err.message, true);
-      }
-    };
-
-    $("btnResetDay").onclick = async () => {
-      if (!confirm(`Alle vinkjes voor ${activeDate} wissen?`)) return;
-      const entries = buildDayEntries(activeDate);
-      const itemsObj = {};
-      for (const e of entries) {
-        itemsObj[e.id] = {
-          id: e.id,
-          naam: e.naam,
-          dosis: e.dosis,
-          moment: e.moment,
-          tijd: e.tijd,
-          ingenomen: false,
-          ingenomenOm: ""
-        };
-      }
-      try {
-        await setData(`${P_DAGEN}/${activeDate}`, { datum: activeDate, items: itemsObj, ts: Date.now() });
-        daysMap[activeDate] = { datum: activeDate, items: itemsObj, ts: Date.now() };
-        pendingChecks = {};
+        await setData(`${P_DAGEN}/${activeDate}`, cleanObj);
         renderDay();
-        toast("Daglijst leeggemaakt");
+        toast("Nieuwe schone daglijst klaar");
       } catch (err) {
-        toast("Wissen mislukt: " + err.message, true);
+        toast("Reset mislukt: " + err.message, true);
       }
     };
 
@@ -522,36 +542,41 @@
       };
     });
 
-    let lastKnownToday = localDateKey();
-    function checkRollover() {
-      const nowKey = localDateKey();
-      if (nowKey !== lastKnownToday) {
-        const wasOnToday = activeDate === lastKnownToday;
-        lastKnownToday = nowKey;
-        if (wasOnToday) {
-          activeDate = nowKey;
-          renderDay();
-        }
+    async function check0500Rollover() {
+      const nowCycle = medDayKey();
+      if (nowCycle !== lastCycleKey) {
+        const wasFollowingToday = activeDate === lastCycleKey;
+        lastCycleKey = nowCycle;
+        if (wasFollowingToday) activeDate = nowCycle;
+        await ensureCleanCycleDay(nowCycle);
+        renderDay();
+        toast("05:00 — Nieuwe schone daglijst gestart");
       }
     }
-    setInterval(checkRollover, 30000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkRollover(); });
-    window.addEventListener("focus", checkRollover);
+
+    setInterval(check0500Rollover, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check0500Rollover(); });
+    window.addEventListener("focus", check0500Rollover);
 
     subscribe(P_SCHEMA, (val) => {
       schemaLoaded = true;
-      schema = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      const parsed = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      schema = parsed.length ? parsed.sort(compareItems) : [...DEFAULT_SCHEMA];
       $("fbState").textContent = "Live";
       renderSchema();
       if (!isWriting) renderDay();
     }, () => { $("fbState").textContent = "Fout"; });
 
-    subscribe(P_DAGEN, (val) => {
+    subscribe(P_DAGEN, async (val) => {
       daysLoaded = true;
       daysMap = val && typeof val === "object" ? val : {};
       $("fbState").textContent = "Live";
+      await ensureCleanCycleDay(medDayKey());
       if (!isWriting) renderDay();
     }, () => { $("fbState").textContent = "Fout"; });
+
+    renderSchema();
+    renderDay();
   </script>
 </body>
 </html>
